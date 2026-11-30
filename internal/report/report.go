@@ -69,6 +69,44 @@ type key struct {
 	Parallel                 int
 }
 
+// densityLabel is Label plus "+ksm" for a density run that had KSM on.
+func densityLabel(s bench.DensitySummary) string {
+	if s.KSM != nil {
+		return Label(s.Runtime, s.Seccomp) + " +ksm"
+	}
+	return Label(s.Runtime, s.Seccomp)
+}
+
+// ksmTable lists what ksmd merged in the density runs that had KSM on.
+func ksmTable(w io.Writer, ds []bench.DensitySummary) {
+	var rows []bench.DensitySummary
+	for _, s := range ds {
+		if s.KSM != nil {
+			rows = append(rows, s)
+		}
+	}
+	if len(rows) == 0 {
+		return
+	}
+	fmt.Fprintln(w, "\n### KSM (density runs with -ksm)")
+	fmt.Fprintln(w, "\npages sharing = further mappings of merged pages, so the memory saved; profit is net of ksmd's own bookkeeping.")
+	fmt.Fprintln(w, "\n| workload | runtime | sandboxes | pages sharing (MiB) | MiB saved per sandbox | profit (MiB) | full scans in the wait | wait s |")
+	fmt.Fprintln(w, "|---|---|---|---|---|---|---|---|")
+	for _, s := range rows {
+		k := s.KSM
+		mib := float64(k.PagesSharing) * 4096 / (1 << 20)
+		per := "-"
+		if s.N > 0 {
+			per = fmt.Sprintf("%.1f", mib/float64(s.N))
+		}
+		profit := "-"
+		if k.GeneralProfit != nil {
+			profit = fmt.Sprintf("%.1f", float64(*k.GeneralProfit)/(1<<20))
+		}
+		fmt.Fprintf(w, "| %s | %s | %d | %.1f | %s | %s | %d | %.0f |\n", s.Workload, densityLabel(s), s.N, mib, per, profit, k.WaitFullScans, k.WaitMS/1000)
+	}
+}
+
 // Label is the runtime name a report shows: runs with a seccomp profile get their own rows.
 func Label(runtime, seccomp string) string {
 	if seccomp == "" {
@@ -298,9 +336,10 @@ func Markdown(w io.Writer, d Data, baseline string) {
 		case s.PageCacheStartKiB == 0 && s.PageCacheEndKiB == 0:
 			cache = "-" // written before the page cache was recorded
 		}
-		fmt.Fprintf(w, "| %s | %s | %d | %s | %.1f | %s | %s | %.1f | %.1f | %.1f | %d |\n", s.Workload, Label(s.Runtime, s.Seccomp), s.N, reason,
+		fmt.Fprintf(w, "| %s | %s | %d | %s | %.1f | %s | %s | %.1f | %.1f | %.1f | %d |\n", s.Workload, densityLabel(s), s.N, reason,
 			s.HostKiBPerSandbox/1024, free, cache, s.PSSKiB.P50/1024, s.RSSKiB.P50/1024, s.CgroupKiB.P50/1024, s.EstFit)
 	}
+	ksmTable(w, ds)
 }
 
 // p50 formats the median of xs, or "-" when there are none.

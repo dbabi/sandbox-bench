@@ -95,3 +95,25 @@ func TestSeccompRowsAreSeparate(t *testing.T) {
 		}
 	}
 }
+
+func TestKSMRows(t *testing.T) {
+	in := `{"kind":"density","runtime":"runc","workload":"python","n":10,"stop_reason":"reached max 10"}
+{"kind":"density","runtime":"runc","workload":"python","n":10,"stop_reason":"reached max 10","ksm":{"pages_to_scan":10000,"sleep_millisecs":20,"wait_full_scans":2,"wait_ms":4000,"pages_shared":100,"pages_sharing":2560,"pages_unshared":7,"general_profit":9437184}}
+`
+	p := filepath.Join(t.TempDir(), "k.jsonl")
+	if err := os.WriteFile(p, []byte(in), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	Markdown(&b, d, "runc")
+	out := b.String()
+	for _, want := range []string{"| python | runc | 10 |", "| python | runc +ksm | 10 |", "### KSM", "| python | runc +ksm | 10 | 10.0 | 1.0 | 9.0 | 2 | 4 |"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in\n%s", want, out)
+		}
+	}
+}
