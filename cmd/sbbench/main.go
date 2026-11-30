@@ -119,8 +119,9 @@ func cmdRun(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	if failed > 0 {
-		fmt.Fprintf(os.Stderr, "sbbench: %d of %d starts failed (see err in the records)\n", failed, (*n+*warmup)**parallel)
+	if failed.Recorded > 0 || failed.Warmup > 0 {
+		fmt.Fprintf(os.Stderr, "sbbench: %d of %d recorded starts failed (see err in the records), %d of %d warmup starts failed\n",
+			failed.Recorded, *n**parallel, failed.Warmup, *warmup**parallel)
 	}
 	return nil
 }
