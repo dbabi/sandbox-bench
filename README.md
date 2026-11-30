@@ -45,7 +45,7 @@ From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple 
 
 - **Snapshot restore beats cold boot by 24×** for a Python REPL: 150 ms against 3,648 ms. That is within 1.4× of a fresh runc container (110 ms).
 - **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` took 107 ms against crun's 13 ms, and most of that is a fixed 100 ms sleep in runc's force-kill path. Teardown is now timed as `kill` and then `delete` for every OCI runtime, so that sleep is gone: runc 4.2 ms, crun 2.0, runsc 4.6, p50 ([lane validation run](results/2026-11-30-m5-nested-lane-11-10/C-teardown-report.md)).
-- **gVisor adds about 2× for Python** on the systrap platform. Its KVM platform is the slowest container runtime here, likely because it pays the nested syscall cost described in Caveats.
+- **gVisor adds about 2× for Python** on the systrap platform. Its KVM platform is the slowest container runtime here. Its Sentry runs as a guest of the nested KVM, where page faults and exits are expensive (Caveats).
 
 ### Firecracker over vsock, with and without a serial console
 

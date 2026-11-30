@@ -17,7 +17,7 @@
 ## Next
 
 1. Bare-metal x86 runs ([#12](https://github.com/dbabi/sandbox-bench/issues/12)).
-2. Root-cause the nested syscall cost ([#13](https://github.com/dbabi/sandbox-bench/issues/13)).
+2. Find why a process on a Firecracker guest's serial console pays about 1 ms per syscall, and why Python's start in a nested guest takes 1 s ([#13](https://github.com/dbabi/sandbox-bench/issues/13)). Syscalls themselves are native speed over vsock.
 3. Show `stop_err` and `teardown_overlap` in the report, and fix the density memory views ([#11](https://github.com/dbabi/sandbox-bench/issues/11)).
 
 ## Blocked / needs the owner
