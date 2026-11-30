@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod}
       - name: build sbbench
-        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bin/sbbench-linux-arm64 ./cmd/sbbench
+        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags "-X main.commit=$(git describe --always --dirty)" -o bin/sbbench-linux-arm64 ./cmd/sbbench
       # runc is already on the runner, from Docker's containerd.io. These are the archive's versions,
       # not pins: env.json records the runtimes' versions, and commands.txt skopeo's and umoci's.
       - name: install crun, skopeo and umoci

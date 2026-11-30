@@ -91,3 +91,26 @@ func TestEnvLeavesOutHostname(t *testing.T) {
 		t.Fatal("env output contains the hostname")
 	}
 }
+
+// The linker skips an -X flag whose name matches no variable, without an error. So this
+// builds the binary the way the build lines do and reads the commit back from env.
+func TestEnvRecordsBuildCommit(t *testing.T) {
+	bin := filepath.Join(t.TempDir(), "sbbench")
+	build := exec.Command("go", "build", "-ldflags", "-X main.commit=abc1234-dirty", "-o", bin, ".")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("go build: %v\n%s", err, out)
+	}
+	env := exec.Command(bin, "env", "-state", t.TempDir())
+	env.Env = append(os.Environ(), "PATH="+t.TempDir()) // the last PATH wins: no tool to run
+	out, err := env.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]string
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["commit"] != "abc1234-dirty" {
+		t.Fatalf("env.json commit = %q, want the -ldflags value", got["commit"])
+	}
+}
