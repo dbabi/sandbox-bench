@@ -97,11 +97,13 @@ func TestCIBench(t *testing.T) {
 				tc.want,
 				calls[0] + " > " + out + "/env.json",
 			}
-			want = append(want, calls[1:13]...)
-			for _, d := range calls[13:16] {
+			// calls: env, the run blocks, three density runs, the report.
+			n := len(calls)
+			want = append(want, calls[1:n-4]...)
+			for _, d := range calls[n-4 : n-1] {
 				want = append(want, d+" 2>> "+out+"/density.txt")
 			}
-			want = append(want, calls[16]+" > "+out+"/report.md")
+			want = append(want, calls[n-1]+" > "+out+"/report.md")
 			cmds := lines(t, filepath.Join(out, "commands.txt"))
 			if !regexp.MustCompile(`^# sandbox-bench CI run, started \S+$`).MatchString(cmds[0]) ||
 				!regexp.MustCompile(`^# finished \S+ status=0$`).MatchString(cmds[len(cmds)-1]) {
