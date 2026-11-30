@@ -16,9 +16,16 @@ if ! limactl list -q | grep -x sandbox-bench >/dev/null; then
   echo "lima-baseline.sh: no sandbox-bench instance; create it with hack/vm.sh" >&2
   exit 1
 fi
+# The VM restarts would stop a run in it, and a running VM may hold one.
+if [[ $(limactl list --format '{{.Status}}' sandbox-bench) == Running ]] &&
+  ! limactl shell sandbox-bench -- sudo flock -n /run/sandbox-bench.lock true; then
+  echo "lima-baseline.sh: another measuring run holds the VM; it would be stopped" >&2
+  exit 1
+fi
 OUT=results/$name
 CMDS=$OUT/commands.txt
 mkdir -p "$OUT"
+if command -v caffeinate >/dev/null; then caffeinate -i -w $$ >/dev/null 2>&1 & fi  # keep the Mac awake
 echo "# lima-baseline.sh $name $n started $(date -u +%FT%TZ)" >> "$CMDS"
 # shellcheck disable=SC2317,SC2329 # the EXIT trap runs it
 finish() {

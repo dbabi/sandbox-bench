@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -91,6 +92,7 @@ func exists(path string) bool {
 func fakes(t *testing.T, scripts map[string]string) (dir, path string) {
 	t.Helper()
 	dir = t.TempDir()
+	write(t, filepath.Join(dir, "flock"), fakeFlock) // macOS has no flock; a script may replace it
 	for name, s := range scripts {
 		write(t, filepath.Join(dir, name), s)
 	}
@@ -105,14 +107,18 @@ type proc struct {
 	stdout, stderr bytes.Buffer
 }
 
+// fakeFlock stands in for flock(1), which bench.sh and flame.sh take their lock with. It takes
+// the lock unless FAKE_FLOCK=held.
+const fakeFlock = "#!/bin/sh\n[ \"$FAKE_FLOCK\" = held ] && exit 1\nexit 0\n"
+
 // start starts a script in its own process group, as a terminal would, with env added to
-// this test's environment.
+// this test's environment. The measuring lock is a temp file unless env names one.
 func start(t *testing.T, env []string, path string, args ...string) *proc {
 	t.Helper()
 	p := &proc{cmd: exec.Command(path, args...)}
 	p.cmd.Env = append(slices.DeleteFunc(os.Environ(), func(kv string) bool {
 		return strings.HasPrefix(kv, "SANDBOX_BENCH_APPEND=")
-	}), env...)
+	}), append([]string{"SANDBOX_BENCH_LOCK=" + filepath.Join(t.TempDir(), "lock")}, env...)...)
 	p.cmd.Stdout, p.cmd.Stderr = &p.stdout, &p.stderr
 	p.cmd.Dir = t.TempDir() // the scripts must not write where they start
 	p.cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -223,7 +229,8 @@ func newBench(t *testing.T) *bench {
 
 func (b *bench) start(t *testing.T, env ...string) *proc {
 	t.Helper()
-	return start(t, append([]string{"FAKE_STATE=" + b.state, "FAKE_ROOT=" + b.root}, env...),
+	_, path := fakes(t, nil) // flock; a PATH in env replaces this one, so it comes from fakes too
+	return start(t, append([]string{path, "FAKE_STATE=" + b.state, "FAKE_ROOT=" + b.root}, env...),
 		filepath.Join(b.root, "hack/bench.sh"), "r", "quick")
 }
 
@@ -409,9 +416,40 @@ func TestBenchFinishedLine(t *testing.T) {
 	})
 }
 
+// A second measuring run in the VM is refused before it writes anything.
+func TestMeasuringLock(t *testing.T) {
+	t.Run("bench.sh", func(t *testing.T) {
+		b := newBench(t)
+		p, code := b.run(t, "FAKE_FLOCK=held")
+		if code != 1 || !strings.Contains(p.stderr.String(), "bench.sh: another measuring run holds the VM") {
+			t.Fatalf("exit %d\nstderr:\n%s", code, &p.stderr)
+		}
+		if exists(b.out) {
+			t.Errorf("it made %s", b.out)
+		}
+	})
+	t.Run("flame.sh", func(t *testing.T) {
+		r := newOffcpuRun(t)
+		p, code := r.run(t, "r", "FAKE_FLOCK=held")
+		if code != 1 || !strings.Contains(p.stderr.String(), "flame.sh: another measuring run holds the VM") {
+			t.Fatalf("exit %d\nstderr:\n%s", code, &p.stderr)
+		}
+		if exists(r.out) {
+			t.Errorf("it made %s", r.out)
+		}
+	})
+}
+
 func TestHostload(t *testing.T) {
 	const header = "# sandbox-bench run r (full), started 2026-12-01T10:00:00Z\n"
-	_, path := fakes(t, map[string]string{"sysctl": "#!/bin/sh\necho '{ 1.00 2.00 3.00 }'\n", "sleep": fastSleep})
+	hostFakes := map[string]string{
+		"sysctl":          "#!/bin/sh\necho '{ 1.00 2.00 3.00 }'\n",
+		"sleep":           fastSleep,
+		"memory_pressure": "#!/bin/sh\necho 'The system has 25769803776 (6291456 pages with a page size of 4096).'\necho 'System-wide memory free percentage: 41%'\n",
+		// two agentbox VMs, and three Lima VMs with this one
+		"pgrep": "#!/bin/sh\ncase $2 in qemu-system) echo 11; echo 12 ;; 'limactl hostagent') echo 21; echo 22; echo 23 ;; *) exit 1 ;; esac\n",
+	}
+	_, path := fakes(t, hostFakes)
 	hostload := func(t *testing.T, root string, env ...string) *proc {
 		return start(t, append(env, path), filepath.Join(root, "hack/hostload.sh"), filepath.Join(root, "results/r/hostload.txt"))
 	}
@@ -420,7 +458,7 @@ func TestHostload(t *testing.T) {
 		t.Helper()
 		got := lines(t, filepath.Join(root, "results/r/hostload.txt"))
 		for _, l := range got {
-			if !regexp.MustCompile(`^\S+ \{ 1\.00 2\.00 3\.00 \}$`).MatchString(l) {
+			if !regexp.MustCompile(`^\S+ \{ 1\.00 2\.00 3\.00 \} free=41% qemu=2 lima=3$`).MatchString(l) {
 				t.Fatalf("hostload.txt has %q", l)
 			}
 		}
@@ -460,6 +498,41 @@ func TestHostload(t *testing.T) {
 			samples(t, root)
 		})
 	}
+
+	// The Mac slept between the second and the third sample: date jumps by 185 s.
+	t.Run("sleep gap", func(t *testing.T) {
+		root := checkout(t, "hostload.sh")
+		write(t, filepath.Join(root, "results/r/commands.txt"), header)
+		state := t.TempDir()
+		gap := maps.Clone(hostFakes)
+		gap["date"] = `#!/bin/sh
+if [ "$1" != +%s ]; then exec /bin/date "$@"; fi
+n=$(cat "$FAKE_STATE/n" 2>/dev/null || echo 0)
+echo $((n + 1)) > "$FAKE_STATE/n"
+case $n in 0) echo 1000 ;; 1) echo 1015 ;; *) echo $((1200 + 15 * (n - 2))) ;; esac
+`
+		_, gpath := fakes(t, gap)
+		p := start(t, []string{gpath, "FAKE_STATE=" + state}, filepath.Join(root, "hack/hostload.sh"), filepath.Join(root, "results/r/hostload.txt"))
+		waitFor(t, filepath.Join(root, "results/r/hostload.txt"), 4)
+		f, err := os.OpenFile(filepath.Join(root, "results/r/commands.txt"), os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.WriteString("# finished 2026-12-01T11:00:00Z status=0\n"); err != nil {
+			t.Fatal(err)
+		}
+		f.Close()
+		if code := p.wait(t); code != 0 {
+			t.Fatalf("exit %d\nstderr:\n%s", code, &p.stderr)
+		}
+		got := lines(t, filepath.Join(root, "results/r/hostload.txt"))
+		if len(got) < 4 || !regexp.MustCompile(`^# gap 185 s at \S+Z$`).MatchString(got[2]) || strings.HasPrefix(got[1], "#") || strings.HasPrefix(got[3], "#") {
+			t.Errorf("want one gap line between the second and third samples:\n%s", strings.Join(got, "\n"))
+		}
+		if n := strings.Count(strings.Join(got, "\n"), "# gap"); n != 1 {
+			t.Errorf("%d gap lines, want 1", n)
+		}
+	})
 
 	t.Run("run already finished", func(t *testing.T) { // started late, or the name was reused
 		root := checkout(t, "hostload.sh")

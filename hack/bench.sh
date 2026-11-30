@@ -25,6 +25,14 @@ if [[ ${SANDBOX_BENCH_APPEND:-} != 1 && $resume != 1 && -n $(find "$OUT" -mindep
   echo "bench.sh: $OUT already has results; use a new run name, or SANDBOX_BENCH_APPEND=1 to add to them" >&2
   exit 1
 fi
+# One measuring run at a time in the VM: bench.sh, flame.sh and the integration test take this
+# lock, and hold it until they exit. A sandbox that outlives its run keeps it held too.
+lock=${SANDBOX_BENCH_LOCK:-/run/sandbox-bench.lock}  # shortcut: the tests point it at a temp file
+exec 9>"$lock"
+if ! flock -n 9; then
+  echo "bench.sh: another measuring run holds the VM ($lock), or a sandbox it started still runs" >&2
+  exit 1
+fi
 
 # Run a copy of the binary, so a rebuild on the Mac during the run cannot change it.
 tmp=$(mktemp -d /tmp/sandbox-bench.XXXXXX)
