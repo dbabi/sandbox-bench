@@ -19,7 +19,9 @@ S=/var/lib/sandbox-bench
 cfg=$(mktemp /tmp/sandbox-bench-exits.XXXXXX.json)
 out=$(mktemp /tmp/sandbox-bench-exits.XXXXXX.out)
 bt=$(mktemp /tmp/sandbox-bench-exits.XXXXXX.bt)
-trap 'rm -f "$cfg" "$out" "$bt"' EXIT
+bpf='' fc=''  # pids of bpftrace and of the guest's timeout, once they run
+# On every exit: stop bpftrace and the guest, and remove the temp files.
+trap 'kill "$bpf" "$fc" 2>/dev/null || true; rm -f "$cfg" "$out" "$bt" "$out.bt"' EXIT
 cat > "$cfg" <<J
 {"boot-source":{"kernel_image_path":"$S/fc/vmlinux","boot_args":"console=ttyS0 reboot=k panic=1 pci=off quiet init=/sbin/sb-init sb.workload=python $extra"},
  "drives":[{"drive_id":"rootfs","path_on_host":"$S/fc/rootfs.ext4","is_root_device":true,"is_read_only":true}],
@@ -49,12 +51,25 @@ sleep 1
 if ! kill -0 "$bpf" 2>/dev/null; then echo "bpftrace failed:"; cat "$out.bt"; exit 1; fi
 ( sleep 25; printf '%s\n\n' "$probe"; sleep 60 ) | timeout 90 firecracker --no-api --config-file "$cfg" > "$out" 2>&1 &
 fc=$!
-until grep -aq SB_LOOP_START "$out" 2>/dev/null; do sleep 0.01; done
-kill -USR1 "$bpf"; sleep 0.2; echo "=== mark" >> "$out.bt"
-until grep -aq SB_LOOP_END "$out" 2>/dev/null; do sleep 0.01; done
-kill -USR1 "$bpf"; sleep 0.5
-kill -INT "$bpf"; wait "$bpf" || true
-kill "$fc" 2>/dev/null || true; wait "$fc" 2>/dev/null || true
+deadline=120  # in SECONDS: up to 11 s for bpftrace to attach, then timeout gives the guest 90 s
+wait_for() { # poll the serial log for marker $1; give up when the guest exits or at the deadline
+  until grep -aq "$1" "$out" 2>/dev/null; do
+    if ! kill -0 "$fc" 2>/dev/null || ((SECONDS >= deadline)); then
+      grep -aq "$1" "$out" && return  # it came just before the guest exited
+      echo "no $1 from the guest; its last output:"; tail -c 2000 "$out"; exit 1
+    fi
+    sleep 0.01
+  done
+}
+dump() { # make bpftrace print its maps; if it has died, show why
+  kill -USR1 "$bpf" 2>/dev/null || { echo "bpftrace exited during the trace:"; cat "$out.bt"; exit 1; }
+}
+wait_for SB_LOOP_START
+dump; sleep 0.2; echo "=== mark" >> "$out.bt"
+wait_for SB_LOOP_END
+dump; sleep 0.5
+kill -INT "$bpf" 2>/dev/null || true; wait "$bpf" || true; bpf=
+kill "$fc" 2>/dev/null || true; wait "$fc" 2>/dev/null || true; fc=
 end=$(grep -ao 'SB_LOOP_END.*' "$out")
 echo "$end"
 N=$(sed -n 's/.*calls=\([0-9]*\).*/\1/p' <<< "$end")
@@ -79,4 +94,3 @@ awk -v n="$N" '
     if (toppck != "") { gsub(/[^0-9]/, "", toppck); printf "busiest faulting guest PC: 0x%x (%d faults)\n", toppck, toppc }
   }
 ' "$out.bt"
-rm -f "$out.bt"

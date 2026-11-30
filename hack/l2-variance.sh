@@ -4,7 +4,7 @@
 set -euo pipefail
 S=/var/lib/sandbox-bench
 cfg=$(mktemp /tmp/sandbox-bench-var.XXXXXX.json)
-trap 'rm -f "$cfg"' EXIT
+trap 'rm -f "$cfg" "$cfg.out"' EXIT
 cat > "$cfg" <<J
 {"boot-source":{"kernel_image_path":"$S/fc/vmlinux","boot_args":"console=ttyS0 reboot=k panic=1 pci=off quiet init=/sbin/sb-init sb.workload=python"},
  "drives":[{"drive_id":"rootfs","path_on_host":"$S/fc/rootfs.ext4","is_root_device":true,"is_read_only":true}],
@@ -29,4 +29,3 @@ print("SB_WHILE_CLOCK_US",round((time.perf_counter()-s)/300*1e6,1),flush=True)'
   sleep 8
 } | timeout 70 firecracker --no-api --config-file "$cfg" > "$cfg.out" 2>&1 || true  # timeout ends the VM
 grep -ao 'SB_[A-Z_]* [0-9.]*' "$cfg.out" || echo "no result"
-rm -f "$cfg.out"
