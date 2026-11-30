@@ -652,7 +652,7 @@ func TestFlame(t *testing.T) {
 	if !strings.HasPrefix(cmds, "# flame.sh r started ") {
 		t.Errorf("flame/commands.txt does not start with its started line:\n%s", cmds)
 	}
-	flameFinished(t, cmds, 1)
+	flameFinished(t, cmds, code)
 	if !exists(filepath.Join(out, "env.json")) {
 		t.Error("no flame/env.json")
 	}

@@ -326,7 +326,7 @@ func TestFlameOffcpu(t *testing.T) {
 	if !strings.HasPrefix(cmds, "# flame.sh r offcpu started ") {
 		t.Errorf("commands.txt does not start with its started line:\n%s", cmds)
 	}
-	flameFinished(t, cmds, 1)
+	flameFinished(t, cmds, code) // 127 under bash 5, where flamegraph.pl is not found; 1 under bash 3.2
 	r.tmpGone(t)
 }
 
