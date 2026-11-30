@@ -1,0 +1,70 @@
+=== RUN   TestIntegrationFirecrackerDeadVMM
+--- PASS: TestIntegrationFirecrackerDeadVMM (0.00s)
+=== RUN   TestIntegration
+=== RUN   TestIntegration/runc/exec
+    integration_linux_test.go:58: marks [{Name:create MS:64.929} {Name:start MS:75.656} {Name:exec MS:106.442}]
+=== RUN   TestIntegration/runc/python
+    integration_linux_test.go:58: marks [{Name:create MS:23.892} {Name:start MS:31.49} {Name:ready MS:152.698}]
+=== RUN   TestIntegration/runc/node
+    integration_linux_test.go:58: marks [{Name:create MS:27.584} {Name:start MS:33.459} {Name:ready MS:105.978}]
+=== RUN   TestIntegration/crun/exec
+    integration_linux_test.go:58: marks [{Name:create MS:7.193} {Name:start MS:10.171} {Name:exec MS:15.035}]
+=== RUN   TestIntegration/crun/python
+    integration_linux_test.go:58: marks [{Name:create MS:7.51} {Name:start MS:10.522} {Name:ready MS:107.406}]
+=== RUN   TestIntegration/crun/node
+    integration_linux_test.go:58: marks [{Name:create MS:12.478} {Name:start MS:17.278} {Name:ready MS:110.249}]
+=== RUN   TestIntegration/runsc/exec
+    integration_linux_test.go:58: marks [{Name:create MS:100.001} {Name:start MS:350.971} {Name:exec MS:479.134}]
+=== RUN   TestIntegration/runsc/python
+    integration_linux_test.go:58: marks [{Name:create MS:14.271} {Name:start MS:72.903} {Name:ready MS:383.431}]
+=== RUN   TestIntegration/runsc/node
+    integration_linux_test.go:58: marks [{Name:create MS:20.372} {Name:start MS:144.291} {Name:ready MS:1126.858}]
+=== RUN   TestIntegration/firecracker/exec
+    integration_linux_test.go:58: marks [{Name:spawn MS:6.491} {Name:configure MS:25.198} {Name:start MS:193.804} {Name:booted MS:2652.173} {Name:exec MS:2673.828}]
+=== RUN   TestIntegration/firecracker/python
+    integration_linux_test.go:58: marks [{Name:spawn MS:7.795} {Name:configure MS:10.71} {Name:start MS:33.403} {Name:booted MS:1804.156} {Name:ready MS:3414.142}]
+=== RUN   TestIntegration/firecracker-restore
+--- PASS: TestIntegration (13.37s)
+    --- PASS: TestIntegration/runc/exec (0.13s)
+    --- PASS: TestIntegration/runc/python (0.17s)
+    --- PASS: TestIntegration/runc/node (0.12s)
+    --- PASS: TestIntegration/crun/exec (0.03s)
+    --- PASS: TestIntegration/crun/python (0.12s)
+    --- PASS: TestIntegration/crun/node (0.14s)
+    --- PASS: TestIntegration/runsc/exec (0.51s)
+    --- PASS: TestIntegration/runsc/python (0.43s)
+    --- PASS: TestIntegration/runsc/node (1.16s)
+    --- PASS: TestIntegration/firecracker/exec (2.69s)
+    --- PASS: TestIntegration/firecracker/python (3.42s)
+    --- PASS: TestIntegration/firecracker-restore (4.42s)
+=== RUN   TestIntegrationSeccomp
+=== RUN   TestIntegrationSeccomp/runc/exec/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:75.634} {Name:start MS:85.861} {Name:exec MS:138.426}]
+=== RUN   TestIntegrationSeccomp/runc/python/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:55.014} {Name:start MS:62.171} {Name:ready MS:179.043}]
+=== RUN   TestIntegrationSeccomp/runc/node/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:34.578} {Name:start MS:40.29} {Name:ready MS:101.086}]
+=== RUN   TestIntegrationSeccomp/runc/python/seccomp=
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:23.137} {Name:start MS:29.333} {Name:ready MS:119.499}]
+=== RUN   TestIntegrationSeccomp/crun/exec/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:20.317} {Name:start MS:23.065} {Name:exec MS:29.024}]
+=== RUN   TestIntegrationSeccomp/crun/python/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:9.505} {Name:start MS:12.538} {Name:ready MS:105.284}]
+=== RUN   TestIntegrationSeccomp/crun/node/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:8.866} {Name:start MS:12.352} {Name:ready MS:44.609}]
+=== RUN   TestIntegrationSeccomp/crun/python/seccomp=
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:8.224} {Name:start MS:11.477} {Name:ready MS:102.182}]
+--- PASS: TestIntegrationSeccomp (1.11s)
+    --- PASS: TestIntegrationSeccomp/runc/exec/seccomp=default (0.17s)
+    --- PASS: TestIntegrationSeccomp/runc/python/seccomp=default (0.25s)
+    --- PASS: TestIntegrationSeccomp/runc/node/seccomp=default (0.12s)
+    --- PASS: TestIntegrationSeccomp/runc/python/seccomp= (0.19s)
+    --- PASS: TestIntegrationSeccomp/crun/exec/seccomp=default (0.05s)
+    --- PASS: TestIntegrationSeccomp/crun/python/seccomp=default (0.14s)
+    --- PASS: TestIntegrationSeccomp/crun/node/seccomp=default (0.06s)
+    --- PASS: TestIntegrationSeccomp/crun/python/seccomp= (0.13s)
+=== RUN   TestIntegrationUffd
+    uffd_linux_test.go:485: marks [{Name:spawn MS:3.673} {Name:restore MS:10.42} {Name:ready MS:462.243}], 860 pages served
+    uffd_linux_test.go:485: marks [{Name:spawn MS:4.758} {Name:restore MS:16.876} {Name:ready MS:431.671}], 861 pages served
+--- PASS: TestIntegrationUffd (5.18s)
+PASS
