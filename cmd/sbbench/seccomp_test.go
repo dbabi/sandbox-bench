@@ -107,10 +107,7 @@ func TestTagSeccomp(t *testing.T) {
 	}
 	n := 0
 	for sc := bufio.NewScanner(&b); sc.Scan(); n++ {
-		var r struct {
-			bench.Record
-			Seccomp string
-		}
+		var r bench.Record // Seccomp is a Record field, so the tag decodes into it
 		if err := json.Unmarshal(sc.Bytes(), &r); err != nil {
 			t.Fatalf("line %d: %v: %s", n+1, err, sc.Bytes())
 		}

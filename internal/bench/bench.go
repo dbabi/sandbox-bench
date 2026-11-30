@@ -59,6 +59,8 @@ type Record struct {
 	Err    string  `json:"err,omitempty"`
 	// Timeout is true when the start failed because it ran past TimeoutMS. Such a start
 	// is a censored sample (slower than TimeoutMS), not a missing one.
+	// Seccomp names the profile in the bundle, when sbbench -seccomp set one (cmd/sbbench adds it).
+	Seccomp   string  `json:"seccomp,omitempty"`
 	Timeout   bool    `json:"timeout,omitempty"`
 	TimeoutMS float64 `json:"timeout_ms,omitempty"`
 	// StopErr is set when Stop failed after a successful start. Err stays empty, so the
@@ -262,6 +264,7 @@ type DensityStep struct {
 type DensitySummary struct {
 	Kind        string `json:"kind"` // "density"
 	Runtime     string `json:"runtime"`
+	Seccomp     string `json:"seccomp,omitempty"` // see Record.Seccomp
 	Workload    string `json:"workload"`
 	N           int    `json:"n"`
 	StopReason  string `json:"stop_reason"`
