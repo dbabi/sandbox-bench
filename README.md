@@ -47,6 +47,23 @@ From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple 
 - **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` took 107 ms against crun's 13 ms, and most of that is a fixed 100 ms sleep in runc's force-kill path. Teardown is now timed as `kill` and then `delete` for every OCI runtime, so that sleep is gone: runc 4.2 ms, crun 2.0, runsc 4.6, p50 ([lane validation run](results/2026-11-30-m5-nested-lane-11-10/C-teardown-report.md)).
 - **gVisor adds about 2× for Python** on the systrap platform. Its KVM platform is the slowest container runtime here, likely because it pays the nested syscall cost described in Caveats.
 
+### KSM page merging across idle sandboxes
+
+`sbbench density -ksm`: 40 idle Python REPLs per runtime, with KSM off and then on ([`2026-11-30-m5-nested-ksm`](results/2026-11-30-m5-nested-ksm/report.md)).
+
+| runtime | MemAvailable drop per sandbox, off → on | merged by KSM | ksmd CPU |
+|---|---|---|---|
+| runc | 11.0 → 11.0 MiB | 0.3 MiB per sandbox | 6.7 s |
+| crun | 10.7 → 11.3 MiB | 0.3 MiB per sandbox | 9.1 s |
+| runsc | 21.2 → 20.1 MiB | 1.5 MiB per sandbox | 19.2 s |
+
+KSM saves little here:
+- The interpreter and its libraries are already shared through the page cache.
+- Each REPL's private heap differs.
+- gVisor keeps sandbox memory in a shared memfd, which KSM can't merge. What it does merge is the Sentry's own anonymous memory.
+
+Firecracker with KSM was not run, because of #32 ([#18](https://github.com/dbabi/sandbox-bench/issues/18) stays open for it).
+
 ### Snapshot restore from a file mapping, against userfaultfd
 
 Firecracker restore with its `File` memory backend, against `Uffd`, where sbbench's page server answers each guest page fault ([`2026-11-30-m5-nested-uffd-2`](results/2026-11-30-m5-nested-uffd-2/report.md)). 20 interleaved restores each:
