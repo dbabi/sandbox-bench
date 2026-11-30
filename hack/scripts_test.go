@@ -180,6 +180,15 @@ density)
   echo '{"kind":"density"}' >> "$out"
   echo "sbbench: fake/python: 5 sandboxes (max)" >&2 ;;
 run)
+  # FAKE_CRASH_AT=N: the Nth run call writes one record and dies, once, as a run does when the VM dies.
+  if [ -n "$FAKE_CRASH_AT" ] && [ ! -e "$FAKE_STATE/crashed" ]; then
+    echo x >> "$FAKE_STATE/runs"
+    if [ "$(wc -l < "$FAKE_STATE/runs")" -eq "$FAKE_CRASH_AT" ]; then
+      : > "$FAKE_STATE/crashed"
+      echo '{"kind":"start","crashed":true}' >> "$out"
+      exit 3
+    fi
+  fi
   if [ ! -e "$FAKE_STATE/ran" ]; then
     : > "$FAKE_STATE/ran"
     case $FAKE_FIRST_RUN in
