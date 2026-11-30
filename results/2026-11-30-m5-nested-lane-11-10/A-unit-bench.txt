@@ -1,0 +1,27 @@
+=== RUN   TestRunWarmupParallelAndFailures
+--- PASS: TestRunWarmupParallelAndFailures (0.00s)
+=== RUN   TestDensityStopsAtFloorAndCleansUp
+--- PASS: TestDensityStopsAtFloorAndCleansUp (0.00s)
+=== RUN   TestDensityStartFailureAndMax
+--- PASS: TestDensityStartFailureAndMax (0.00s)
+=== RUN   TestLoad1
+--- PASS: TestLoad1 (0.00s)
+=== RUN   TestFit
+--- PASS: TestFit (0.00s)
+=== RUN   TestDensityCostUsesPSSWhenAvailableBarelyMoves
+--- PASS: TestDensityCostUsesPSSWhenAvailableBarelyMoves (0.00s)
+=== RUN   TestDensityFreeViewAndReclaim
+--- PASS: TestDensityFreeViewAndReclaim (0.00s)
+=== RUN   TestDensityDropsCachesFirst
+--- PASS: TestDensityDropsCachesFirst (0.00s)
+=== RUN   TestRunFlagsTimeouts
+--- PASS: TestRunFlagsTimeouts (0.03s)
+=== RUN   TestRunBurstTeardownOverlap
+--- PASS: TestRunBurstTeardownOverlap (0.21s)
+=== RUN   TestRunKeepsStopAndWarmupFailuresApart
+--- PASS: TestRunKeepsStopAndWarmupFailuresApart (0.00s)
+=== RUN   TestRunRecordsMarkedTeardown
+--- PASS: TestRunRecordsMarkedTeardown (0.05s)
+=== RUN   TestNewPidsKeepsTheRuntimesProcessesOnly
+--- PASS: TestNewPidsKeepsTheRuntimesProcessesOnly (0.00s)
+PASS
