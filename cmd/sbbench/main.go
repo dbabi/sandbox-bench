@@ -1,7 +1,7 @@
 // Command sbbench measures sandbox cold start and density. See README.md.
 //
-//	sbbench run      -runtime runc -workload python -n 100 [-cold] [-parallel 1] -out f.jsonl
-//	sbbench density  -runtime runsc -workload python -max 200 -out f.jsonl
+//	sbbench run      -runtime runc -workload python -n 100 [-cold] [-parallel 1] [-seccomp default] -out f.jsonl
+//	sbbench density  -runtime runsc -workload python -max 200 [-seccomp default] -out f.jsonl
 //	sbbench snapshot                      # Firecracker: boot python and snapshot it
 //	sbbench report   [-baseline runc] f.jsonl...
 //	sbbench env                           # versions and host facts as JSON
@@ -76,13 +76,14 @@ func idPrefix(base string, pid int) string { return fmt.Sprintf("%s-%d", base, p
 
 type common struct {
 	runtime, workload, state, run, out, lima string
+	seccomp                                  string // -seccomp, for run and density only
 	timeout                                  time.Duration
 	fcVCPUs, fcMemMiB                        int
 }
 
 func (c *common) register(fs *flag.FlagSet) {
 	fs.StringVar(&c.runtime, "runtime", "runc", "runc|crun|runsc|runsc-kvm|firecracker|firecracker-restore|lima")
-	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node")
+	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node|syscalls")
 	fs.StringVar(&c.state, "state", "/var/lib/sandbox-bench", "provisioned images and guest files")
 	fs.StringVar(&c.run, "rundir", "/run/sandbox-bench", "runtime state, bundles and sockets")
 	fs.StringVar(&c.out, "out", "", "append JSONL here (default stdout)")
@@ -92,13 +93,22 @@ func (c *common) register(fs *flag.FlagSet) {
 	fs.IntVar(&c.fcMemMiB, "fc-mem", 256, "Firecracker guest memory (MiB)")
 }
 
+// newRuntimeFor is newRuntime, as a variable so tests can run setup without root.
+var newRuntimeFor = newRuntime
+
 func (c *common) setup() (sandbox.Runtime, sandbox.Workload, io.WriteCloser, error) {
 	ws := sandbox.Workloads(c.state+"/images/python/rootfs", c.state+"/images/node/rootfs")
 	w, ok := ws[c.workload]
 	if !ok {
 		return nil, w, nil, fmt.Errorf("unknown workload %q", c.workload)
 	}
-	rt, err := newRuntime(c)
+	if c.seccomp != "" {
+		if err := checkSeccomp(c.runtime, c.seccomp); err != nil {
+			return nil, w, nil, err
+		}
+		w.Seccomp = c.seccomp
+	}
+	rt, err := newRuntimeFor(c)
 	if err != nil {
 		return nil, w, nil, err
 	}
@@ -109,6 +119,9 @@ func (c *common) setup() (sandbox.Runtime, sandbox.Workload, io.WriteCloser, err
 			return nil, w, nil, err
 		}
 		out = f
+	}
+	if c.seccomp != "" {
+		out = tagSeccomp(out, c.seccomp)
 	}
 	return rt, w, out, nil
 }
@@ -125,6 +138,7 @@ func cmdRun(ctx context.Context, args []string) error {
 	warmup := fs.Int("warmup", 2, "unrecorded iterations first")
 	parallel := fs.Int("parallel", 1, "sandboxes started at once")
 	cold := fs.Bool("cold", false, "drop the page cache before every iteration")
+	c.seccompFlag(fs)
 	_ = fs.Parse(args)
 	rt, w, out, err := c.setup()
 	if err != nil {
@@ -150,6 +164,7 @@ func cmdDensity(ctx context.Context, args []string) error {
 	max := fs.Int("max", 100, "hard cap on sandboxes")
 	floor := fs.Float64("min-avail-pct", 20, "stop when MemAvailable falls under this % of MemTotal")
 	settle := fs.Duration("settle", 10*time.Second, "idle time before the final memory sample")
+	c.seccompFlag(fs)
 	_ = fs.Parse(args)
 	rt, w, out, err := c.setup()
 	if err != nil {

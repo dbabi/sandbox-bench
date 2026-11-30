@@ -72,3 +72,26 @@ func TestLoadErrors(t *testing.T) {
 		t.Fatalf("want line error, got %v", err)
 	}
 }
+
+func TestSeccompRowsAreSeparate(t *testing.T) {
+	in := `{"kind":"start","runtime":"runc","workload":"python","cache":"warm","parallel":1,"marks":[{"name":"ready","ms":100}]}
+{"kind":"start","runtime":"runc","workload":"python","cache":"warm","parallel":1,"seccomp":"default","marks":[{"name":"ready","ms":110}]}
+{"kind":"density","runtime":"runc","workload":"python","n":1,"seccomp":"default","stop_reason":"reached max 1"}
+`
+	p := filepath.Join(t.TempDir(), "s.jsonl")
+	if err := os.WriteFile(p, []byte(in), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	Markdown(&b, d, "runc")
+	out := b.String()
+	for _, want := range []string{"| runc | ready | 1 |", "| runc +seccomp default | ready | 1 |", "| 110 |", "1.10 |", "| python | runc +seccomp default | 1 |"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in\n%s", want, out)
+		}
+	}
+}

@@ -69,6 +69,14 @@ type key struct {
 	Parallel                 int
 }
 
+// Label is the runtime name a report shows: runs with a seccomp profile get their own rows.
+func Label(runtime, seccomp string) string {
+	if seccomp == "" {
+		return runtime
+	}
+	return runtime + " +seccomp " + seccomp
+}
+
 // Group is the start records of one configuration.
 type Group struct {
 	key
@@ -122,7 +130,7 @@ func Groups(rs []bench.Record) []*Group {
 	m := map[key]*Group{}
 	var keys []key
 	for _, r := range rs {
-		k := key{r.Runtime, r.Workload, r.Cache, r.Parallel}
+		k := key{Label(r.Runtime, r.Seccomp), r.Workload, r.Cache, r.Parallel}
 		g := m[k]
 		if g == nil {
 			g = &Group{key: k, Phases: map[string][]float64{}}
@@ -290,7 +298,7 @@ func Markdown(w io.Writer, d Data, baseline string) {
 		case s.PageCacheStartKiB == 0 && s.PageCacheEndKiB == 0:
 			cache = "-" // written before the page cache was recorded
 		}
-		fmt.Fprintf(w, "| %s | %s | %d | %s | %.1f | %s | %s | %.1f | %.1f | %.1f | %d |\n", s.Workload, s.Runtime, s.N, reason,
+		fmt.Fprintf(w, "| %s | %s | %d | %s | %.1f | %s | %s | %.1f | %.1f | %.1f | %d |\n", s.Workload, Label(s.Runtime, s.Seccomp), s.N, reason,
 			s.HostKiBPerSandbox/1024, free, cache, s.PSSKiB.P50/1024, s.RSSKiB.P50/1024, s.CgroupKiB.P50/1024, s.EstFit)
 	}
 }

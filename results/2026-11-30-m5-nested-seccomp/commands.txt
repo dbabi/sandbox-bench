@@ -1,0 +1,16 @@
+# built on the Mac at 48d443b with go1.26.11
+# seccomp run started 2026-11-30T20:22:25Z
+# sha256 451ba115fdbf525aa272f9465de1bf768a1d704155974b9bd267f04980f60191  /tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64
+# sha256 9f67dfb53fcb74d668656b0c6cbe5638e2264a330e020f642e5a7085ba39aec6  /bench/results/2026-11-30-m5-nested-seccomp/run.sh
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 env
+# pid 7088 python3: Seccomp:	2 Seccomp_filters:	1 
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+/tmp/sandbox-bench-sc.iLOYEC/sbbench-linux-arm64 run -runtime runc -workload syscalls -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp/latency.jsonl
+# stopped by hand at 2026-11-30T20:46:40Z: the syscalls probe made the REPL print every getppid result, so each syscalls start timed out (a harness bug, fixed in the probe). The rerun is results/2026-11-30-m5-nested-seccomp-2.

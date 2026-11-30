@@ -64,7 +64,11 @@ func TestWorkloads(t *testing.T) {
 	if !ws["exec"].Exec || ws["exec"].Rootfs != "/py" || ws["node"].Rootfs != "/node" {
 		t.Fatalf("%+v", ws)
 	}
-	for _, n := range []string{"python", "node"} {
+	// A bare os.getppid() in the loop would make the REPL print a million lines and bury the marker.
+	if w := ws["syscalls"]; w.Rootfs != "/py" || !strings.Contains(w.Probe, "range(1000000): _ = os.getppid()") || !strings.HasSuffix(w.Probe, "\n") {
+		t.Fatalf("syscalls workload %+v", w)
+	}
+	for _, n := range []string{"python", "node", "syscalls"} {
 		w := ws[n]
 		// The marker must not appear in the probe itself, or a terminal echo would match.
 		if strings.Contains(w.Probe, w.Marker) {

@@ -1,0 +1,47 @@
+# built on the Mac at 6038366 with go1.26.11; rerun of 2026-11-30-m5-nested-seccomp after the syscalls probe fix
+# seccomp run started 2026-11-30T20:47:05Z
+# sha256 33c074bea9cb02fb46eb2a522092c53e77105c8e5e36d76a541ee9fefa9bbd8f  /tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64
+# sha256 95935108ff3643597744b385f14a6ee6bc55657f2a9e49d747d9d291300cb190  /bench/results/2026-11-30-m5-nested-seccomp-2/run.sh
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 env
+# pid 10494 python3: Seccomp:	2 Seccomp_filters:	1 
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload syscalls -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload syscalls -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload syscalls -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload syscalls -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+# round 1 done 20:47:44
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload syscalls -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload syscalls -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload syscalls -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload syscalls -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+# round 2 done 20:48:06
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload syscalls -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime runc -workload syscalls -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload syscalls -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 run -runtime crun -workload syscalls -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+# round 3 done 20:48:28
+/tmp/sandbox-bench-sc.NhuQq2/sbbench-linux-arm64 report /bench/results/2026-11-30-m5-nested-seccomp-2/latency.jsonl
+# finished 2026-11-30T20:48:28Z status=0

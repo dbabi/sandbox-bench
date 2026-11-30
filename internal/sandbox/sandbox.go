@@ -22,7 +22,14 @@ type Workload struct {
 	// Probe is written to the sandbox's stdin; Marker on stdout means the REPL ran it.
 	Probe  string
 	Marker string
+	// Seccomp names the seccomp profile OCI bundles get: "" for none, "default" for Docker's.
+	// runc and crun install it as a host seccomp filter. runsc enforces it inside its Sentry
+	// instead, and the VM runtimes have no bundle.
+	Seccomp string
 }
+
+// SyscallLoop is how many getppid calls the syscalls workload makes before it answers.
+const SyscallLoop = 1000000
 
 // Workloads returns the standard workloads for container runtimes.
 // exec uses the python image's rootfs; any image with coreutils would do.
@@ -35,6 +42,11 @@ func Workloads(pythonRootfs, nodeRootfs string) map[string]Workload {
 		"exec":   {Name: "exec", Args: []string{"sleep", "infinity"}, Env: env, Rootfs: pythonRootfs, Exec: true},
 		"python": {Name: "python", Args: []string{"python3", "-u", "-i", "-q"}, Env: env, Rootfs: pythonRootfs, Probe: "print('SB'+'_OK')\n", Marker: "SB_OK"},
 		"node":   {Name: "node", Args: []string{"node", "-i"}, Env: env, Rootfs: nodeRootfs, Probe: "console.log('SB'+'_OK')\n", Marker: "SB_OK"},
+		// syscalls is python with a probe that first makes SyscallLoop getppid calls, so its
+		// ready time minus python's is the cost of those calls (for example under seccomp).
+		// The result is assigned: the REPL prints every bare expression, even inside a loop.
+		"syscalls": {Name: "syscalls", Args: []string{"python3", "-u", "-i", "-q"}, Env: env, Rootfs: pythonRootfs,
+			Probe: fmt.Sprintf("import os\nfor _ in range(%d): _ = os.getppid()\n\nprint('SB'+'_OK')\n", SyscallLoop), Marker: "SB_OK"},
 	}
 }
 

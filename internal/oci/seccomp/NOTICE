@@ -1,0 +1,25 @@
+Docker's default seccomp profile
+
+default.json in this directory is seccomp/default.json from the moby/profiles
+repository, unmodified:
+
+  repository  https://github.com/moby/profiles
+  commit      4b8214fc4971e06172938a1f1554ccff6647ee80 (tag seccomp/v0.3.0)
+  file        https://raw.githubusercontent.com/moby/profiles/4b8214fc4971e06172938a1f1554ccff6647ee80/seccomp/default.json
+  sha256      6416b47770785a41ac59073cdc77d9fe98517df2799dc83ef207e622de3053f6
+
+Copyright The Moby Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. A copy of the License is in
+LICENSE at the root of this repository, and at
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+internal/oci/seccomp.go embeds the file and resolves it into an OCI
+linux.seccomp section the way Docker does. A test checks the sha256 above, so
+the embedded file cannot change without this notice changing with it.

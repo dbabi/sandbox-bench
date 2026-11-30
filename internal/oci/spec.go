@@ -1,6 +1,7 @@
 // Package oci writes minimal OCI runtime bundles. The spec mirrors the defaults of
 // `runc spec`, plus a network namespace with no interfaces and a tmpfs /tmp, so runc,
-// crun and runsc all get the same sandbox shape.
+// crun and runsc all get the same sandbox shape. Like `runc spec`, it has no seccomp
+// profile unless Options.Seccomp names one.
 package oci
 
 import (
@@ -17,6 +18,7 @@ type Options struct {
 	Env         []string
 	CgroupsPath string // e.g. /sandbox-bench/<id>
 	Hostname    string
+	Seccomp     string // seccomp profile: "" for none, "default" for Docker's (see CheckSeccomp)
 }
 
 type spec struct {
@@ -71,9 +73,11 @@ type linux struct {
 	CgroupsPath   string      `json:"cgroupsPath"`
 	MaskedPaths   []string    `json:"maskedPaths"`
 	ReadonlyPaths []string    `json:"readonlyPaths"`
+	Seccomp       *seccomp    `json:"seccomp,omitempty"`
 }
 
 // The capability set and masked paths are those `runc spec` (runc 1.3) emits.
+// The seccomp profile is resolved for this capability set too.
 var defaultCaps = []string{"CAP_AUDIT_WRITE", "CAP_KILL", "CAP_NET_BIND_SERVICE"}
 
 // Spec renders config.json for o.
@@ -113,6 +117,13 @@ func Spec(o Options) ([]byte, error) {
 				"/proc/timer_list", "/proc/timer_stats", "/proc/sched_debug", "/sys/firmware", "/proc/scsi"},
 			ReadonlyPaths: []string{"/proc/bus", "/proc/fs", "/proc/irq", "/proc/sys", "/proc/sysrq-trigger"},
 		},
+	}
+	if o.Seccomp != "" {
+		p, err := seccompProfile(o.Seccomp)
+		if err != nil {
+			return nil, err
+		}
+		s.Linux.Seccomp = p
 	}
 	return json.MarshalIndent(s, "", "  ")
 }
