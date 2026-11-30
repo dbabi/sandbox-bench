@@ -31,6 +31,10 @@ func TestVMScript(t *testing.T) {
 	if repo, err = filepath.EvalSymlinks(repo); err != nil { // vm.sh uses pwd -P
 		t.Fatal(err)
 	}
+	vmsh := filepath.Join(repo, "hack", "vm.sh")
+	if _, err := os.Stat(vmsh); err != nil { // bash reads vm.sh, so stat it for go test's cache
+		t.Fatal(err)
+	}
 	t.Setenv("PATH", "/usr/bin:/bin") // a second guard: keeps a Homebrew limactl off the PATH
 	create := []string{"create", "--name", "sandbox-bench", "--tty=false",
 		"--set", `.mounts[0].location = "` + repo + `" | .mounts[1].location = "` + repo + `/results"`,
@@ -59,7 +63,7 @@ func TestVMScript(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			cmd := exec.Command("bash", "-c", fakeLimactl, filepath.Join(repo, "hack", "vm.sh"))
+			cmd := exec.Command("bash", "-c", fakeLimactl, vmsh)
 			cmd.Env = append(os.Environ(), "FAKE_LOG="+log, "FAKE_LIST="+list, "FAKE_SHELL_EXIT="+tc.shellExit)
 			out, err := cmd.CombinedOutput()
 			if tc.fail != (err != nil) {
