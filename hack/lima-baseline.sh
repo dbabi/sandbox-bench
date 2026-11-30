@@ -6,10 +6,16 @@ set -euo pipefail
 name=${1:?usage: lima-baseline.sh <run-name> [n]}
 n=${2:-5}
 cd "$(dirname "$0")/.."
+# limactl start of a missing instance would create a new VM from the default template.
+if ! limactl list -q | grep -x sandbox-bench >/dev/null; then
+  echo "lima-baseline.sh: no sandbox-bench instance; create it with hack/vm.sh" >&2
+  exit 1
+fi
 OUT=results/$name
 mkdir -p "$OUT"
 go build -o bin/sbbench ./cmd/sbbench
-limactl stop sandbox-bench >/dev/null 2>&1 || true
+# Every sample must start from a stopped VM, so a failed stop ends the run.
+[[ $(limactl list --format '{{.Status}}' sandbox-bench) == Stopped ]] || limactl stop sandbox-bench >/dev/null
 cmd=(bin/sbbench run -runtime lima -workload exec -n "$n" -warmup 0 -timeout 300s -out "$OUT/lima.jsonl")
 echo "${cmd[*]}  # on the macOS host, $(sysctl -n machdep.cpu.brand_string)" >> "$OUT/commands.txt"
 "${cmd[@]}"
