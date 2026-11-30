@@ -23,7 +23,8 @@ func TestOnlyPaletteColors(t *testing.T) {
 }
 
 func TestPosesDifferAndAreStable(t *testing.T) {
-	if Draw(Happy) != Draw(Happy) {
+	first, second := Draw(Happy), Draw(Happy)
+	if first != second {
 		t.Fatal("drawing is not deterministic")
 	}
 	if Draw(Happy) == Draw(Sleeping) || Draw(Happy) == Draw(Racing) {
