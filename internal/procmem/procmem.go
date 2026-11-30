@@ -94,6 +94,80 @@ func MemTotalKiB(meminfo string) (int64, error) {
 	return meminfoField(meminfo, "MemTotal:")
 }
 
+// PageCacheKiB reads the file page cache, Active(file) + Inactive(file), from a meminfo
+// file. Shared memory, such as tmpfs and memfd files, is not in it: the kernel keeps it
+// with anonymous memory, because only swap can free it.
+func PageCacheKiB(meminfo string) (int64, error) {
+	active, err := meminfoField(meminfo, "Active(file):")
+	if err != nil {
+		return 0, err
+	}
+	inactive, err := meminfoField(meminfo, "Inactive(file):")
+	return active + inactive, err
+}
+
+// PgstealPages reads how many pages global reclaim (kswapd, direct and khugepaged) has
+// freed since boot, from a vmstat file. Kernels before 6.2 have no khugepaged line.
+func PgstealPages(vmstat string) (int64, error) {
+	b, err := os.ReadFile(vmstat)
+	if err != nil {
+		return 0, err
+	}
+	var n int64
+	found := 0
+	for line := range strings.SplitSeq(string(b), "\n") {
+		f := strings.Fields(line)
+		if len(f) != 2 {
+			continue
+		}
+		switch f[0] {
+		case "pgsteal_kswapd", "pgsteal_direct":
+			found++
+		case "pgsteal_khugepaged":
+		default:
+			continue
+		}
+		v, err := strconv.ParseInt(f[1], 10, 64)
+		if err != nil {
+			return 0, fmt.Errorf("%s %s: %w", vmstat, f[0], err)
+		}
+		n += v
+	}
+	if found < 2 {
+		return 0, fmt.Errorf("%s: no pgsteal_kswapd and pgsteal_direct lines", vmstat)
+	}
+	return n, nil
+}
+
+// PPid reads the parent pid from /proc/<pid>/stat under procRoot.
+func PPid(procRoot string, pid int) (int, error) {
+	b, err := os.ReadFile(filepath.Join(procRoot, strconv.Itoa(pid), "stat"))
+	if err != nil {
+		return 0, err
+	}
+	// The command name may hold spaces and parentheses, so the fields start after the last ')'.
+	s := string(b)
+	i := strings.LastIndexByte(s, ')')
+	if f := strings.Fields(s[i+1:]); i >= 0 && len(f) >= 2 {
+		return strconv.Atoi(f[1])
+	}
+	return 0, fmt.Errorf("/proc/%d/stat: no ppid", pid)
+}
+
+// Cgroup reads the cgroup v2 path of pid, the "0::" line of /proc/<pid>/cgroup.
+func Cgroup(procRoot string, pid int) (string, error) {
+	b, err := os.ReadFile(filepath.Join(procRoot, strconv.Itoa(pid), "cgroup"))
+	if err != nil {
+		return "", err
+	}
+	for line := range strings.SplitSeq(string(b), "\n") {
+		if p, ok := strings.CutPrefix(line, "0::"); ok {
+			return p, nil
+		}
+	}
+	return "", fmt.Errorf("/proc/%d/cgroup: no cgroup v2 line", pid)
+}
+
 func meminfoField(meminfo, key string) (int64, error) {
 	b, err := os.ReadFile(meminfo)
 	if err != nil {

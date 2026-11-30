@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -30,7 +32,8 @@ type fakeRT struct {
 	maxLive  atomic.Int32
 	stopped  atomic.Int32
 	cgroupOf string
-	stopErr  error // returned by every Stop
+	stopErr  error       // returned by every Stop
+	onStart  func(n int) // runs after start n (from 1) succeeds
 }
 
 func (f *fakeRT) Name() string { return "fake" }
@@ -52,6 +55,9 @@ func (f *fakeRT) Start(_ context.Context, id string, _ sandbox.Workload, tm *san
 		writeMeminfo(f.meminfo, f.avail)
 		f.mu.Unlock()
 	}
+	if f.onStart != nil {
+		f.onStart(n)
+	}
 	return &fakeSB{f: f, id: id}, nil
 }
 
@@ -68,8 +74,12 @@ func (s *fakeSB) Stop(context.Context) error {
 	return s.f.stopErr
 }
 
-func writeMeminfo(path string, avail int64) {
-	_ = os.WriteFile(path, fmt.Appendf(nil, "MemTotal: 1000000 kB\nMemFree: 50000 kB\nMemAvailable: %d kB\n", avail), 0o644)
+func writeMeminfo(path string, avail int64) { writeMem(path, avail, 50000, 4000) }
+
+// writeMem writes a meminfo with the page cache split 3:1 into Active(file) and Inactive(file).
+func writeMem(path string, avail, free, cache int64) {
+	_ = os.WriteFile(path, fmt.Appendf(nil, "MemTotal: 1000000 kB\nMemFree: %d kB\nMemAvailable: %d kB\nActive(file): %d kB\nInactive(file): %d kB\n",
+		free, avail, cache*3/4, cache/4), 0o644)
 }
 
 func decode[T any](t *testing.T, b []byte, kind string) []T {
@@ -229,6 +239,74 @@ func TestDensityCostUsesPSSWhenAvailableBarelyMoves(t *testing.T) {
 	}
 }
 
+// Each fake sandbox uses 1000 KiB of its own memory and adds 500 KiB of page cache, so
+// MemFree drops 1500 KiB. The page cache part is recorded apart, and so is reclaim.
+func TestDensityFreeViewAndReclaim(t *testing.T) {
+	for _, steal := range []int64{0, 7} { // pages reclaimed per start
+		dir := t.TempDir()
+		mi, vm := filepath.Join(dir, "meminfo"), filepath.Join(dir, "vmstat")
+		vmstat := func(n int64) {
+			_ = os.WriteFile(vm, fmt.Appendf(nil, "pgsteal_kswapd %d\npgsteal_direct 3\npgsteal_file 999\n", 100+n*steal), 0o644)
+		}
+		writeMem(mi, 900000, 800000, 4000)
+		vmstat(0)
+		rt := &fakeRT{onStart: func(n int) {
+			writeMem(mi, 900000-int64(n)*1000, 800000-int64(n)*1500, 4000+int64(n)*500)
+			vmstat(int64(n))
+		}}
+		sum, err := Density(context.Background(), Host{ProcRoot: dir, Meminfo: mi, Vmstat: vm},
+			DensityConfig{Runtime: rt, Max: 2, Timeout: time.Second}, &bytes.Buffer{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sum.HostKiBPerSandbox != 1000 || sum.FreeKiBPerSandbox != 1500 || sum.PageCacheKiBPerSandbox != 500 ||
+			sum.PageCacheStartKiB != 4000 || sum.PageCacheEndKiB != 5000 || sum.ReclaimedPages != 2*steal {
+			t.Fatalf("steal %d: %+v", steal, sum)
+		}
+	}
+	// Without a vmstat file there is nothing to compare against, so Density refuses to start.
+	dir := t.TempDir()
+	mi := filepath.Join(dir, "meminfo")
+	writeMeminfo(mi, 900000)
+	rt := &fakeRT{}
+	if _, err := Density(context.Background(), Host{ProcRoot: dir, Meminfo: mi, Vmstat: filepath.Join(dir, "none")},
+		DensityConfig{Runtime: rt, Max: 2, Timeout: time.Second}, &bytes.Buffer{}); err == nil || rt.starts.Load() != 0 {
+		t.Fatalf("err=%v starts=%d", err, rt.starts.Load())
+	}
+}
+
+// Density drops the page cache before its first reading, so the free view counts the page
+// cache that the sandboxes pull in, not what an earlier run left cached (#11).
+func TestDensityDropsCachesFirst(t *testing.T) {
+	dir := t.TempDir()
+	mi := filepath.Join(dir, "meminfo")
+	writeMem(mi, 900000, 600000, 300000) // an earlier run left 300,000 KiB of page cache
+	rt := &fakeRT{onStart: func(n int) {
+		writeMem(mi, 900000-int64(n)*1000, 880000-int64(n)*1500, 20000+int64(n)*500)
+	}}
+	var drops []int32 // the starts made before each drop
+	h := Host{ProcRoot: dir, Meminfo: mi, DropCaches: func() error {
+		drops = append(drops, rt.starts.Load())
+		writeMem(mi, 900000, 880000, 20000)
+		return nil
+	}}
+	sum, err := Density(context.Background(), h, DensityConfig{Runtime: rt, Max: 2, Timeout: time.Second}, &bytes.Buffer{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(drops, []int32{0}) || sum.Free0KiB != 880000 || sum.PageCacheStartKiB != 20000 ||
+		sum.FreeKiBPerSandbox != 1500 || sum.PageCacheKiBPerSandbox != 500 {
+		t.Fatalf("starts before each drop %v: %+v", drops, sum)
+	}
+	// A failed drop ends the run before any start.
+	rt = &fakeRT{}
+	h.DropCaches = func() error { return errors.New("denied") }
+	if _, err := Density(context.Background(), h, DensityConfig{Runtime: rt, Max: 2, Timeout: time.Second},
+		&bytes.Buffer{}); err == nil || rt.starts.Load() != 0 {
+		t.Fatalf("err=%v starts=%d", err, rt.starts.Load())
+	}
+}
+
 // slowRT never becomes ready; Start returns when its context ends.
 type slowRT struct{}
 
@@ -350,5 +428,55 @@ func TestRunKeepsStopAndWarmupFailuresApart(t *testing.T) {
 	want := "warmup start t-0-0 failed: boom\nstop t-1-0 failed: busy\nstop t-2-0 failed: busy\nstop t-3-0 failed: busy\n"
 	if logs.String() != want {
 		t.Fatalf("log:\n%s\nwant:\n%s", logs.String(), want)
+	}
+}
+
+// fakeProc writes /proc/<pid>/stat and /proc/<pid>/cgroup under root.
+func fakeProc(t *testing.T, root string, pid, ppid int, cgroup string) {
+	t.Helper()
+	d := filepath.Join(root, strconv.Itoa(pid))
+	if err := os.MkdirAll(d, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(d, "stat"), fmt.Appendf(nil, "%d (x) S %d 1 1 0 -1\n", pid, ppid), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(d, "cgroup"), []byte("0::"+cgroup+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Only processes from the runtime are charged to a sandbox, not others born during its start.
+func TestNewPidsKeepsTheRuntimesProcessesOnly(t *testing.T) {
+	root := t.TempDir()
+	self := os.Getpid()
+	const scope = "/user.slice/user-0.slice/session-1.scope"
+	// Fake pids above Linux's pid_max, so none can be this test's own.
+	const shell, oldShell, helper, helperChild, child, timerJob, login, fromOldShell = 5000001, 5000002, 5000003, 5000004, 5000005, 5000006, 5000007, 5000008
+	const sshd, muxShell, muxTop = 5000009, 5000010, 5000011
+	fakeProc(t, root, 1, 0, "/init.scope")
+	fakeProc(t, root, sshd, 1, scope)     // sshd: user@notty, the SSH connection that every limactl shell shares
+	fakeProc(t, root, shell, sshd, scope) // started sbbench
+	fakeProc(t, root, self, shell, scope)
+	fakeProc(t, root, oldShell, 1, scope) // another shell of the same login, running before the start
+	// Born during the start:
+	fakeProc(t, root, helper, 1, scope) // reparented to init when its runtime command exited, like runsc's fd-parking sidecar
+	fakeProc(t, root, helperChild, helper, scope)
+	fakeProc(t, root, child, self, "/elsewhere") // still sbbench's child, in another cgroup
+	fakeProc(t, root, timerJob, 1, "/system.slice/apt-daily.service")
+	fakeProc(t, root, login, 1, "/user.slice/user-0.slice/session-2.scope") // a login over its own SSH connection
+	fakeProc(t, root, fromOldShell, oldShell, scope)
+	// A second limactl shell, multiplexed over sbbench's SSH connection, so in its scope.
+	fakeProc(t, root, muxShell, sshd, scope)
+	fakeProc(t, root, muxTop, muxShell, scope)
+	attributed := map[int]bool{1: true, sshd: true, shell: true, self: true, oldShell: true}
+	got := newPids(root, attributed, &fakeSB{f: &fakeRT{}}) // the fake runtime reports pid 42
+	slices.Sort(got)
+	if want := []int{42, helper, helperChild, child}; !slices.Equal(got, want) {
+		t.Fatalf("pids %v, want %v", got, want)
+	}
+	// Charged pids are attributed, so a later sandbox does not get them again.
+	if again := newPids(root, attributed, &fakeSB{f: &fakeRT{}}); !slices.Equal(again, []int{42}) {
+		t.Fatalf("second call %v", again)
 	}
 }
