@@ -38,7 +38,8 @@ run_err_to() { # run_err_to FILE CMD...: the same, with CMD's stderr shown and a
 }
 
 echo "# sandbox-bench CI run, started $(date -u +%FT%TZ)" >> "$CMDS"
-# From here on every exit, also a failed or cancelled run, ends commands.txt with a finished line.
+# From here on every exit ends commands.txt with a finished line: also a failed run, and one that
+# SIGINT, SIGTERM or SIGHUP stops, such as bench.yml's timeout.
 # shellcheck disable=SC2317,SC2329 # the EXIT trap runs it
 finish() {
   local rc=$?  # the script's exit status

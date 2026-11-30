@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -152,17 +153,18 @@ func TestCIBenchUsedDir(t *testing.T) {
 	}
 }
 
-// TestCIBenchFinishedLine checks that a failed or cancelled run still ends commands.txt with
-// its finished line.
+// TestCIBenchFinishedLine checks that a failed run, and one that bench.yml's timeout stops, still
+// end commands.txt with the finished line.
 func TestCIBenchFinishedLine(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		env    []string
-		signal syscall.Signal // sent once the first run blocks
+		signal syscall.Signal // sent to the process group once the first run blocks
 		status int
 	}{
 		{"failed", []string{"FAKE_FAIL=run"}, 0, 1},
-		{"cancelled", []string{"FAKE_FIRST_RUN=block"}, syscall.SIGTERM, 143}, // a cancelled or timed-out step
+		// SIGTERM to the whole process group, as bench.yml's timeout(1) sends it
+		{"timed out", []string{"FAKE_FIRST_RUN=block"}, syscall.SIGTERM, 143},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := newCIBench(t)
@@ -187,29 +189,32 @@ func TestCIBenchFinishedLine(t *testing.T) {
 	}
 }
 
-// workflowRuns returns each named step's run script in a workflow file, by step name. It reads
-// one-line run values without comments, which is all bench.yml has.
-func workflowRuns(t *testing.T, path string) map[string]string {
+// workflowSteps returns each named step's values in a workflow file, such as run and
+// timeout-minutes, by step name. It reads one-line values and drops their comments, which is all
+// bench.yml needs.
+func workflowSteps(t *testing.T, path string) map[string]map[string]string {
 	t.Helper()
-	runs, name := map[string]string{}, ""
+	steps, name := map[string]map[string]string{}, ""
+	kv := regexp.MustCompile(`^([\w-]+): (.+?)(?: #.*)?$`)
 	for _, l := range strings.Split(read(t, path), "\n") {
 		l = strings.TrimSpace(l)
 		if s, ok := strings.CutPrefix(l, "- "); ok { // a new step, or another list item
 			l, name = s, ""
 		}
-		if s, ok := strings.CutPrefix(l, "name: "); ok {
-			name = s
-		}
-		if s, ok := strings.CutPrefix(l, "run: "); ok && name != "" {
-			runs[name] = s
+		switch m := kv.FindStringSubmatch(l); {
+		case m == nil:
+		case m[1] == "name":
+			name, steps[m[2]] = m[2], map[string]string{}
+		case name != "":
+			steps[name][m[1]] = m[2]
 		}
 	}
-	return runs
+	return steps
 }
 
 // TestBenchWorkflow checks what the bench job may do: read the repository and nothing more, run on
 // a pull request only when the job itself changes, and run only actions pinned by commit, at the
-// commits ci.yml uses.
+// commits ci.yml uses. It also checks that the bench stops itself before the step's time is up.
 func TestBenchWorkflow(t *testing.T) {
 	t.Parallel()
 	yml := read(t, "../.github/workflows/bench.yml")
@@ -241,29 +246,51 @@ func TestBenchWorkflow(t *testing.T) {
 			t.Errorf("%s is at %q, but ci.yml has it at %q", m[1], m[2:], pin)
 		}
 	}
+
+	// The runner signals only the step's shell when the step's time is up, never the root
+	// processes under sudo. So timeout runs inside sudo, and it must be done, with its grace
+	// before SIGKILL, within the step's timeout-minutes.
+	bench := workflowSteps(t, "../.github/workflows/bench.yml")["bench"]
+	m := regexp.MustCompile(`^sudo timeout -k (\d+)m (\d+)m hack/ci-bench\.sh "\$RUNNER_TEMP/bench"$`).FindStringSubmatch(bench["run"])
+	if m == nil {
+		t.Fatalf("the bench step runs %q, not sudo timeout -k <grace>m <limit>m hack/ci-bench.sh", bench["run"])
+	}
+	grace, _ := strconv.Atoi(m[1])
+	limit, _ := strconv.Atoi(m[2])
+	if step, err := strconv.Atoi(bench["timeout-minutes"]); err != nil || limit+grace >= step {
+		t.Errorf("timeout gives the bench %d+%d minutes, but the step's timeout-minutes is %q", limit, grace, bench["timeout-minutes"])
+	}
 }
 
-// TestBenchWorkflowInstalls runs the bench job's install steps with provision.sh's fakes. They must
-// install runsc, and unpack both images where sbbench looks for them, at provision.sh's own pins.
-func TestBenchWorkflowInstalls(t *testing.T) {
-	t.Parallel()
-	p := newProvision(t)
-	pin := p.pins(t, "GVISOR_RELEASE", "PY_IMAGE", "NODE_IMAGE")
-	runs := workflowRuns(t, "../.github/workflows/bench.yml")
+// installStep runs a bench.yml step's run line against provision.sh's fakes in p, and returns its
+// output.
+func installStep(t *testing.T, p *provision, name string) ([]byte, error) {
+	t.Helper()
+	run := workflowSteps(t, "../.github/workflows/bench.yml")[name]["run"]
+	if run == "" {
+		t.Fatalf("bench.yml has no step %q with a run line", name)
+	}
 	// The steps source hack/provision.sh from the checkout. This copy keeps its pins, but puts the
 	// state and install directories in p, and takes the sha512 of the fake gVisor release.
 	root := t.TempDir()
 	write(t, filepath.Join(root, "hack/provision.sh"), read(t, "provision.sh")+
 		"STATE='"+p.path("state")+"' BIN='"+p.path("bin")+"' GVISOR_SHA512="+p.vars["GVISOR_SHA512"]+"\n")
 	p.write(t, "fakebin/sudo", "#!/bin/sh\necho \"sudo $*\" >> \"$LOG\"\nexec \"$@\"\n")
+	cmd := exec.Command("bash", "-e", "-c", run) // as GitHub runs a step
+	cmd.Dir = root
+	cmd.Env = append(os.Environ(), "PATH="+p.path("fakebin")+":"+os.Getenv("PATH"), "LOG="+p.path("log"), "SRV="+p.path("srv"))
+	return cmd.CombinedOutput()
+}
+
+// TestBenchWorkflowInstalls runs the bench job's install steps with provision.sh's fakes. They must
+// install runsc, and unpack both images where sbbench looks for them, at provision.sh's own pins.
+// A failed pull must fail its step and leave no stamp.
+func TestBenchWorkflowInstalls(t *testing.T) {
+	t.Parallel()
+	p := newProvision(t)
+	pin := p.pins(t, "GVISOR_RELEASE", "PY_IMAGE", "NODE_IMAGE")
 	for _, name := range []string{"install runsc", "pull and unpack the images"} {
-		if runs[name] == "" {
-			t.Fatalf("bench.yml has no step %q with a run line", name)
-		}
-		cmd := exec.Command("bash", "-e", "-c", runs[name]) // as GitHub runs a step
-		cmd.Dir = root
-		cmd.Env = append(os.Environ(), "PATH="+p.path("fakebin")+":"+os.Getenv("PATH"), "LOG="+p.path("log"), "SRV="+p.path("srv"))
-		if out, err := cmd.CombinedOutput(); err != nil {
+		if out, err := installStep(t, p, name); err != nil {
 			t.Fatalf("step %q: %v\n%s", name, err, out)
 		}
 	}
@@ -288,7 +315,7 @@ func TestBenchWorkflowInstalls(t *testing.T) {
 		prefix, sub string
 		n           int
 	}{
-		{"sudo bash -c ", "", 2}, // each step, as root
+		{"sudo bash -ec ", "", 2}, // each step, as root
 		{"curl ", "/release/" + pin["GVISOR_RELEASE"] + "/aarch64/gvisor.tar.bz2", 1},
 		{"skopeo copy --override-arch arm64 docker://" + pin["PY_IMAGE"] + " ", "", 1},
 		{"skopeo copy --override-arch arm64 docker://" + pin["NODE_IMAGE"] + " ", "", 1},
@@ -296,5 +323,26 @@ func TestBenchWorkflowInstalls(t *testing.T) {
 		if n := count(log, c.prefix, c.sub); n != c.n {
 			t.Errorf("%q%q ran %d times, want %d:\n%s", c.prefix, c.sub, n, c.n, strings.Join(log, "\n"))
 		}
+	}
+
+	// bash ignores -e in a function that runs before && or ||. A pull that failed there would go on,
+	// leave an empty rootfs/ where sbbench looks, and stamp the image as done.
+	for name, ref := range map[string]string{"python": "PY_IMAGE", "node": "NODE_IMAGE"} {
+		t.Run("failed "+name+" pull", func(t *testing.T) {
+			t.Parallel()
+			p := newProvision(t)
+			// skopeo fails this pull, as a Docker Hub rate limit would
+			p.write(t, "fakebin/skopeo", "#!/bin/sh\necho \"skopeo $*\" >> \"$LOG\"\n"+
+				`[ "$4" != "docker://`+pin[ref]+`" ] || { echo 'fake skopeo: toomanyrequests' >&2; exit 1; }`+"\n"+
+				provisionFakes["skopeo"]+"\n")
+			if out, err := installStep(t, p, "pull and unpack the images"); err == nil {
+				t.Fatalf("the step passed:\n%s", out)
+			}
+			for _, rel := range []string{"state/stamps/image-" + name, "state/images/" + name, "state/images/" + name + ".digest"} {
+				if p.exists(rel) {
+					t.Errorf("%s is there after the failed pull", rel)
+				}
+			}
+		})
 	}
 }

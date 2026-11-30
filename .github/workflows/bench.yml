@@ -28,14 +28,21 @@ jobs:
       - name: install crun, skopeo and umoci
         run: sudo apt-get update && sudo apt-get install -y crun skopeo umoci
       # provision.sh's own steps and pins: the gVisor release checked against its sha512, and both
-      # images pulled by digest into /var/lib/sandbox-bench/images/{python,node}, where sbbench looks
+      # images pulled by digest into /var/lib/sandbox-bench/images/{python,node}, where sbbench looks.
+      # The calls are joined by ; under bash -e, not by &&: bash ignores -e in a function that runs
+      # before && or ||, so a failed pull would go on and stamp its image as done.
       - name: install runsc
-        run: sudo bash -c 'source hack/provision.sh && mkdir -p "$STATE/stamps" && install_gvisor'
+        run: sudo bash -ec 'source hack/provision.sh; mkdir -p "$STATE/stamps"; install_gvisor'
       - name: pull and unpack the images
-        run: sudo bash -c 'source hack/provision.sh && mkdir -p "$STATE/stamps" && fetch_image python "$PY_IMAGE" && fetch_image node "$NODE_IMAGE"'
+        run: sudo bash -ec 'source hack/provision.sh; mkdir -p "$STATE/stamps"; fetch_image python "$PY_IMAGE"; fetch_image node "$NODE_IMAGE"'
+      # At the step's timeout and on a cancel alike, the runner signals only the step's shell, never
+      # the root processes under sudo. So the bench's own limit is timeout's, inside sudo. At 18
+      # minutes it sends SIGTERM to the whole run: sbbench stops its sandboxes, and commands.txt gets
+      # its finished line before the upload. A cancelled run goes on until the runner is discarded,
+      # and its upload has no finished line.
       - name: bench
-        timeout-minutes: 20 # less than the job's, so a hung run still uploads what it wrote
-        run: sudo hack/ci-bench.sh "$RUNNER_TEMP/bench"
+        timeout-minutes: 20 # a backstop: more than timeout's 18 + 1 minutes, less than the job's 30
+        run: sudo timeout -k 1m 18m hack/ci-bench.sh "$RUNNER_TEMP/bench"
       - name: upload the results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
