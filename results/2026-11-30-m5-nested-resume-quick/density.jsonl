@@ -1,0 +1,5 @@
+{"kind":"density_step","runtime":"runc","workload":"python","n":1,"ready_ms":114.886,"mem_available_kib":5711564,"mem":{"pss_kib":16796,"rss_kib":16800,"cgroup_kib":22768,"procs":1}}
+{"kind":"density_step","runtime":"runc","workload":"python","n":2,"ready_ms":75.971,"mem_available_kib":5698564,"mem":{"pss_kib":13952,"rss_kib":16876,"cgroup_kib":11464,"procs":1}}
+{"kind":"density_step","runtime":"runc","workload":"python","n":3,"ready_ms":83.917,"mem_available_kib":5691040,"mem":{"pss_kib":12942,"rss_kib":16880,"cgroup_kib":11272,"procs":1}}
+{"kind":"density_step","runtime":"runc","workload":"python","n":4,"ready_ms":74.518,"mem_available_kib":5679688,"mem":{"pss_kib":12444,"rss_kib":16884,"cgroup_kib":11492,"procs":1}}
+{"kind":"density_step","runtime":"runc","workload":"python","n":5,"ready_ms":71.299,"mem_available_kib":5665828,"mem":{"pss_kib":12145,"rss_kib":16884,"cgroup_kib":11472,"procs":1}}
