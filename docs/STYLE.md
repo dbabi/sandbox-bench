@@ -37,5 +37,6 @@ The roadmap is an ordered list. Each item has one status: done, in progress, nex
 
 ## How it is checked
 
-`hack/docs-lint.sh` runs in CI. It fails on planning jargon, private paths and keys, and relative links that do not resolve.
+`hack/docs-lint.sh` runs in CI. It fails on planning jargon, private paths and keys, and relative links and images that do not resolve.
+It runs the private rules over every tracked file under `results/` as well, with `.gz` files decompressed.
 It is a regression guard, not a judge of prose.
