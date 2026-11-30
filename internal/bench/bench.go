@@ -52,6 +52,15 @@ type Record struct {
 	// is a censored sample (slower than TimeoutMS), not a missing one.
 	Timeout   bool    `json:"timeout,omitempty"`
 	TimeoutMS float64 `json:"timeout_ms,omitempty"`
+	// StopErr is set when Stop failed after a successful start. Err stays empty, so the
+	// start still counts as a success; DeleteMS is how long the failed Stop took.
+	StopErr string `json:"stop_err,omitempty"`
+	// TeardownOverlap, on a finished start, counts the other slots of its iteration whose
+	// start failed without timing out. The runtime tears a failed start down inside Start
+	// (OCI and Firecracker do), before the harness's own deletes, so that teardown may have
+	// overlapped this start. A timed-out start is torn down at its deadline, after this
+	// start finished, so it is not counted.
+	TeardownOverlap int `json:"teardown_overlap,omitempty"`
 }
 
 // RunConfig configures a latency run.
@@ -64,6 +73,13 @@ type RunConfig struct {
 	Cold       bool
 	Timeout    time.Duration // per sandbox start
 	IDPrefix   string
+	Log        io.Writer // failed warmup starts and every Stop error are printed here; nil means os.Stderr
+}
+
+// Failures counts the failed starts of a Run.
+type Failures struct {
+	Recorded int // written to the JSONL with err set
+	Warmup   int // not written; each is printed to RunConfig.Log
 }
 
 type writer struct {
@@ -77,11 +93,17 @@ func (w *writer) put(v any) error {
 	return w.enc.Encode(v)
 }
 
-// Run starts and deletes sandboxes, writing a Record per sandbox. It returns the
-// number of failed starts; I/O errors abort the run.
-func Run(ctx context.Context, h Host, cfg RunConfig, out io.Writer) (failed int, err error) {
+// Run starts and deletes sandboxes, writing a Record per recorded start. Warmup starts
+// are not recorded, so Run prints their failures to cfg.Log; it prints every Stop error
+// there too. It returns the failed starts, recorded and warmup counted apart; I/O errors
+// abort the run.
+func Run(ctx context.Context, h Host, cfg RunConfig, out io.Writer) (failed Failures, err error) {
 	if cfg.Parallel < 1 {
 		cfg.Parallel = 1
+	}
+	logw := cfg.Log
+	if logw == nil {
+		logw = os.Stderr
 	}
 	cache := "warm"
 	if cfg.Cold {
@@ -99,19 +121,21 @@ func Run(ctx context.Context, h Host, cfg RunConfig, out io.Writer) (failed int,
 		}
 		load := load1(h.Loadavg)
 		recs := make([]Record, cfg.Parallel)
+		ids := make([]string, cfg.Parallel)
 		sbs := make([]sandbox.Sandbox, cfg.Parallel)
 		var wg sync.WaitGroup
 		for slot := range cfg.Parallel {
+			ids[slot] = fmt.Sprintf("%s-%d-%d", cfg.IDPrefix, it+cfg.Warmup, slot)
 			wg.Go(func() {
-				id := fmt.Sprintf("%s-%d-%d", cfg.IDPrefix, it+cfg.Warmup, slot)
 				sctx, cancel := context.WithTimeout(ctx, cfg.Timeout)
 				defer cancel()
 				var tm sandbox.Timer
-				sb, err := cfg.Runtime.Start(sctx, id, cfg.Workload, &tm)
+				sb, err := cfg.Runtime.Start(sctx, ids[slot], cfg.Workload, &tm)
 				recs[slot] = Record{Kind: "start", Runtime: cfg.Runtime.Name(), Workload: cfg.Workload.Name,
 					Cache: cache, Parallel: cfg.Parallel, Iter: it, Slot: slot, Marks: tm.Marks, Load1: load,
 					TimeoutMS: float64(cfg.Timeout.Milliseconds())}
 				if err != nil {
+					// Start has already torn a failed sandbox down, so it is not stopped again.
 					recs[slot].Err = err.Error()
 					recs[slot].Timeout = sctx.Err() == context.DeadlineExceeded
 					return
@@ -120,26 +144,43 @@ func Run(ctx context.Context, h Host, cfg RunConfig, out io.Writer) (failed int,
 			})
 		}
 		wg.Wait()
-		// Delete only after every slot is up, so a slot's start never overlaps another's teardown.
+		// Every slot's Start has returned, so the deletes below never overlap a timed start.
+		// The harness cannot hold back the runtime's own teardown of a failed start: it runs
+		// inside Start, while the other slots may still be starting. TeardownOverlap records it.
+		torn := 0
+		for _, r := range recs {
+			if r.Err != "" && !r.Timeout {
+				torn++
+			}
+		}
 		for slot, sb := range sbs {
 			if sb == nil {
 				continue
 			}
 			wg.Go(func() {
 				t := time.Now()
-				if err := sb.Stop(context.WithoutCancel(ctx)); err != nil && recs[slot].Err == "" {
-					recs[slot].Err = "stop: " + err.Error()
+				if err := sb.Stop(context.WithoutCancel(ctx)); err != nil {
+					recs[slot].StopErr = err.Error()
 				}
 				recs[slot].DeleteMS = float64(time.Since(t).Microseconds()) / 1000
 			})
 		}
 		wg.Wait()
-		for _, r := range recs {
-			if r.Err != "" {
-				failed++
+		for slot, r := range recs {
+			if r.StopErr != "" {
+				fmt.Fprintf(logw, "stop %s failed: %s\n", ids[slot], r.StopErr)
 			}
 			if it < 0 {
+				if r.Err != "" {
+					failed.Warmup++
+					fmt.Fprintf(logw, "warmup start %s failed: %s\n", ids[slot], r.Err)
+				}
 				continue
+			}
+			if r.Err != "" {
+				failed.Recorded++
+			} else {
+				r.TeardownOverlap = torn
 			}
 			if err := w.put(r); err != nil {
 				return failed, err
