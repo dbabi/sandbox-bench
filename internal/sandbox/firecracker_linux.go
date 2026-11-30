@@ -25,6 +25,9 @@ type Firecracker struct {
 	VCPUs       int
 	MemMiB      int
 	SnapshotDir string // holds vm.snap and mem; empty means cold boot
+	// Uffd restores with the Uffd memory backend: the harness, not the kernel, pages the
+	// guest memory in from SnapshotDir/mem (uffd_linux.go).
+	Uffd bool
 }
 
 func (f *Firecracker) Name() string { return f.Label }
@@ -38,6 +41,7 @@ type fcSandbox struct {
 	cgroup string
 	stdin  *os.File
 	out    *os.File
+	uffd   *uffdServer // nil unless restored with Uffd
 }
 
 func (f *Firecracker) Start(ctx context.Context, id string, w Workload, tm *Timer) (_ Sandbox, err error) {
@@ -94,9 +98,20 @@ func (f *Firecracker) Start(ctx context.Context, id string, w Workload, tm *Time
 	tm.Mark("spawn")
 
 	if f.SnapshotDir != "" {
+		mem := filepath.Join(f.SnapshotDir, "mem")
+		backend := map[string]any{"backend_type": "File", "backend_path": mem}
+		if f.Uffd {
+			// Firecracker connects to this socket during the load; ".uffd" is as long as
+			// ".sock", so the path fits wherever the API socket's does.
+			usock := filepath.Join(f.StateDir, id+".uffd")
+			if s.uffd, err = serveUffd(usock, mem, func() { _ = s.cmd.Process.Kill() }); err != nil {
+				return s, err
+			}
+			backend = map[string]any{"backend_type": "Uffd", "backend_path": usock}
+		}
 		if err := s.api.call(ctx, http.MethodPut, "/snapshot/load", map[string]any{
 			"snapshot_path": filepath.Join(f.SnapshotDir, "vm.snap"),
-			"mem_backend":   map[string]any{"backend_type": "File", "backend_path": filepath.Join(f.SnapshotDir, "mem")},
+			"mem_backend":   backend,
 			"resume_vm":     true,
 		}); err != nil {
 			return s, err
@@ -176,6 +191,9 @@ func (s *fcSandbox) Stop(ctx context.Context) error {
 	if s.cmd != nil && s.cmd.Process != nil {
 		_ = s.cmd.Process.Kill()
 		_ = s.cmd.Wait() // "killed" is the expected exit
+	}
+	if s.uffd != nil {
+		err = s.uffd.Close() // the VMM is gone, so no guest waits on a page
 	}
 	err = errors.Join(err, s.stdin.Close(), s.out.Close())
 	if rerr := os.Remove(s.sock); rerr != nil && !os.IsNotExist(rerr) {
