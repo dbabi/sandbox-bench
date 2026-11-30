@@ -16,14 +16,15 @@ Works today:
 - It reports p50, p95 and p99 time to first exec and to a ready Python or Node REPL, warm and cold, one at a time or 10 at once.
 - It measures idle memory per sandbox four ways and estimates how many fit.
 - It compares Firecracker cold boot with snapshot restore, and both with a full Lima VM.
-- One script provisions the VM from pinned downloads, and another runs the whole matrix (about 2 hours).
+- One script provisions the VM from pinned downloads, and another runs the whole matrix (about 2 hours). A weekly CI run repeats the container rows on a GitHub arm64 runner.
 
 Not yet:
 
-- Bare-metal x86 runs. Every number so far is from nested virtualization on one Mac.
-- Kata Containers.
-- Benchmark runs in CI. CI runs the unit tests and lint only.
-- userfaultfd lazy restore and KSM page sharing experiments.
+- Bare-metal x86 runs. Every number so far is from nested virtualization on one Mac ([#12](https://github.com/dbabi/sandbox-bench/issues/12)).
+- A rerun of the whole matrix at one commit. The VM on this Mac dies during bursts of nested KVM starts ([#40](https://github.com/dbabi/sandbox-bench/issues/40), [#32](https://github.com/dbabi/sandbox-bench/issues/32)).
+- Firecracker and gVisor's KVM platform in CI. The weekly run covers runc, crun and runsc on systrap ([#64](https://github.com/dbabi/sandbox-bench/issues/64)).
+- userfaultfd restores in bursts and in density, and Firecracker with KSM ([#17](https://github.com/dbabi/sandbox-bench/issues/17), [#18](https://github.com/dbabi/sandbox-bench/issues/18)).
+- Kata Containers ([#15](https://github.com/dbabi/sandbox-bench/issues/15)).
 
 ## Results
 
@@ -238,13 +239,17 @@ sandbox-bench differs in four ways:
 
 ## Roadmap
 
-1. Harness, the nested M5 run, flame graphs and the nested-cost trace: **done**.
-2. Bare-metal x86 runs on a spare PC, to get absolute numbers without nesting: **next**.
-3. Unit tests and lint in CI: **done**. Container benchmark runs on CI runners: **planned**.
-4. Kata Containers through containerd, as its own clearly labelled row: **planned**.
-5. Firecracker with a vsock guest agent and a serial-free guest: **done** (#16). With the jailer: **planned** (#30).
-6. userfaultfd lazy restore, and KSM page sharing across idle sandboxes: **planned**.
-7. Off-CPU flame graphs, since startup is partly waiting: **planned**.
+1. Harness, the nested M5 run, flame graphs and the nested-cost trace: **done** ([`2026-11-29-m5-nested`](results/2026-11-29-m5-nested/report.md)).
+2. Unit tests and lint in CI, and a weekly container benchmark on a GitHub arm64 runner: **done** ([#14](https://github.com/dbabi/sandbox-bench/issues/14)).
+3. Firecracker with a vsock guest agent, and a guest with no serial console: **done** ([#16](https://github.com/dbabi/sandbox-bench/issues/16)).
+4. Off-CPU flame graphs, since startup is partly waiting: **done** ([#19](https://github.com/dbabi/sandbox-bench/issues/19)).
+5. userfaultfd lazy restore, and KSM page sharing across idle sandboxes: **in progress** ([#17](https://github.com/dbabi/sandbox-bench/issues/17), [#18](https://github.com/dbabi/sandbox-bench/issues/18)).
+6. The cause of the 1 ms per syscall on a nested guest's serial console: **in progress** ([#13](https://github.com/dbabi/sandbox-bench/issues/13)).
+7. A rerun of the whole matrix at one commit, once the VM crash is fixed or avoided: **next** ([#40](https://github.com/dbabi/sandbox-bench/issues/40), [#32](https://github.com/dbabi/sandbox-bench/issues/32)).
+8. Bare-metal x86 runs on a spare PC, to get absolute numbers without nesting: **next** ([#12](https://github.com/dbabi/sandbox-bench/issues/12)).
+9. Firecracker and runsc-kvm in CI, on the amd64 runner, which has KVM: **planned** ([#64](https://github.com/dbabi/sandbox-bench/issues/64)).
+10. Kata Containers through containerd, as its own clearly labelled row: **planned** ([#15](https://github.com/dbabi/sandbox-bench/issues/15)).
+11. Firecracker with the jailer, to price what production setup adds: **planned** ([#30](https://github.com/dbabi/sandbox-bench/issues/30)).
 
 Open work is tracked in [GitHub issues](https://github.com/dbabi/sandbox-bench/issues).
 
@@ -265,13 +270,15 @@ Every change starts with an issue and lands through a pull request. The rules ar
 
 | path | what |
 |---|---|
-| `cmd/sbbench/` | CLI: `run`, `density`, `snapshot`, `report`, `env` |
+| `cmd/sbbench/` | CLI: `run`, `density`, `snapshot`, `report`, `env`, `guest-exec` |
+| `cmd/sb-agent/` | the Firecracker guest agent: commands and a REPL over vsock |
 | `internal/sandbox/` | runtime drivers: OCI CLI, Firecracker API, Lima |
 | `internal/bench/` | latency and density loops, JSONL records |
 | `internal/procmem/` | `smaps_rollup`, meminfo and cgroup readers |
 | `internal/report/` | Markdown tables from JSONL |
-| `internal/oci/` | minimal OCI bundle writer |
-| `hack/` | provision, bench, flame, nested-probe, kvm-exits, lima-baseline, check |
+| `internal/oci/` | minimal OCI bundle writer, and Docker's default seccomp profile |
+| `internal/stats/` | nearest-rank percentiles |
+| `hack/` | provision, bench, bench-resume, flame, nested-probe, kvm-exits, l2-variance, lima-baseline, hostload, ci-bench, vm, check, docs-lint |
 | `vm/` | Lima template and the Firecracker guest init |
 | `results/<run>/` | raw JSONL, `commands.txt`, `env.json`, `report.md`, flame graphs |
 
