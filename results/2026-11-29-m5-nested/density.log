@@ -1,0 +1,6 @@
+sbbench: runc/python: 150 sandboxes (reached max 150), 11.3 MiB host memory each, est. fit 386
+sbbench: crun/python: 150 sandboxes (reached max 150), 11.2 MiB host memory each, est. fit 389
+sbbench: runsc/python: 150 sandboxes (reached max 150), 20.6 MiB host memory each, est. fit 158
+sbbench: runsc-kvm/python: 150 sandboxes (reached max 150), 21.0 MiB host memory each, est. fit 207
+sbbench: firecracker-restore/python: 60 sandboxes (reached max 60), 1.8 MiB host memory each, est. fit 2366
+sbbench: firecracker/python: 57 sandboxes (start failed: waiting for "SB_OK": context deadline exceeded; tail: "000] PCI: Unknown option `off'\r\n[    0.008011] SELinux: CONFIG_SECURITY_SELINUX_CHECKREQPROT_VALUE is non-zero.  This is deprecated and will be rejected in a future kernel release.\r\n[    0.038754] SELinux: https://github.com/SELinuxProject/selinux-kernel/wiki/DEPRECATE-checkreqprot\r\n2026-11-29T19:49:10.480990257 [sandbox-bench-d-firecracker-57:fc_vcpu 0] [Block:rootfs] notifying queues\nSB_BOOTED\r\n"), 48.1 MiB host memory each, est. fit 90

@@ -1,0 +1,4 @@
+// Bisect for #32: only the fork tree and the exit status, no sched_switch probe.
+config = { max_map_keys = 65536 }
+tracepoint:sched:sched_process_fork /pid == cpid || @tree[pid]/ { @tree[args->child_pid] = 1; }
+tracepoint:syscalls:sys_enter_exit_group /pid == cpid/ { printf("command exit %d\n", args->error_code); }

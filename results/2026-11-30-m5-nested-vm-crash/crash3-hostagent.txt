@@ -1,0 +1,4 @@
+# crash 3: Lima hostagent lines around it (paths scrubbed). test B (traced-steps) started 19:18:09Z; no clock step had run yet.
+{"level":"debug","msg":"[VZ] - vm state change: `VirtualMachineStateError`","time":"2026-11-30T12:18:11-07:00"}
+{"error":"rpc error: code = Unavailable desc = error reading from server: EOF","level":"warning","msg":"guest agent events closed unexpectedly","time":"2026-11-30T12:18:11-07:00"}
+{"error":"rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: Error Domain=VZErrorDomain Code=3 Description=\\\"Invalid virtual machine state. The virtual machine is no longer live.\\\" UserInfo={\\n    NSLocalizedFailure = \\\"Invalid virtual machine stat

@@ -1,0 +1,6 @@
+fork-only: finished after 60 restores (started 2026-11-30T19:49:29Z, ended 2026-11-30T19:49:38Z)
+switch-nostack: finished after 60 restores (started 2026-11-30T19:49:38Z, ended 2026-11-30T19:49:47Z)
+switch-kstack: finished after 60 restores (started 2026-11-30T19:49:47Z, ended 2026-11-30T19:49:57Z)
+offcpu-control: finished after 60 restores (started 2026-11-30T19:50:32Z, ended 2026-11-30T19:50:41Z)
+kstack-all: finished after 60 restores (started 2026-11-30T19:50:41Z, ended 2026-11-30T19:50:50Z)
+soak: finished after 145 passes, 361 s after boot (offcpu-control.bt, 2026-11-30T19:57:38Z)

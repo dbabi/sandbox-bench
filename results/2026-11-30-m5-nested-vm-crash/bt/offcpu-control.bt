@@ -1,0 +1,67 @@
+/*
+ * offcpu.bt: the time the processes a command starts spend off CPU, summed in ns by kernel
+ * stack and thread name. hack/flame.sh runs it around `sbbench run`:
+ *
+ *   bpftrace -o <file> -c '<command>' hack/offcpu.bt
+ *
+ * and hack/offcpu-fold.awk folds the @ns map it prints at exit. Off-CPU time runs from a
+ * task's switch out to its next switch in, so it is time blocked plus time waiting for a CPU.
+ *
+ * Which tasks: every process the command forks, and every process those fork, found by
+ * following sched_process_fork from cpid. For sbbench that is the runtime CLIs and their
+ * inits, the REPL, gVisor's sentry and gofer, and the Firecracker VMM, and nothing else in
+ * the VM. A comm filter would need a list of names that changes with each exec and thread
+ * ("runc:[2:INIT]", "exe", "fc_vcpu 0"), checked with string compares on every switch. A
+ * cgroup filter would miss the runtime CLIs: `runc create`, `start` and `delete` run in
+ * sbbench's cgroup, not the sandbox's. The command itself is left out: sbbench waits for
+ * each start by design, so its parked threads would fill the graph and show nothing.
+ *
+ * Why kernel stacks only: bpftrace names user frames when it prints the map, after the
+ * command exits. By then every sandbox process is gone, so their user frames would print as
+ * bare addresses. ASLR would also give every process its own copy of each user stack. The
+ * on-CPU graphs, from perf, have the user frames.
+ */
+
+// @ns gets a key per kernel stack and thread name, and @tree one per task the run forks.
+// Either can pass bpftrace's default limit of 4096 keys.
+config = { max_map_keys = 65536 }
+
+// New threads land in @tree too, keyed by tid; lookups go by pid, so those keys are unused.
+// Nothing is deleted at exit: when a thread other than the leader calls exec, the leader
+// exits but the new program keeps its pid. Pids count up to pid_max (4194304 on Ubuntu)
+// before one is reused, many more than one run forks.
+tracepoint:sched:sched_process_fork
+/pid == cpid || @tree[pid]/
+{
+	@tree[args->child_pid] = 1;
+}
+
+tracepoint:sched:sched_switch
+{
+	// The task leaving the CPU is current here, so kstack is its stack. A task that
+	// has exited (exit state 0x10 or 0x20) never runs again: its last switch is skipped.
+	if (@tree[pid] && (args->prev_state & 0x30) == 0) {
+		@start[tid] = nsecs;
+		@stack[tid] = kstack;
+	}
+	$t = @start[args->next_pid];
+	if ($t) {
+		@ns[@stack[args->next_pid], args->next_comm] = sum(nsecs - $t);
+		delete(@start[args->next_pid]);
+		delete(@stack[args->next_pid]);
+	}
+}
+
+// bpftrace exits 0 whatever its command did, so flame.sh reads the status from here.
+tracepoint:syscalls:sys_enter_exit_group
+/pid == cpid/
+{
+	printf("command exit %d\n", args->error_code);
+}
+
+END
+{
+	clear(@tree);
+	clear(@start);
+	clear(@stack);
+}
