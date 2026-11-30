@@ -1,0 +1,61 @@
+name: Run failure
+description: A run failed, crashed or does not reproduce.
+labels: [type/run]
+body:
+  - type: markdown
+    attributes:
+      value: One issue per failure. A later failure of the same kind is a "Seen again:" comment here. Redact host logs before you paste them, because Lima's hostagent log lists the Mac's DNS search domains.
+  - type: input
+    id: run
+    attributes:
+      label: Run
+      description: The run dir, such as `results/2026-11-30-m5-nested-uffd/`, or the CI run URL.
+    validations: {required: true}
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The `commit` in the run's `env.json`, or the sha it was built from.
+    validations: {required: true}
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command, as `commands.txt` has it.
+    validations: {required: true}
+  - type: dropdown
+    id: machine
+    attributes:
+      label: Machine
+      options:
+        - Lima VM, nested, on the M5 Pro
+        - GitHub ubuntu-26.04-arm runner
+        - GitHub ubuntu-26.04 runner
+        - bare metal x86
+        - other (say which in Last lines)
+    validations: {required: true}
+  - type: textarea
+    id: last
+    attributes:
+      label: Last lines
+      description: The last lines of `commands.txt`, and the exact error.
+      render: text
+    validations: {required: true}
+  - type: input
+    id: host
+    attributes:
+      label: Host load and memory
+      description: The 1-minute load average and `memory_pressure -Q`'s free percentage when it failed, from `hostload.txt` if the run has one.
+    validations: {required: true}
+  - type: dropdown
+    id: cause
+    attributes:
+      label: ENV or CODE
+      description: ENV is host sleep or load, a dead VM, the network or the runner. CODE is the harness, a driver or a script. A VM that dies twice on the same step is CODE until it has a cause.
+      options: [ENV, CODE, not known yet]
+    validations: {required: true}
+  - type: textarea
+    id: guess
+    attributes:
+      label: Cause
+      description: Your best guess at the cause, and what would confirm it.

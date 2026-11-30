@@ -17,7 +17,7 @@ These rules apply to Codex, Claude and every other agent working in this reposit
 
 ## Changes
 
-1. Every change starts with a GitHub issue.
+1. Every change starts with a GitHub issue. `gh issue create --body` skips the issue forms, so write their fields yourself: Commit, Command, Machine and Evidence path for a bug or a run failure, and Commit, Command and Time for a task.
 2. Branch from `main` as `issue-<n>-<slug>`. Never push to `main`.
 3. Run `hack/check.sh`, plus the check in [Checks before merge](#checks-before-merge) for each path the change touches.
 4. Open a pull request with `Closes #<n>`, or `Part of #<n>`, in the body.

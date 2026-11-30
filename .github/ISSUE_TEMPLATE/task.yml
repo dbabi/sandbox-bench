@@ -21,3 +21,20 @@ body:
       label: Command
       description: The test or run that proves the task is done.
     validations: {required: true}
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit the line numbers and claims above refer to, from `git rev-parse --short HEAD`.
+    validations: {required: true}
+  - type: input
+    id: evidence
+    attributes:
+      label: Evidence path
+      description: Where the proof will be, such as `results/<run>/` or a CI run URL.
+  - type: input
+    id: time
+    attributes:
+      label: Time
+      description: Minutes of work, plus VM-hours if it needs the VM.
+    validations: {required: true}
