@@ -1,0 +1,63 @@
+# macOS crash reports for com.apple.Virtualization.VirtualMachine on 2026-11-30 (macOS 26.7.3, 25G342), parsed from
+# ~/Library/Logs/DiagnosticReports/*.ips: time, exception, abort reason, faulting vCPU thread, top frames.
+# The reports at 10:38:52, 11:41:47 and 12:18:14 are this project's VM (crashes 1-3); the rest are other VMs on the same Mac.
+2026-11-30-081815  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-0
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-103243  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-1
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-103852  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-2
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-114147  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-1
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-120053  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-2
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-120503  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-3
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-120820  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-2
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-120939  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-3
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-121045  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-3
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()
+2026-11-30-121814  EXC_BREAKPOINT (SIGTRAP)  abort: assertion failed  thread: com.apple.virtualization.thread.cpu-3
+    Hypervisor Base::assertion_trap()
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::set_pstate(Base::Bitfield<Arm::Pstate>)
+    Hypervisor HvCore::Hypervisor::VcpuStateManager::handle_exception_exit(Base::Bitfield<Arm::EsrElx>, Arm::VirtualAddress, HvCore::PhysicalAddress)
+    Hypervisor Hv::Vcpu::handle_exception_exit()
+    Hypervisor Hv::Vcpu::run()

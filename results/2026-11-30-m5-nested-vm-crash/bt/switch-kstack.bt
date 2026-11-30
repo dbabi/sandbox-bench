@@ -1,0 +1,5 @@
+// Bisect for #32: sched_switch with kstack for the fork tree, as offcpu.bt does.
+config = { max_map_keys = 65536 }
+tracepoint:sched:sched_process_fork /pid == cpid || @tree[pid]/ { @tree[args->child_pid] = 1; }
+tracepoint:sched:sched_switch /@tree[pid]/ { @k[kstack] = count(); }
+tracepoint:syscalls:sys_enter_exit_group /pid == cpid/ { printf("command exit %d\n", args->error_code); }

@@ -1,0 +1,5 @@
+# traced-switch-kstack (/bench/results/2026-11-30-m5-nested-vm-crash/bt/switch-kstack.bt) n=3 started 2026-11-30T19:49:48.064493714Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:49:50.356585965Z
+pass 2 command exit 0 2026-11-30T19:49:52.831160008Z
+pass 3 command exit 0 2026-11-30T19:49:55.086849343Z
+# traced-switch-kstack finished 2026-11-30T19:49:55.099475884Z

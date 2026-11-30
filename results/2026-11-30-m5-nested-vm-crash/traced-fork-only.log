@@ -1,0 +1,5 @@
+# traced-fork-only (/bench/results/2026-11-30-m5-nested-vm-crash/bt/fork-only.bt) n=3 started 2026-11-30T19:49:29.458419336Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:49:31.842123421Z
+pass 2 command exit 0 2026-11-30T19:49:33.887990380Z
+pass 3 command exit 0 2026-11-30T19:49:36.189351584Z
+# traced-fork-only finished 2026-11-30T19:49:36.193178875Z

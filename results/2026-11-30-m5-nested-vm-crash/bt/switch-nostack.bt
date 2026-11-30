@@ -1,0 +1,10 @@
+// Bisect for #32: the fork tree and sched_switch of offcpu.bt, but no stacks.
+config = { max_map_keys = 65536 }
+tracepoint:sched:sched_process_fork /pid == cpid || @tree[pid]/ { @tree[args->child_pid] = 1; }
+tracepoint:sched:sched_switch
+{
+	if (@tree[pid] && (args->prev_state & 0x30) == 0) { @start[tid] = nsecs; }
+	$t = @start[args->next_pid];
+	if ($t) { @ns[args->next_comm] = sum(nsecs - $t); delete(@start[args->next_pid]); }
+}
+tracepoint:syscalls:sys_enter_exit_group /pid == cpid/ { printf("command exit %d\n", args->error_code); }

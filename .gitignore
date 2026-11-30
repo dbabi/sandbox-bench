@@ -1,4 +1,6 @@
 bin/
 *.log
+# run logs are evidence: keep them
+!results/**/*.log
 # private owner brief; never commit
 BRIEF.md

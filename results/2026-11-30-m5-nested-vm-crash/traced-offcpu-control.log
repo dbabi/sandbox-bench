@@ -1,0 +1,440 @@
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=3 started 2026-11-30T19:50:32.495015878Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:50:35.021057713Z
+pass 2 command exit 0 2026-11-30T19:50:37.145604547Z
+pass 3 command exit 0 2026-11-30T19:50:39.233363715Z
+# traced-offcpu-control finished 2026-11-30T19:50:39.235337882Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:38.757734795Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:51:41.518972921Z
+# traced-offcpu-control finished 2026-11-30T19:51:41.522524838Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:41.915101754Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:51:44.065064667Z
+# traced-offcpu-control finished 2026-11-30T19:51:44.068955875Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:44.469718625Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:51:46.818766251Z
+# traced-offcpu-control finished 2026-11-30T19:51:46.820745251Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:47.068912043Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:51:49.803003128Z
+# traced-offcpu-control finished 2026-11-30T19:51:49.806769086Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:50.171547170Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:51:52.928422879Z
+# traced-offcpu-control finished 2026-11-30T19:51:52.930968338Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:53.252315088Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:51:55.632451881Z
+# traced-offcpu-control finished 2026-11-30T19:51:55.634376089Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:55.867400131Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:51:58.683006840Z
+# traced-offcpu-control finished 2026-11-30T19:51:58.685268924Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:51:58.908873674Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:01.420847425Z
+# traced-offcpu-control finished 2026-11-30T19:52:01.423442425Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:01.699900967Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:04.637213177Z
+# traced-offcpu-control finished 2026-11-30T19:52:04.640052302Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:04.986809427Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:07.599279095Z
+# traced-offcpu-control finished 2026-11-30T19:52:07.601611595Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:07.871071803Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:10.356183054Z
+# traced-offcpu-control finished 2026-11-30T19:52:10.359699138Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:10.750962388Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:13.377025222Z
+# traced-offcpu-control finished 2026-11-30T19:52:13.378996264Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:13.746222014Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:16.240039099Z
+# traced-offcpu-control finished 2026-11-30T19:52:16.242075515Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:16.568878391Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:19.289779934Z
+# traced-offcpu-control finished 2026-11-30T19:52:19.294418892Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:19.582712767Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:22.202159727Z
+# traced-offcpu-control finished 2026-11-30T19:52:22.203972227Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:22.463343602Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:24.952802103Z
+# traced-offcpu-control finished 2026-11-30T19:52:24.957350645Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:25.352785728Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:27.747857479Z
+# traced-offcpu-control finished 2026-11-30T19:52:27.749729813Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:27.996386521Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:30.544427939Z
+# traced-offcpu-control finished 2026-11-30T19:52:30.548736064Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:30.953298189Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:33.665007399Z
+# traced-offcpu-control finished 2026-11-30T19:52:33.667068565Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:33.997587857Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:36.053507358Z
+# traced-offcpu-control finished 2026-11-30T19:52:36.055349858Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:36.300735817Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:38.433804234Z
+# traced-offcpu-control finished 2026-11-30T19:52:38.435854568Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:38.667922984Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:40.724193069Z
+# traced-offcpu-control finished 2026-11-30T19:52:40.726434694Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:40.958007902Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:43.114783612Z
+# traced-offcpu-control finished 2026-11-30T19:52:43.116529862Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:43.359585653Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:45.474133321Z
+# traced-offcpu-control finished 2026-11-30T19:52:45.476098654Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:45.719989196Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:47.740607364Z
+# traced-offcpu-control finished 2026-11-30T19:52:47.742445780Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:47.970832614Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:50.253388657Z
+# traced-offcpu-control finished 2026-11-30T19:52:50.255375115Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:50.493216740Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:52.461968699Z
+# traced-offcpu-control finished 2026-11-30T19:52:52.463851908Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:52.693334824Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:54.825803492Z
+# traced-offcpu-control finished 2026-11-30T19:52:54.828310784Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:55.094063492Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:57.280749160Z
+# traced-offcpu-control finished 2026-11-30T19:52:57.282790993Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:57.520622202Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:52:59.710840203Z
+# traced-offcpu-control finished 2026-11-30T19:52:59.712754328Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:52:59.950769370Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:02.200342412Z
+# traced-offcpu-control finished 2026-11-30T19:53:02.202056662Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:02.457578579Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:04.558040205Z
+# traced-offcpu-control finished 2026-11-30T19:53:04.559681872Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:04.795551914Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:06.943575665Z
+# traced-offcpu-control finished 2026-11-30T19:53:06.945324331Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:07.180919165Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:09.123600082Z
+# traced-offcpu-control finished 2026-11-30T19:53:09.125498082Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:09.377388374Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:11.280405333Z
+# traced-offcpu-control finished 2026-11-30T19:53:11.282250667Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:11.534434875Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:13.668340626Z
+# traced-offcpu-control finished 2026-11-30T19:53:13.670109459Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:13.893329418Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:16.047104961Z
+# traced-offcpu-control finished 2026-11-30T19:53:16.048851877Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:16.287255836Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:18.317694753Z
+# traced-offcpu-control finished 2026-11-30T19:53:18.319620212Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:18.563615170Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:20.621258963Z
+# traced-offcpu-control finished 2026-11-30T19:53:20.623050921Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:20.854546046Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:23.053252381Z
+# traced-offcpu-control finished 2026-11-30T19:53:23.055143214Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:23.296509422Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:25.237622423Z
+# traced-offcpu-control finished 2026-11-30T19:53:25.239298132Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:25.472224215Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:27.421222966Z
+# traced-offcpu-control finished 2026-11-30T19:53:27.422989924Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:27.667020341Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:29.620224634Z
+# traced-offcpu-control finished 2026-11-30T19:53:29.622302717Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:29.967596384Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:31.928226302Z
+# traced-offcpu-control finished 2026-11-30T19:53:31.930536843Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:32.144787260Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:34.089714344Z
+# traced-offcpu-control finished 2026-11-30T19:53:34.091505594Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:34.329057011Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:36.428319345Z
+# traced-offcpu-control finished 2026-11-30T19:53:36.430258637Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:36.677389595Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:38.765082513Z
+# traced-offcpu-control finished 2026-11-30T19:53:38.766694138Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:39.031784472Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:41.125454223Z
+# traced-offcpu-control finished 2026-11-30T19:53:41.127283389Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:41.355611056Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:43.540394057Z
+# traced-offcpu-control finished 2026-11-30T19:53:43.542347515Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:43.796505266Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:45.977893683Z
+# traced-offcpu-control finished 2026-11-30T19:53:45.982466308Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:46.320551642Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:48.468732893Z
+# traced-offcpu-control finished 2026-11-30T19:53:48.470514351Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:48.713627643Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:50.718489060Z
+# traced-offcpu-control finished 2026-11-30T19:53:50.720491852Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:50.956533727Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:53.001549020Z
+# traced-offcpu-control finished 2026-11-30T19:53:53.003339603Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:53.245347770Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:55.292352229Z
+# traced-offcpu-control finished 2026-11-30T19:53:55.294207896Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:55.531984896Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:57.534879730Z
+# traced-offcpu-control finished 2026-11-30T19:53:57.539598230Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:53:57.853224939Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:53:59.909800023Z
+# traced-offcpu-control finished 2026-11-30T19:53:59.911662190Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:00.164079690Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:02.257155691Z
+# traced-offcpu-control finished 2026-11-30T19:54:02.258939233Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:02.494616899Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:04.451223650Z
+# traced-offcpu-control finished 2026-11-30T19:54:04.453644984Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:05.026680276Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:07.009031943Z
+# traced-offcpu-control finished 2026-11-30T19:54:07.012328235Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:07.324469860Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:09.535052944Z
+# traced-offcpu-control finished 2026-11-30T19:54:09.537040319Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:09.763149028Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:11.753000071Z
+# traced-offcpu-control finished 2026-11-30T19:54:11.754944571Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:11.975551904Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:14.123827863Z
+# traced-offcpu-control finished 2026-11-30T19:54:14.126697030Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:14.394736155Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:16.501431906Z
+# traced-offcpu-control finished 2026-11-30T19:54:16.503637073Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:16.727373323Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:18.832184449Z
+# traced-offcpu-control finished 2026-11-30T19:54:18.834209241Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:19.113726699Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:21.329885575Z
+# traced-offcpu-control finished 2026-11-30T19:54:21.334505408Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:21.644447575Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:23.804765076Z
+# traced-offcpu-control finished 2026-11-30T19:54:23.806393160Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:24.031770535Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:26.027655911Z
+# traced-offcpu-control finished 2026-11-30T19:54:26.031119077Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:26.275779744Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:28.370696412Z
+# traced-offcpu-control finished 2026-11-30T19:54:28.372588203Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:28.619472329Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:30.718806705Z
+# traced-offcpu-control finished 2026-11-30T19:54:30.721002913Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:30.981042371Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:33.092542289Z
+# traced-offcpu-control finished 2026-11-30T19:54:33.094758122Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:33.361775747Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:35.438372498Z
+# traced-offcpu-control finished 2026-11-30T19:54:35.440442998Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:35.701302040Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:38.167909458Z
+# traced-offcpu-control finished 2026-11-30T19:54:38.170101416Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:38.416447917Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:40.766957584Z
+# traced-offcpu-control finished 2026-11-30T19:54:40.770163209Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:41.055464168Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:43.356766627Z
+# traced-offcpu-control finished 2026-11-30T19:54:43.359032336Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:43.631569627Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:45.941917837Z
+# traced-offcpu-control finished 2026-11-30T19:54:45.944346503Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:46.222853087Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:48.567652546Z
+# traced-offcpu-control finished 2026-11-30T19:54:48.570042046Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:48.818283630Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:50.993075089Z
+# traced-offcpu-control finished 2026-11-30T19:54:50.995133256Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:51.281142714Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:53.983646382Z
+# traced-offcpu-control finished 2026-11-30T19:54:53.986255591Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:54.259018716Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:56.754987092Z
+# traced-offcpu-control finished 2026-11-30T19:54:56.757480425Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:57.002287675Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:54:59.455236218Z
+# traced-offcpu-control finished 2026-11-30T19:54:59.456927843Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:54:59.686397260Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:01.871039053Z
+# traced-offcpu-control finished 2026-11-30T19:55:01.877125803Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:02.189060511Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:04.819669387Z
+# traced-offcpu-control finished 2026-11-30T19:55:04.821450762Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:05.065286388Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:07.405597722Z
+# traced-offcpu-control finished 2026-11-30T19:55:07.410057847Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:07.757463597Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:10.024637640Z
+# traced-offcpu-control finished 2026-11-30T19:55:10.026821598Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:10.274595182Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:12.826086308Z
+# traced-offcpu-control finished 2026-11-30T19:55:12.830228975Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:13.143781225Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:16.268500810Z
+# traced-offcpu-control finished 2026-11-30T19:55:16.270027518Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:16.578257726Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:19.071376978Z
+# traced-offcpu-control finished 2026-11-30T19:55:19.073323728Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:19.318433144Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:21.516459104Z
+# traced-offcpu-control finished 2026-11-30T19:55:21.518112104Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:21.820148021Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:23.922618355Z
+# traced-offcpu-control finished 2026-11-30T19:55:23.924278480Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:24.162198605Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:26.403757898Z
+# traced-offcpu-control finished 2026-11-30T19:55:26.405848148Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:26.701224940Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:28.970910274Z
+# traced-offcpu-control finished 2026-11-30T19:55:28.972718524Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:29.203274982Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:31.145319275Z
+# traced-offcpu-control finished 2026-11-30T19:55:31.147065567Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:31.407515775Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:33.729230360Z
+# traced-offcpu-control finished 2026-11-30T19:55:33.731288068Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:33.972994276Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:35.997289569Z
+# traced-offcpu-control finished 2026-11-30T19:55:35.999303944Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:36.259945194Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:38.472531445Z
+# traced-offcpu-control finished 2026-11-30T19:55:38.474354612Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:38.783705862Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:40.752537071Z
+# traced-offcpu-control finished 2026-11-30T19:55:40.754237321Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:41.008201446Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:43.065450239Z
+# traced-offcpu-control finished 2026-11-30T19:55:43.069571781Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:43.321672739Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:45.310606157Z
+# traced-offcpu-control finished 2026-11-30T19:55:45.312469490Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:45.547842532Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:47.688141033Z
+# traced-offcpu-control finished 2026-11-30T19:55:47.689722075Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:47.923411116Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:50.135484909Z
+# traced-offcpu-control finished 2026-11-30T19:55:50.137481201Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:50.384557076Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:52.388287619Z
+# traced-offcpu-control finished 2026-11-30T19:55:52.390037410Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:52.707850244Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:54.838621411Z
+# traced-offcpu-control finished 2026-11-30T19:55:54.840420245Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:55.072534120Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:57.104113746Z
+# traced-offcpu-control finished 2026-11-30T19:55:57.106070454Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:57.344772579Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:55:59.745536330Z
+# traced-offcpu-control finished 2026-11-30T19:55:59.747289580Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:55:59.980453872Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:01.921798165Z
+# traced-offcpu-control finished 2026-11-30T19:56:01.923566415Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:02.156053540Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:04.379291624Z
+# traced-offcpu-control finished 2026-11-30T19:56:04.381230708Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:04.596796749Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:06.577175500Z
+# traced-offcpu-control finished 2026-11-30T19:56:06.579185542Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:06.812504625Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:08.803076460Z
+# traced-offcpu-control finished 2026-11-30T19:56:08.807033501Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:09.056756335Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:11.364856211Z
+# traced-offcpu-control finished 2026-11-30T19:56:11.366775419Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:11.623276461Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:13.581837254Z
+# traced-offcpu-control finished 2026-11-30T19:56:13.584457254Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:13.817291212Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:15.782680005Z
+# traced-offcpu-control finished 2026-11-30T19:56:15.786915005Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:16.123708130Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:18.195924756Z
+# traced-offcpu-control finished 2026-11-30T19:56:18.202590797Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:18.466420756Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:20.469045174Z
+# traced-offcpu-control finished 2026-11-30T19:56:20.470713132Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:20.705312299Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:22.636344175Z
+# traced-offcpu-control finished 2026-11-30T19:56:22.637974341Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:22.889699383Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:25.037017551Z
+# traced-offcpu-control finished 2026-11-30T19:56:25.038972426Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:25.276567093Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:27.484558052Z
+# traced-offcpu-control finished 2026-11-30T19:56:27.486491219Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:27.742210135Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:30.029307428Z
+# traced-offcpu-control finished 2026-11-30T19:56:30.031171636Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:30.264556595Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:32.217990388Z
+# traced-offcpu-control finished 2026-11-30T19:56:32.219565513Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:32.458238429Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:34.803592764Z
+# traced-offcpu-control finished 2026-11-30T19:56:34.805829930Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:35.091288889Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:37.322062515Z
+# traced-offcpu-control finished 2026-11-30T19:56:37.324065723Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:37.566653765Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:39.681355558Z
+# traced-offcpu-control finished 2026-11-30T19:56:39.683061558Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:39.918348516Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:41.887468475Z
+# traced-offcpu-control finished 2026-11-30T19:56:41.889383059Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:42.132481934Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:44.206023643Z
+# traced-offcpu-control finished 2026-11-30T19:56:44.207640352Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:44.480714560Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:46.628774228Z
+# traced-offcpu-control finished 2026-11-30T19:56:46.630565228Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:46.868052894Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:49.105450062Z
+# traced-offcpu-control finished 2026-11-30T19:56:49.107329521Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:49.363297312Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:51.543228605Z
+# traced-offcpu-control finished 2026-11-30T19:56:51.545063730Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:51.776816813Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:53.786514398Z
+# traced-offcpu-control finished 2026-11-30T19:56:53.788459731Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:54.129682565Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:56.516918399Z
+# traced-offcpu-control finished 2026-11-30T19:56:56.520330191Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:56.849170108Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:56:58.877070150Z
+# traced-offcpu-control finished 2026-11-30T19:56:58.878814775Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:56:59.120409275Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:01.779690985Z
+# traced-offcpu-control finished 2026-11-30T19:57:01.785845402Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:02.103279235Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:04.351131819Z
+# traced-offcpu-control finished 2026-11-30T19:57:04.352717069Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:04.605728403Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:06.736370154Z
+# traced-offcpu-control finished 2026-11-30T19:57:06.916678362Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:07.155524279Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:09.193786822Z
+# traced-offcpu-control finished 2026-11-30T19:57:09.196073697Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:09.421798572Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:11.599005990Z
+# traced-offcpu-control finished 2026-11-30T19:57:11.602912115Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:11.966546365Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:14.097429199Z
+# traced-offcpu-control finished 2026-11-30T19:57:14.099397991Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:14.320247866Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:16.513808325Z
+# traced-offcpu-control finished 2026-11-30T19:57:16.515646867Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:16.739279284Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:18.925356993Z
+# traced-offcpu-control finished 2026-11-30T19:57:18.932088201Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:19.375443243Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:21.477933078Z
+# traced-offcpu-control finished 2026-11-30T19:57:21.479616369Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:21.707534536Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:23.780336704Z
+# traced-offcpu-control finished 2026-11-30T19:57:23.784777829Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:24.053838579Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:26.375072913Z
+# traced-offcpu-control finished 2026-11-30T19:57:26.376996163Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:26.615629163Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:28.626126206Z
+# traced-offcpu-control finished 2026-11-30T19:57:28.630292914Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:28.885481331Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:30.958093666Z
+# traced-offcpu-control finished 2026-11-30T19:57:30.959677082Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:31.207208249Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:33.267437667Z
+# traced-offcpu-control finished 2026-11-30T19:57:33.269374292Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:33.554978958Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:35.612215751Z
+# traced-offcpu-control finished 2026-11-30T19:57:35.616289834Z
+# traced-offcpu-control (/bench/results/2026-11-30-m5-nested-vm-crash/bt/offcpu-control.bt) n=1 started 2026-11-30T19:57:36.094959585Z timesyncd=inactive
+pass 1 command exit 0 2026-11-30T19:57:38.682567753Z
+# traced-offcpu-control finished 2026-11-30T19:57:38.684614378Z

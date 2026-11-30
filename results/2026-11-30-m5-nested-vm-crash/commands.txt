@@ -1,0 +1,12 @@
+# Issue #32 crash investigation, 2026-11-30. Commands in the order they ran (macOS host unless marked VM).
+# crash-test-v1.sh is the version test A ran; crash-test.sh was then changed (one bpftrace session per pass) before test B.
+limactl shell sandbox-bench -- sudo /bench/results/2026-11-30-m5-nested-vm-crash/crash-test-v1.sh traced 40   # test A: no crash (per-restore-traced.*)
+limactl shell sandbox-bench -- sudo /bench/results/2026-11-30-m5-nested-vm-crash/crash-test.sh traced-steps 6   # test B: VM crashed after 5 restores (crash 3)
+./bisect.sh   # fork-only, switch-nostack, switch-kstack: 60 restores each, no crash (bisect.txt)
+VARIANTS="offcpu-control kstack-all" ./bisect.sh   # 60 restores each, no crash
+./soak.sh 360   # offcpu-control.bt passes from boot to 361 s: 2960 restores, no crash (soak-journal.txt)
+# soak-journal.txt: the guest journal streamed to the Mac during the soak, with the user name shown as <user>.
+# vz-crash-reports.txt: parsed from the macOS crash reports; every one is a Hypervisor.framework set_pstate assertion.
+# Undo: crash-test*.sh masked systemd-timesyncd in the VM; it was unmasked and started again afterwards:
+# timesyncd=active enabled=enabled
+# finished 2026-11-30T20:01:31Z status=0
