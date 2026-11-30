@@ -1,0 +1,12 @@
+ 65.79% python3
+ 15.23% runc
+  5.12% runc:[2:INIT]
+  3.76% lima-guestagent
+  3.12% sbbench-linux-a
+  0.81% runc:[1:CHILD]
+  0.42% rcu_preempt
+  0.42% kworker/u8:5-wr
+  0.39% 6_
+  0.22% systemd
+  0.22% kworker/0:0-eve
+  0.19% perf

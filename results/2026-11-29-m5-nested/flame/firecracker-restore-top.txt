@@ -1,0 +1,12 @@
+ 20.62% sbbench-linux-a
+ 17.71% lima-guestagent
+ 15.83% firecracker
+  5.62% systemd
+  5.00% (udev-worker)
+  3.75% systemd-udevd
+  3.75% perf
+  2.29% fc_api
+  1.88% systemd-journal
+  1.67% kworker/0:4-eve
+  1.46% fc_vcpu
+  1.25% systemd-timesyn

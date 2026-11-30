@@ -1,0 +1,12 @@
+ 81.92% gvisor_sentry
+  6.21% runsc
+  5.49% exe
+  1.35% sbbench-linux-a
+  1.17% lima-guestagent
+  0.23% kworker/u8:5-ev
+  0.15% systemd
+  0.14% rcu_preempt
+  0.14% kworker/0:1-eve
+  0.12% kworker/u8:6-fl
+  0.12% kworker/3:5-rcu
+  0.11% kworker/3:4-eve

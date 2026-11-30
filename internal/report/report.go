@@ -1,0 +1,263 @@
+// Package report turns raw JSONL results into Markdown tables.
+package report
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"sort"
+	"strings"
+
+	"github.com/dbabi/sandbox-bench/internal/bench"
+	"github.com/dbabi/sandbox-bench/internal/stats"
+)
+
+// Data is everything read from result files.
+type Data struct {
+	Starts  []bench.Record
+	Density []bench.DensitySummary
+}
+
+// Load reads JSONL files; lines of unknown kinds are skipped.
+func Load(paths ...string) (Data, error) {
+	var d Data
+	for _, p := range paths {
+		f, err := os.Open(p)
+		if err != nil {
+			return d, err
+		}
+		err = d.read(f)
+		f.Close()
+		if err != nil {
+			return d, fmt.Errorf("%s: %w", p, err)
+		}
+	}
+	return d, nil
+}
+
+func (d *Data) read(r io.Reader) error {
+	sc := bufio.NewScanner(r)
+	sc.Buffer(make([]byte, 1<<20), 1<<20)
+	for line := 1; sc.Scan(); line++ {
+		var k struct{ Kind string }
+		if err := json.Unmarshal(sc.Bytes(), &k); err != nil {
+			return fmt.Errorf("line %d: %w", line, err)
+		}
+		var err error
+		switch k.Kind {
+		case "start":
+			var r bench.Record
+			err = json.Unmarshal(sc.Bytes(), &r)
+			d.Starts = append(d.Starts, r)
+		case "density":
+			var s bench.DensitySummary
+			err = json.Unmarshal(sc.Bytes(), &s)
+			d.Density = append(d.Density, s)
+		}
+		if err != nil {
+			return fmt.Errorf("line %d: %w", line, err)
+		}
+	}
+	return sc.Err()
+}
+
+type key struct {
+	Runtime, Workload, Cache string
+	Parallel                 int
+}
+
+// Group is the start records of one configuration.
+type Group struct {
+	key
+	OK int
+	// TimedOut starts ran past their timeout. They count in the headline percentiles as
+	// +Inf (slower than any finished start), so a timeout can never make a group look faster.
+	TimedOut  int
+	TimeoutMS float64 // the largest timeout seen; 0 if the records predate the field
+	Failed    int     // starts that failed for any other reason; left out of the percentiles
+	// Phases holds cumulative ms-since-zero per mark name, in first-seen order, for the
+	// starts that finished.
+	Order  []string
+	Phases map[string][]float64
+	Delete []float64
+}
+
+// Headline is the last phase: time to first exec or to a ready REPL.
+func (g *Group) Headline() string {
+	if len(g.Order) == 0 {
+		if g.Workload == "exec" {
+			return "exec"
+		}
+		return "ready"
+	}
+	return g.Order[len(g.Order)-1]
+}
+
+// HeadlineSamples are the finished starts' headline times plus +Inf per timed-out start.
+func (g *Group) HeadlineSamples() []float64 {
+	xs := append([]float64(nil), g.Phases[g.Headline()]...)
+	for range g.TimedOut {
+		xs = append(xs, math.Inf(1))
+	}
+	return xs
+}
+
+// timedOut also recognizes records written before Record.Timeout existed.
+func timedOut(r bench.Record) bool {
+	return r.Timeout || strings.Contains(r.Err, "context deadline exceeded")
+}
+
+// Groups collects start records by configuration, in a stable order.
+func Groups(rs []bench.Record) []*Group {
+	m := map[key]*Group{}
+	var keys []key
+	for _, r := range rs {
+		k := key{r.Runtime, r.Workload, r.Cache, r.Parallel}
+		g := m[k]
+		if g == nil {
+			g = &Group{key: k, Phases: map[string][]float64{}}
+			m[k] = g
+			keys = append(keys, k)
+		}
+		if r.Err != "" {
+			if timedOut(r) {
+				g.TimedOut++
+				g.TimeoutMS = max(g.TimeoutMS, r.TimeoutMS)
+			} else {
+				g.Failed++
+			}
+			continue
+		}
+		g.OK++
+		for _, mk := range r.Marks {
+			if _, ok := g.Phases[mk.Name]; !ok {
+				g.Order = append(g.Order, mk.Name)
+			}
+			g.Phases[mk.Name] = append(g.Phases[mk.Name], mk.MS)
+		}
+		g.Delete = append(g.Delete, r.DeleteMS)
+	}
+	sort.SliceStable(keys, func(i, j int) bool {
+		a, b := keys[i], keys[j]
+		if a.Workload != b.Workload {
+			return a.Workload < b.Workload
+		}
+		if a.Cache != b.Cache {
+			return a.Cache > b.Cache // warm first
+		}
+		if a.Parallel != b.Parallel {
+			return a.Parallel < b.Parallel
+		}
+		return a.Runtime < b.Runtime
+	})
+	var out []*Group
+	for _, k := range keys {
+		out = append(out, m[k]) // all-failed groups stay visible
+	}
+	return out
+}
+
+// censored formats a percentile that fell on a timed-out start.
+func censored(limit float64) string {
+	if limit > 0 {
+		return "> " + ms(limit)
+	}
+	return "timeout"
+}
+
+func msOr(v, limit float64) string {
+	if math.IsInf(v, 1) {
+		return censored(limit)
+	}
+	return ms(v)
+}
+
+func ms(v float64) string {
+	if math.IsNaN(v) {
+		return "-"
+	}
+	if v >= 100 {
+		return fmt.Sprintf("%.0f", v)
+	}
+	return fmt.Sprintf("%.1f", v)
+}
+
+// Markdown writes the latency, phase and density tables. Ratios compare each runtime's
+// headline p50 with the baseline runtime's for the same workload, cache and parallelism.
+func Markdown(w io.Writer, d Data, baseline string) {
+	gs := Groups(d.Starts)
+	base := map[key]float64{}
+	for _, g := range gs {
+		if g.Runtime == baseline && g.OK > 0 {
+			k := g.key
+			k.Runtime = ""
+			base[k] = stats.Summarize(g.HeadlineSamples()).P50
+		}
+	}
+	fmt.Fprintf(w, "### Time to ready (ms from zero; p50 ratio vs %s)\n\n", baseline)
+	fmt.Fprintln(w, "Timed-out starts count as slower than every finished start; \"> T\" marks a percentile that fell on one.")
+	fmt.Fprintln(w, "Other failed starts are left out.")
+	fmt.Fprintln(w, "\n| workload | cache | parallel | runtime | ready at | n | timed out | failed | p50 | p95 | p99 | max | x "+baseline+" |")
+	fmt.Fprintln(w, "|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+	for _, g := range gs {
+		xs := g.HeadlineSamples()
+		if len(xs) == 0 {
+			fmt.Fprintf(w, "| %s | %s | %d | %s | - | 0 | 0 | %d | - | - | - | - | - |\n", g.Workload, g.Cache, g.Parallel, g.Runtime, g.Failed)
+			continue
+		}
+		s := stats.Summarize(xs)
+		k := g.key
+		k.Runtime = ""
+		ratio := "-"
+		if b, ok := base[k]; ok && b > 0 && !math.IsInf(b, 1) {
+			switch {
+			case !math.IsInf(s.P50, 1):
+				ratio = fmt.Sprintf("%.2f", s.P50/b)
+			case g.TimeoutMS > 0:
+				ratio = fmt.Sprintf("> %.0f", g.TimeoutMS/b)
+			}
+		}
+		fmt.Fprintf(w, "| %s | %s | %d | %s | %s | %d | %d | %d | %s | %s | %s | %s | %s |\n",
+			g.Workload, g.Cache, g.Parallel, g.Runtime, g.Headline(), s.N, g.TimedOut, g.Failed,
+			msOr(s.P50, g.TimeoutMS), msOr(s.P95, g.TimeoutMS), msOr(s.P99, g.TimeoutMS), msOr(s.Max, g.TimeoutMS), ratio)
+	}
+	fmt.Fprintln(w, "\n### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration)")
+	fmt.Fprintln(w, "\n| workload | cache | parallel | runtime | phases | delete p50 |")
+	fmt.Fprintln(w, "|---|---|---|---|---|---|")
+	for _, g := range gs {
+		if g.OK == 0 {
+			continue
+		}
+		var ps []string
+		for _, name := range g.Order {
+			ps = append(ps, fmt.Sprintf("%s %s", name, ms(stats.Summarize(g.Phases[name]).P50)))
+		}
+		fmt.Fprintf(w, "| %s | %s | %d | %s | %s | %s |\n", g.Workload, g.Cache, g.Parallel, g.Runtime,
+			strings.Join(ps, " → "), ms(stats.Summarize(g.Delete).P50))
+	}
+	if len(d.Density) == 0 {
+		return
+	}
+	fmt.Fprintln(w, "\n### Density (idle sandboxes; KiB = 1024 bytes, shown as MiB)")
+	fmt.Fprintln(w, "\nhost = drop in MemAvailable per sandbox; free = drop in MemFree; est. fit uses max(host, mean PSS).")
+	fmt.Fprintln(w, "\n| workload | runtime | sandboxes | stop reason | host MiB/sb | free MiB/sb | PSS MiB p50 | RSS MiB p50 | cgroup MiB p50 | est. fit |")
+	fmt.Fprintln(w, "|---|---|---|---|---|---|---|---|---|---|")
+	ds := append([]bench.DensitySummary(nil), d.Density...)
+	sort.SliceStable(ds, func(i, j int) bool {
+		if ds[i].Workload != ds[j].Workload {
+			return ds[i].Workload < ds[j].Workload
+		}
+		return ds[i].Runtime < ds[j].Runtime
+	})
+	for _, s := range ds {
+		reason := s.StopReason
+		if len(reason) > 60 {
+			reason = reason[:60] + "…"
+		}
+		fmt.Fprintf(w, "| %s | %s | %d | %s | %.1f | %.1f | %.1f | %.1f | %.1f | %d |\n", s.Workload, s.Runtime, s.N, reason,
+			s.HostKiBPerSandbox/1024, s.FreeKiBPerSandbox/1024, s.PSSKiB.P50/1024, s.RSSKiB.P50/1024, s.CgroupKiB.P50/1024, s.EstFit)
+	}
+}

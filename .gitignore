@@ -1,0 +1,4 @@
+bin/
+*.log
+# private owner brief; never commit
+BRIEF.md

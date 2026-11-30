@@ -1,0 +1,90 @@
+/bench/hack/nested-probe.sh   # run 1, macOS load before: { 169.81 122.84 105.34 }
+## L1 (Lima VM)
+L1 rep=0 noop_us=0.28
+L1 rep=0 getppid_us=1.04
+L1 rep=0 getpid_us=2.21
+L1 rep=0 write_us=1.34
+L1 rep=0 read_us=0.42
+L1 rep=0 uname_us=0.59
+L1 rep=1 noop_us=0.06
+L1 rep=1 getppid_us=0.26
+L1 rep=1 getpid_us=0.30
+L1 rep=1 write_us=0.35
+L1 rep=1 read_us=0.42
+L1 rep=1 uname_us=0.60
+L1 cpu_sum1e7_s=0.142
+## L2 (Firecracker guest in the Lima VM; extra args: '')
+L2 rep=0 noop_us=0.09
+L2 rep=0 getppid_us=1556.70
+L2 rep=0 getpid_us=1492.21
+L2 rep=0 write_us=1423.65
+L2 rep=0 read_us=1933.93
+L2 rep=0 uname_us=18106.30
+L2 rep=1 noop_us=0.12
+L2 rep=1 getppid_us=1865.61
+L2 rep=1 getpid_us=1912.52
+L2 rep=1 write_us=2152.51
+L2 rep=1 read_us=1904.47
+L2 rep=1 uname_us=24802.91
+L2 cpu_sum1e7_s=0.127
+# macOS load after: { 128.11 119.93 106.33 }
+/bench/hack/nested-probe.sh   # run 2, macOS load before: { 128.11 119.93 106.33 }
+## L1 (Lima VM)
+L1 rep=0 noop_us=0.10
+L1 rep=0 getppid_us=0.54
+L1 rep=0 getpid_us=0.31
+L1 rep=0 write_us=0.42
+L1 rep=0 read_us=0.71
+L1 rep=0 uname_us=1.11
+L1 rep=1 noop_us=0.11
+L1 rep=1 getppid_us=1.00
+L1 rep=1 getpid_us=0.51
+L1 rep=1 write_us=0.85
+L1 rep=1 read_us=1.44
+L1 rep=1 uname_us=2.46
+L1 cpu_sum1e7_s=0.780
+## L2 (Firecracker guest in the Lima VM; extra args: '')
+L2 rep=0 noop_us=0.28
+L2 rep=0 getppid_us=4808.83
+L2 rep=0 getpid_us=5637.48
+L2 rep=0 write_us=6032.66
+L2 rep=0 read_us=7675.86
+L2 rep=0 uname_us=43678.16
+L2 rep=1 noop_us=0.25
+L2 rep=1 getppid_us=1977.65
+L2 rep=1 getpid_us=2565.65
+L2 rep=1 write_us=2972.04
+L2 rep=1 read_us=4592.64
+L2 rep=1 uname_us=29696.39
+L2 cpu_sum1e7_s=0.142
+# macOS load after: { 97.84 111.56 104.89 }
+/bench/hack/nested-probe.sh   # run 3, macOS load before: { 97.84 111.56 104.89 }
+## L1 (Lima VM)
+L1 rep=0 noop_us=0.10
+L1 rep=0 getppid_us=0.46
+L1 rep=0 getpid_us=0.43
+L1 rep=0 write_us=0.67
+L1 rep=0 read_us=1.17
+L1 rep=0 uname_us=1.05
+L1 rep=1 noop_us=0.11
+L1 rep=1 getppid_us=0.43
+L1 rep=1 getpid_us=0.46
+L1 rep=1 write_us=0.72
+L1 rep=1 read_us=1.13
+L1 rep=1 uname_us=0.78
+L1 cpu_sum1e7_s=0.147
+## L2 (Firecracker guest in the Lima VM; extra args: '')
+L2 rep=0 noop_us=0.40
+L2 rep=0 getppid_us=7059.34
+L2 rep=0 getpid_us=4259.85
+L2 rep=0 write_us=3403.11
+L2 rep=0 read_us=4037.15
+L2 rep=0 uname_us=51879.41
+L2 rep=1 noop_us=0.34
+L2 rep=1 getppid_us=5404.87
+L2 rep=1 getpid_us=3477.24
+L2 rep=1 write_us=3928.61
+L2 rep=1 read_us=5027.47
+L2 rep=1 uname_us=27460.75
+L2 cpu_sum1e7_s=0.612
+# macOS load after: { 92.53 104.91 103.08 }

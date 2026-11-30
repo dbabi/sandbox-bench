@@ -1,0 +1,179 @@
+// Command sbbench measures sandbox cold start and density. See README.md.
+//
+//	sbbench run      -runtime runc -workload python -n 100 [-cold] [-parallel 1] -out f.jsonl
+//	sbbench density  -runtime runsc -workload python -max 200 -out f.jsonl
+//	sbbench snapshot                      # Firecracker: boot python and snapshot it
+//	sbbench report   [-baseline runc] f.jsonl...
+//	sbbench env                           # versions and host facts as JSON
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"os/signal"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/dbabi/sandbox-bench/internal/bench"
+	"github.com/dbabi/sandbox-bench/internal/report"
+	"github.com/dbabi/sandbox-bench/internal/sandbox"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		usage()
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	var err error
+	switch os.Args[1] {
+	case "run":
+		err = cmdRun(ctx, os.Args[2:])
+	case "density":
+		err = cmdDensity(ctx, os.Args[2:])
+	case "snapshot":
+		err = cmdSnapshot(ctx, os.Args[2:])
+	case "report":
+		err = cmdReport(os.Args[2:])
+	case "env":
+		err = cmdEnv(os.Args[2:])
+	default:
+		usage()
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "sbbench:", err)
+		os.Exit(1)
+	}
+}
+
+func usage() {
+	fmt.Fprintln(os.Stderr, "usage: sbbench run|density|snapshot|report|env [flags]")
+	os.Exit(2)
+}
+
+type common struct {
+	runtime, workload, state, run, out, lima string
+	timeout                                  time.Duration
+	fcVCPUs, fcMemMiB                        int
+}
+
+func (c *common) register(fs *flag.FlagSet) {
+	fs.StringVar(&c.runtime, "runtime", "runc", "runc|crun|runsc|runsc-kvm|firecracker|firecracker-restore|lima")
+	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node")
+	fs.StringVar(&c.state, "state", "/var/lib/sandbox-bench", "provisioned images and guest files")
+	fs.StringVar(&c.run, "rundir", "/run/sandbox-bench", "runtime state, bundles and sockets")
+	fs.StringVar(&c.out, "out", "", "append JSONL here (default stdout)")
+	fs.StringVar(&c.lima, "lima-instance", "sandbox-bench", "instance for -runtime lima")
+	fs.DurationVar(&c.timeout, "timeout", 60*time.Second, "per-sandbox start timeout")
+	fs.IntVar(&c.fcVCPUs, "fc-vcpus", 1, "Firecracker vCPUs")
+	fs.IntVar(&c.fcMemMiB, "fc-mem", 256, "Firecracker guest memory (MiB)")
+}
+
+func (c *common) setup() (sandbox.Runtime, sandbox.Workload, io.WriteCloser, error) {
+	ws := sandbox.Workloads(c.state+"/images/python/rootfs", c.state+"/images/node/rootfs")
+	w, ok := ws[c.workload]
+	if !ok {
+		return nil, w, nil, fmt.Errorf("unknown workload %q", c.workload)
+	}
+	rt, err := newRuntime(c)
+	if err != nil {
+		return nil, w, nil, err
+	}
+	var out io.WriteCloser = nopCloser{os.Stdout}
+	if c.out != "" {
+		f, err := os.OpenFile(c.out, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+		if err != nil {
+			return nil, w, nil, err
+		}
+		out = f
+	}
+	return rt, w, out, nil
+}
+
+type nopCloser struct{ io.Writer }
+
+func (nopCloser) Close() error { return nil }
+
+func cmdRun(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("run", flag.ExitOnError)
+	var c common
+	c.register(fs)
+	n := fs.Int("n", 50, "recorded iterations")
+	warmup := fs.Int("warmup", 2, "unrecorded iterations first")
+	parallel := fs.Int("parallel", 1, "sandboxes started at once")
+	cold := fs.Bool("cold", false, "drop the page cache before every iteration")
+	_ = fs.Parse(args)
+	rt, w, out, err := c.setup()
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	failed, err := bench.Run(ctx, host(), bench.RunConfig{Runtime: rt, Workload: w, Iterations: *n, Warmup: *warmup,
+		Parallel: *parallel, Cold: *cold, Timeout: c.timeout, IDPrefix: "sandbox-bench-" + rt.Name()}, out)
+	if err != nil {
+		return err
+	}
+	if failed > 0 {
+		fmt.Fprintf(os.Stderr, "sbbench: %d of %d starts failed (see err in the records)\n", failed, (*n+*warmup)**parallel)
+	}
+	return nil
+}
+
+func cmdDensity(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("density", flag.ExitOnError)
+	var c common
+	c.register(fs)
+	max := fs.Int("max", 100, "hard cap on sandboxes")
+	floor := fs.Float64("min-avail-pct", 20, "stop when MemAvailable falls under this % of MemTotal")
+	settle := fs.Duration("settle", 10*time.Second, "idle time before the final memory sample")
+	_ = fs.Parse(args)
+	rt, w, out, err := c.setup()
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	sum, err := bench.Density(ctx, host(), bench.DensityConfig{Runtime: rt, Workload: w, Max: *max, MinAvailPct: *floor,
+		Settle: *settle, Timeout: c.timeout, IDPrefix: "sandbox-bench-d-" + rt.Name()}, out)
+	fmt.Fprintf(os.Stderr, "sbbench: %s/%s: %d sandboxes (%s), %.1f MiB host memory each, est. fit %d\n",
+		sum.Runtime, sum.Workload, sum.N, sum.StopReason, sum.HostKiBPerSandbox/1024, sum.EstFit)
+	return err
+}
+
+func cmdReport(args []string) error {
+	fs := flag.NewFlagSet("report", flag.ExitOnError)
+	baseline := fs.String("baseline", "runc", "runtime the ratios compare against")
+	_ = fs.Parse(args)
+	d, err := report.Load(fs.Args()...)
+	if err != nil {
+		return err
+	}
+	report.Markdown(os.Stdout, d, *baseline)
+	return nil
+}
+
+func cmdEnv(args []string) error {
+	fs := flag.NewFlagSet("env", flag.ExitOnError)
+	state := fs.String("state", "/var/lib/sandbox-bench", "provisioned images")
+	_ = fs.Parse(args)
+	env := map[string]string{"goos": runtime.GOOS, "goarch": runtime.GOARCH, "go": runtime.Version(),
+		"time": time.Now().UTC().Format(time.RFC3339), "ncpu": fmt.Sprint(runtime.NumCPU())}
+	for k, cmd := range map[string][]string{
+		"uname": {"uname", "-a"}, "runc": {"runc", "--version"}, "crun": {"crun", "--version"},
+		"runsc": {"runsc", "--version"}, "firecracker": {"firecracker", "--version"}, "limactl": {"limactl", "--version"},
+		"cpu": {"lscpu"}, "meminfo": {"head", "-3", "/proc/meminfo"}, "kvm": {"ls", "-l", "/dev/kvm"},
+		"python_digest": {"cat", *state + "/images/python.digest"}, "node_digest": {"cat", *state + "/images/node.digest"},
+	} {
+		if b, err := exec.Command(cmd[0], cmd[1:]...).CombinedOutput(); err == nil {
+			env[k] = strings.TrimSpace(string(b))
+		}
+	}
+	e := json.NewEncoder(os.Stdout)
+	e.SetIndent("", "  ")
+	return e.Encode(env)
+}

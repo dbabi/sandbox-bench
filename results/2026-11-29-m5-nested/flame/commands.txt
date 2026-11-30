@@ -1,0 +1,5 @@
+perf record -q -F 997 -a -g -o /tmp/sandbox-bench-perf.ZPakv5 -- /bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/flame/runc.jsonl
+perf record -q -F 997 -a -g -o /tmp/sandbox-bench-perf.ZPakv5 -- /bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/flame/crun.jsonl
+perf record -q -F 997 -a -g -o /tmp/sandbox-bench-perf.ZPakv5 -- /bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/flame/runsc.jsonl
+perf record -q -F 997 -a -g -o /tmp/sandbox-bench-perf.ZPakv5 -- /bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/flame/runsc-kvm.jsonl
+perf record -q -F 997 -a -g -o /tmp/sandbox-bench-perf.ZPakv5 -- /bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/flame/firecracker-restore.jsonl

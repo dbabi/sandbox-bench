@@ -1,0 +1,27 @@
+# Lima template for the sandbox-bench VM. Create it with hack/vm.sh, which mounts this checkout.
+# Limits come from BRIEF.md: one VM, <=4 vCPUs, <=6 GiB, ports only in 18110-18119.
+vmType: vz
+nestedVirtualization: true
+cpus: 4
+memory: 6GiB
+disk: 24GiB
+images:
+  - location: https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-arm64.img
+    arch: aarch64
+# Only this checkout is shared, so nothing in the VM can touch the rest of $HOME.
+mounts:
+  - location: "~/sandbox-bench" # hack/vm.sh replaces this with the checkout path
+    mountPoint: /bench
+    writable: true
+mountType: virtiofs
+ssh:
+  localPort: 18110
+  loadDotSSHPubKeys: false
+# Never forward guest ports to the host.
+portForwards:
+  - guestIPMustBeZero: false
+    guestPortRange: [1, 65535]
+    ignore: true
+containerd:
+  system: false
+  user: false

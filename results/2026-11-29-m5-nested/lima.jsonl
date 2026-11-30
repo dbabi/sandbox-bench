@@ -1,0 +1,5 @@
+{"kind":"start","runtime":"lima-vz","workload":"exec","cache":"warm","parallel":1,"iter":0,"slot":0,"marks":[{"name":"start","ms":28604.528},{"name":"exec","ms":29042.647}],"delete_ms":2401.129,"load1":0}
+{"kind":"start","runtime":"lima-vz","workload":"exec","cache":"warm","parallel":1,"iter":1,"slot":0,"marks":[{"name":"start","ms":32265.558},{"name":"exec","ms":32780.111}],"delete_ms":2795.063,"load1":0}
+{"kind":"start","runtime":"lima-vz","workload":"exec","cache":"warm","parallel":1,"iter":2,"slot":0,"marks":[{"name":"start","ms":35307.577},{"name":"exec","ms":35960.327}],"delete_ms":2839.733,"load1":0}
+{"kind":"start","runtime":"lima-vz","workload":"exec","cache":"warm","parallel":1,"iter":3,"slot":0,"marks":[{"name":"start","ms":31154.473},{"name":"exec","ms":31657.958}],"delete_ms":2864.154,"load1":0}
+{"kind":"start","runtime":"lima-vz","workload":"exec","cache":"warm","parallel":1,"iter":4,"slot":0,"marks":[{"name":"start","ms":27622.705},{"name":"exec","ms":28151.591}],"delete_ms":2987.732,"load1":0}

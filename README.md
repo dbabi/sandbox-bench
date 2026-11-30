@@ -1,0 +1,204 @@
+<p align="center">
+<img src="mascot/pip-happy.png" alt="Pip, the sandbox-bench mascot: a gold stopwatch with feet, standing in a sandbox" width="128">
+</p>
+
+# sandbox-bench
+
+A reproducible benchmark of sandbox cold start and density. It covers runc, crun, gVisor, Firecracker boot and snapshot restore, and a full VM, all driven by one harness and judged by one definition of ready.
+
+Every number on this page comes from a command and raw data under [`results/`](results/). The first run is on an Apple M5 Pro inside a nested Lima VM, so **compare ratios, not absolute times** (see [Caveats](#caveats)).
+
+## Status
+
+Works today:
+
+- `sbbench` starts runc, crun, runsc (systrap and KVM platforms) and Firecracker sandboxes in a Linux VM, and times each startup phase.
+- It reports p50, p95 and p99 time to first exec and to a ready Python or Node REPL, warm and cold, one at a time or 10 at once.
+- It measures idle memory per sandbox four ways and estimates how many fit.
+- It compares Firecracker cold boot with snapshot restore, and both with a full Lima VM.
+- One script provisions the VM from pinned downloads, and another runs the whole matrix (about 2 hours).
+
+Not yet:
+
+- Bare-metal x86 runs. Every number so far is from nested virtualization on one Mac.
+- Kata Containers.
+- Benchmark runs in CI. CI runs the unit tests and lint only.
+- userfaultfd lazy restore and KSM page sharing experiments.
+
+## Results
+
+From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple M5 Pro running macOS 26, with a Lima VM (Ubuntu 24.04, kernel 6.8, 4 vCPUs, 6 GiB) and Firecracker guests nested inside it. All times are in milliseconds from zero, as p50 (p99). Container rows have 100 warm samples. Firecracker cold boot has 10, and the Lima VM has 5. The full tables, with p95, max and every phase, are in [report.md](results/2026-11-29-m5-nested/report.md).
+
+### Time to first exec and to a ready REPL (warm caches, one at a time)
+
+| runtime | first exec | Python REPL ready | Node REPL ready | Python vs runc |
+|---|---|---|---|---|
+| crun 1.14 | 12.3 (39.5) | 91.6 (245) | 32.8 (54.7) | 0.83× |
+| runc 1.3.4 | 44.7 (127) | 110 (267) | 48.4 (66.6) | 1.00× |
+| runsc, systrap | 46.5 (296) | 226 (1,032) | 135 (598) | 2.05× |
+| runsc, KVM platform | 120 (241) | 975 (1,308) | 1,391 (7,440) | 8.86× |
+| Firecracker 1.18, snapshot restore | – | 150 (632) | – | 1.36× |
+| Firecracker 1.18, cold boot | 1,837 (2,602), init marker | 3,648 (5,786) | – | 33.2× |
+| Lima VM (`limactl start`) | 31,658 (35,960) | – | – | – |
+
+- **Snapshot restore beats cold boot by 24×** for a Python REPL: 150 ms against 3,648 ms. That is within 1.4× of a fresh runc container (110 ms).
+- **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` takes 107 ms against crun's 13 ms. Most of that is a fixed 100 ms wait in runc's force-kill path.
+- **gVisor adds about 2× for Python** on the systrap platform. Its KVM platform is the slowest container runtime here, likely because it pays the nested syscall cost described in Caveats.
+
+### Cold page cache, and 10 starts at once
+
+| runtime | Python ready, cold | Python ready, 10 at once | first exec, 10 at once |
+|---|---|---|---|
+| crun | 162 (536) | 329 (456) | 41.4 (107) |
+| runc | 204 (340) | 340 (779) | 163 (1,105) |
+| runsc, systrap | 452 (1,074) | 859 (1,327) | 239 (808) |
+| runsc, KVM platform | 1,121 (1,689) | 59 of 60 starts missed the 180 s limit | 3,601 (4,211) |
+| Firecracker, snapshot restore | 264 (902) | 11,822 (14,727) | – |
+
+Cold rows have 30 samples. The burst rows have 60, from 3 rounds of 2 bursts of 10. Ten restores at once are 79× slower than one (11.8 s against 150 ms). All ten guests fault in memory and run their REPL at once on 4 vCPUs, under the nested costs in Caveats.
+
+### Memory per idle Python REPL
+
+Idle sandboxes were started one at a time, up to 150 (60 for Firecracker), then measured after 10 s of idle.
+
+| runtime | started | MemAvailable drop (MiB) | PSS p50 (MiB) | RSS p50 (MiB) | cgroup p50 (MiB) | est. fit in this VM |
+|---|---|---|---|---|---|---|
+| crun | 150 | 11.2 | 10.7 | 16.5 | 10.9 | 389 |
+| runc | 150 | 11.3 | 10.7 | 16.5 | 11.0 | 386 |
+| runsc, systrap | 150 | 20.6 | 27.6 | 78.3 | 19.9 | 158 |
+| runsc, KVM platform | 150 | 21.0 | 19.1 | 57.5 | 20.4 | 207 |
+| Firecracker, cold boot | 57 (the 58th timed out) | 48.1 | 47.6 | 49.9 | 48.1 | 90 |
+| Firecracker, snapshot restore | 60 | 1.8 | 1.6 | 19.6 | 1.8 | 2,366 |
+
+- **Restored microVMs share memory.** All 60 restores map one snapshot memory file privately, so a page costs memory only after a guest writes to it. Each VM's RSS is 19.6 MiB, but its PSS is 1.6 MiB.
+- **The restore row is not a capacity.** Its fit estimate assumes idle guests never write; busy ones will. CPU runs out too: with 57 booted VMs on 4 vCPUs, the 58th boot did not finish within 180 s.
+- **gVisor costs about 1.8× runc per idle sandbox** (20.6 against 11.3 MiB), for the Sentry and the gofer.
+
+### Where the time goes
+
+On-CPU flame graphs of 20 Python starts per runtime are in [`flame/`](results/2026-11-29-m5-nested/flame/), as SVG and raw folded stacks. Share of on-CPU samples, from each runtime's top list:
+
+| runtime | samples |
+|---|---|
+| runc | `python3` 66%, `runc` 15%, `runc:[2:INIT]` 5% |
+| crun | `python3` 83%, `crun` 8% |
+| runsc | `gvisor_sentry` 82%, `runsc` 6%, gofer (`exe`) 5% |
+| runsc, KVM platform | `gvisor_sentry` 58%, `runsc` 13%, gofer (`exe`) 11% |
+
+For crun most of the startup is Python's own import work. runc's own processes take 21% of the samples, against crun's 8%. For gVisor most of the startup is the Sentry running Python's syscalls.
+
+## Why
+
+Agent sandboxes start constantly and mostly sit idle, so two numbers decide what they cost: time to a usable sandbox, and memory per idle sandbox. Published numbers usually come from different harnesses, through different daemons, each with its own definition of "started". sandbox-bench drives each runtime directly, waits until a REPL has evaluated code, and keeps the raw data, so the comparison is like for like and can be rerun.
+
+## Quickstart
+
+On an Apple silicon Mac with an M3 or later and macOS 15 or later (for nested virtualization), with Lima and Go 1.26 installed. The VM takes 4 vCPUs and 6 GiB.
+
+```sh
+hack/vm.sh                                                        # create and start the VM, mounting this checkout at /bench
+limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned runc, crun, gVisor, Firecracker, images, guest kernel
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bin/sbbench-linux-arm64 ./cmd/sbbench
+limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-run quick   # smoke run, about 10 minutes
+```
+
+The full matrix is `bench.sh my-run` (about 2 hours). Then run `flame.sh my-run` in the VM, and `hack/lima-baseline.sh my-run` on the Mac. **`lima-baseline.sh` stops and restarts the bench VM five times.**
+
+Single experiments, in the VM as root:
+
+```sh
+sbbench run -runtime runsc -workload python -n 100 -cold -out r.jsonl
+sbbench density -runtime crun -workload python -max 150 -out d.jsonl
+sbbench report -baseline runc r.jsonl d.jsonl
+```
+
+## Method
+
+The harness is `sbbench`, a Go program with no third-party dependencies. It writes one JSON line per sandbox, and `sbbench report` turns those lines into tables.
+
+| runtime | how it is driven | phases timed |
+|---|---|---|
+| runc, crun | the OCI CLI directly: `create`, `start`, `exec`, `delete --force` | create, start, exec or ready |
+| runsc | the same CLI with `--network=none`; the KVM row adds `--platform=kvm` | the same |
+| Firecracker | the VMM binary and its API socket; the guest init is [`vm/sb-init`](vm/sb-init) | spawn, configure, start, booted, exec or ready |
+| Firecracker restore | a fresh VMM, then `PUT /snapshot/load` of a Python REPL snapshot | spawn, restore, ready |
+| Lima VM | `limactl start` of the stopped VM, then `limactl shell … true`, from the Mac | start, exec |
+
+- **No daemon.** There is no containerd, shim or Docker in the path, so the container numbers are the runtimes' own.
+- **Ready means the REPL answered.** In `python` and `node` the init is the REPL. The harness writes `print('SB'+'_OK')` to its stdin, and ready is when `SB_OK` comes back. Firecracker uses the same probe over its serial console, so restore and boot finish at the same point. In `exec` the init is `sleep infinity`, and the harness times one `exec /bin/true` after `start`. For Firecracker, the exec mark is the guest init printing its marker with the shell's built-in `echo`, so it starts no new process.
+- **Same sandbox shape for every container.** That is one shared read-only rootfs (`python:3.12-slim` or `node:22-slim`, pinned by digest in `env.json`), a tmpfs `/tmp`, an empty network namespace, the `runc spec` capabilities, and its own cgroup. Firecracker guests get 1 vCPU, 256 MiB and a read-only ext4 root.
+- **Interleaved runs.** Runtimes take turns in blocks of 10 starts (6 when cold), and the blocks repeat in rounds. Warm blocks begin with one unrecorded warmup start; cold and burst blocks record every start. Cold means `sync; echo 3 > /proc/sys/vm/drop_caches` in the VM before each start.
+- **Exact percentiles.** p50, p95 and p99 use the nearest-rank method, so every value is a real sample. With 100 samples, p99 is the second-slowest. A start that runs past its timeout counts as slower than every finished one, so timeouts can't make a runtime look faster.
+- **Four memory views.** These are the drop in MemAvailable and in MemFree, PSS and RSS summed over the sandbox's processes, and cgroup `memory.current`. The processes are found through the cgroup plus a before-and-after diff of `/proc`, so runsc's helper processes are counted wherever they live. The fit estimate divides the free memory above a 20% reserve by the larger of the MemAvailable drop and the mean PSS. [DECISIONS.md](DECISIONS.md) says why one view is not enough.
+- **Flame graphs and traces run after the timed matrix.** `perf record -a -g` samples at 997 Hz on the software clock, because the VM has no PMU. `bpftrace` counts KVM exits.
+
+Design choices and their reasons are in [DECISIONS.md](DECISIONS.md).
+
+## Caveats
+
+- **Nested virtualization skews absolute numbers. Compare ratios.** Firecracker guests and runsc's KVM platform run two levels deep: a guest in the Lima VM, which is itself a guest on macOS.
+  - In a timed loop inside a Firecracker guest, simple syscalls cost 1.4 to 7.7 ms (`uname` 18 to 52 ms). The same calls cost 0.3 to 2.5 µs in the Lima VM ([nested-syscalls.txt](results/2026-11-29-m5-nested/nested-syscalls.txt)).
+  - No-op calls and pure computation run at about the same speed at both levels.
+  - Anything that enters the guest kernel often pays: a guest boot, Python's imports, and runsc's KVM platform.
+- **That nested cost is unstable, and its root cause is still open.** Within one guest session, the same `getppid` call measured 0.2 µs, 24 to 43 µs, 1.4 to 1.8 ms or 4 to 4.8 ms per call, depending on the loop around it and when in the session it ran ([l2-variance.txt](results/2026-11-29-m5-nested/l2-variance.txt)). While the guest was slow, `bpftrace` in the Lima VM counted 3,000 to 6,000 KVM exits per second, almost all on one guest page: the serial port at 0x40002000 ([kvm-exits.txt](results/2026-11-29-m5-nested/kvm-exits.txt)). Turning off kernel page-table isolation (`kpti=0`) in the guest did not change that exit pattern. The serial console, which the harness needs for its probe, is the main suspect.
+- **The Mac was shared and busy.** Its 1-minute load average ranged from 23 to 359 (median 42) on 18 cores during the matrix, logged in `hostload.txt`. Interleaving keeps the ratios fair, but the p99 tails include that contention.
+- **Cold is cold in the guest only.** `drop_caches` clears the VM's page cache, but macOS still caches the VM's disk image.
+- **Firecracker here is the bare VMM.** It runs with no jailer, no network device, a serial console for the probe, and the 6.1 CI guest kernel. Production setups add jailer setup and usually talk to the guest over vsock.
+- **One machine, one run.** Bare-metal x86 runs are next on the [Roadmap](#roadmap).
+
+## Closest projects, and how this differs
+
+- **gVisor's benchmarks** ([`test/benchmarks/base`](https://github.com/google/gvisor/tree/master/test/benchmarks/base)): `startup_test.go` and `size_test.go` time startup and memory for runsc against runc, through Docker. They include the daemon's cost and cover OCI runtimes only.
+- **Firecracker's performance tests** ([`tests/integration_tests/performance`](https://github.com/firecracker-microvm/firecracker/tree/main/tests/integration_tests/performance)): `test_boottime.py`, `test_snapshot.py` and `test_memory_overhead.py` are the reference for Firecracker itself, on bare-metal CI hosts, timed to the guest's boot marker.
+- **Kata Containers' metrics** ([kata-containers/tests `metrics/`](https://github.com/kata-containers/tests/tree/main/metrics), archived): launch time and memory density for Kata, through containerd and Docker.
+- **"Blending Containers and Virtual Machines: A Study of Firecracker and gVisor"** (Anjali et al., VEE 2020): a one-off academic comparison on x86, not a harness you can rerun.
+
+sandbox-bench differs in four ways:
+
+1. One readiness definition, a REPL that answered, across containers, gVisor, microVM boot, microVM restore and a full VM.
+2. No daemon in the path.
+3. Four memory views side by side, because one alone misleads (see the restore row).
+4. The raw data and exact commands ship with every number.
+
+## Roadmap
+
+1. Harness, the nested M5 run, flame graphs and the nested-cost trace: **done**.
+2. Bare-metal x86 runs on a spare PC, to get absolute numbers without nesting: **next**.
+3. Unit tests and lint in CI: **done**. Container benchmark runs on CI runners: **planned**.
+4. Kata Containers through containerd, as its own clearly labelled row: **planned**.
+5. Firecracker with the jailer and a vsock agent, to price what production adds: **planned**.
+6. userfaultfd lazy restore, and KSM page sharing across idle sandboxes: **planned**.
+7. Off-CPU flame graphs, since startup is partly waiting: **planned**.
+
+Open work is tracked in [GitHub issues](https://github.com/dbabi/sandbox-bench/issues).
+
+## Development
+
+```sh
+hack/check.sh    # gofmt, go vet (host and linux), go test -race, shellcheck, docs-lint
+```
+
+The integration test starts every runtime for real. It needs root, in the provisioned VM:
+
+```sh
+GOOS=linux GOARCH=arm64 go test -c -o bin/sandbox.test ./internal/sandbox    # on the Mac
+SANDBOX_BENCH_INTEGRATION=1 /bench/bin/sandbox.test -test.run Integration -test.v   # in the VM, as root
+```
+
+Every change starts with an issue and lands through a pull request. The rules are in [AGENTS.md](AGENTS.md), and docs follow [docs/STYLE.md](docs/STYLE.md). Pip, the mascot, has its own page: [mascot/README.md](mascot/README.md).
+
+| path | what |
+|---|---|
+| `cmd/sbbench/` | CLI: `run`, `density`, `snapshot`, `report`, `env` |
+| `internal/sandbox/` | runtime drivers: OCI CLI, Firecracker API, Lima |
+| `internal/bench/` | latency and density loops, JSONL records |
+| `internal/procmem/` | `smaps_rollup`, meminfo and cgroup readers |
+| `internal/report/` | Markdown tables from JSONL |
+| `internal/oci/` | minimal OCI bundle writer |
+| `hack/` | provision, bench, flame, nested-probe, kvm-exits, lima-baseline, check |
+| `vm/` | Lima template and the Firecracker guest init |
+| `results/<run>/` | raw JSONL, `commands.txt`, `env.json`, `report.md`, flame graphs |
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

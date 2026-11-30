@@ -1,0 +1,264 @@
+# sandbox-bench run 2026-11-29-m5-nested (full), started 2026-11-30T01:55:44Z
+/bench/hack/nested-probe.sh
+/bench/bin/sbbench-linux-arm64 snapshot
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 6 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-29-m5-nested/latency.jsonl
+/bench/bin/sbbench-linux-arm64 density -runtime runc -workload python -max 150 -timeout 180s -out /bench/results/2026-11-29-m5-nested/density.jsonl
+/bench/bin/sbbench-linux-arm64 density -runtime crun -workload python -max 150 -timeout 180s -out /bench/results/2026-11-29-m5-nested/density.jsonl
+/bench/bin/sbbench-linux-arm64 density -runtime runsc -workload python -max 150 -timeout 180s -out /bench/results/2026-11-29-m5-nested/density.jsonl
+/bench/bin/sbbench-linux-arm64 density -runtime runsc-kvm -workload python -max 150 -timeout 180s -out /bench/results/2026-11-29-m5-nested/density.jsonl
+/bench/bin/sbbench-linux-arm64 density -runtime firecracker-restore -workload python -max 60 -timeout 180s -out /bench/results/2026-11-29-m5-nested/density.jsonl
+/bench/bin/sbbench-linux-arm64 density -runtime firecracker -workload python -max 60 -timeout 180s -out /bench/results/2026-11-29-m5-nested/density.jsonl
+# finished 2026-11-30T02:51:42Z
+/bench/hack/kvm-exits.sh loop; /bench/hack/kvm-exits.sh idle
+/bench/hack/kvm-exits.sh loop ""
+/bench/hack/kvm-exits.sh idle ""
+/bench/hack/kvm-exits.sh loop "kpti=0"
+/bench/hack/kvm-exits.sh idle "kpti=0"
+/bench/hack/kvm-exits.sh loop ""
+/bench/hack/kvm-exits.sh idle ""
+/bench/hack/kvm-exits.sh loop "kpti=0"
+/bench/hack/kvm-exits.sh idle "kpti=0"
+/bench/hack/kvm-exits.sh loop ""
+/bench/hack/kvm-exits.sh idle ""
+/bench/hack/kvm-exits.sh loop "kpti=0"
+/bench/hack/kvm-exits.sh idle "kpti=0"
+/bench/hack/kvm-exits.sh loop ""
+/bench/hack/kvm-exits.sh idle ""
+/bench/hack/kvm-exits.sh loop "kpti=0"
+/bench/hack/kvm-exits.sh idle "kpti=0"
+/bench/hack/nested-probe.sh   # run 1, macOS load before: { 169.81 122.84 105.34 }
+/bench/hack/nested-probe.sh   # run 2, macOS load before: { 128.11 119.93 106.33 }
+/bench/hack/nested-probe.sh   # run 3, macOS load before: { 97.84 111.56 104.89 }
+bin/sbbench run -runtime lima -workload exec -n 5 -warmup 0 -timeout 300s -out results/2026-11-29-m5-nested/lima.jsonl  # on the macOS host, Apple M5 Pro
+bin/sbbench report results/2026-11-29-m5-nested/latency.jsonl results/2026-11-29-m5-nested/density.jsonl results/2026-11-29-m5-nested/lima.jsonl > results/2026-11-29-m5-nested/report.md   # on the macOS host
+/bench/hack/kvm-exits.sh loop ""
+/bench/hack/kvm-exits.sh idle ""
+/bench/hack/kvm-exits.sh cpu ""
+/bench/hack/kvm-exits.sh write ""
+/bench/hack/kvm-exits.sh loop "kpti=0"
+/bench/hack/l2-variance.sh   # run 1, macOS load before: { 56.89 69.19 86.58 }
+/bench/hack/l2-variance.sh   # run 2, macOS load before: { 52.89 64.56 83.41 }
+/bench/hack/l2-variance.sh   # run 3, macOS load before: { 65.30 66.68 82.75 }

@@ -1,0 +1,61 @@
+# Decisions
+
+Each entry: what was decided, and why. Newest last.
+
+## 2026-11-29
+
+1. **Drive OCI runtimes through their CLI (`create`/`start`/`exec`/`delete`), with no containerd, shim or Docker.**
+   The goal is the runtime's own cost. A daemon adds its own latency and its own variance. gVisor's own startup benchmark goes through Docker, so it can't separate the two. runc, crun and runsc share the same CLI, so one driver covers all three.
+
+2. **One shared read-only rootfs per image, a tmpfs `/tmp`, an empty network namespace, and no seccomp profile.**
+   Every runtime gets the same sandbox shape, the shape an agent sandbox has: an immutable image, scratch space and no network. Per-sandbox overlayfs would add snapshotter cost that has nothing to do with the runtime. I left seccomp out because runsc ignores the spec's profile (it filters its own host syscalls), so a profile would be applied to runc and crun only. Measuring seccomp's cost is listed as later work.
+
+3. **Workloads: `exec` (init `sleep infinity`, then time one `exec /bin/true`), `python` and `node` (the init is the REPL; ready means it answered a probe).**
+   "Ready" means the REPL evaluated code, not just that a process exists. The probe prints `'SB'+'_OK'`, so a terminal echo of the probe can never match the marker.
+
+4. **Images are `python:3.12-slim` and `node:22-slim`, pulled with skopeo and unpacked with umoci, with their digests recorded in `env.json`.**
+   They are small, common and pinned by digest per run. No Docker daemon is needed in the VM.
+
+5. **Lima VM with `vmType: vz` and `nestedVirtualization: true`, 4 vCPUs, 6 GiB, and only this repo mounted.**
+   This follows the brief's limits. Mounting only the repo keeps everything in the VM away from agentbox and the rest of `$HOME`. The SSH port is pinned to 18110 and all guest port forwards are disabled, so nothing lands on the ports agentbox uses.
+
+6. **Nested KVM works on the M5: Firecracker v1.18 boots inside the Lima VM, and runsc's KVM platform runs.** Both are therefore measured, as `firecracker`, `firecracker-restore` and `runsc-kvm`.
+
+7. **Firecracker runs the bare VMM binary, without the jailer, using the Firecracker CI guest kernel 6.1 and the CI Ubuntu 24.04 rootfs converted to ext4, plus a 20-line `/sbin/sb-init`.**
+   The jailer's chroot and cgroup setup is a fixed cost that production pays and this benchmark does not. That is listed in the caveats. The CI artifacts are what Firecracker tests itself with.
+
+8. **Firecracker "ready" uses the same REPL probe over the serial console. A snapshot is taken after the REPL has answered once.**
+   Restore is then measured to the same point as a cold boot: the REPL answering. Boot and restore are compared like for like.
+
+9. **Runtimes are interleaved in blocks of 10 starts (6 when cold), rounds are repeated, and the 1-minute load is recorded with every iteration, plus the macOS load every 15 s.**
+   The Mac is shared, and its load average was over 100 on 18 cores when work began. Interleaving spreads any burst of host contention across all runtimes, so the ratios stay fair even when absolute numbers wobble.
+
+10. **"Cold" means `sync; echo 3 > /proc/sys/vm/drop_caches` in the VM before each start.**
+    That clears the VM's page cache, dentries and inodes: the runtime binaries, the image files and the snapshot memory file. macOS still caches the VM's disk image, so "cold" here is cold in the guest and warm on the host. This is in the caveats.
+
+11. **Memory per sandbox is reported four ways: the drop in MemAvailable, the drop in MemFree, PSS summed over the sandbox's processes, and cgroup `memory.current`.**
+    Each one misses something. PSS misses kernel memory. memory.current charges shared page cache to whichever sandbox touched it first. MemAvailable treats file-backed pages as free, which hides the memory of snapshot-restored VMs (their guest RAM is a private mapping of the snapshot file). The fit estimate uses the larger of the MemAvailable drop and the mean PSS. Processes are found through the cgroup plus a before/after diff of `/proc`, so runsc's sandbox and gofer are counted wherever they live.
+
+12. **Percentiles use the nearest-rank method.** Every reported value is a real observation, never an interpolation.
+
+13. **Flame graphs come from `perf record -a -g` at 997 Hz (software clock) during 20 python starts per runtime, run after the timed matrix.**
+    The VM has no hardware PMU, so the software clock is the only option. Running perf separately keeps its overhead out of the timed numbers. The FlameGraph scripts (CDDL) are cloned into the VM, not vendored.
+
+14. **The Lima baseline is timed from the macOS host: `limactl start` of the stopped bench VM, then `limactl shell … true`, five times.**
+    The brief allows one VM at a time, so the baseline restarts the bench VM itself, after the in-VM runs are done.
+
+15. **Kata is not in v0.**
+    Kata has no standalone OCI CLI path. It needs containerd plus its shim v2, which breaks decision 1, and its numbers would be mostly containerd and QEMU or Cloud Hypervisor under nested virtualization. It is listed as later work, for the bare-metal x86 box.
+
+16. **Per-start timeout of 180 s.**
+    Under nested KVM, 10 parallel runsc-kvm Python starts took 50–67 s. A 60 s timeout turned slow starts into fake failures.
+17. **Publish as `github.com/dbabi/sandbox-bench`, run the way agentbox runs.**
+    That means issues first, `issue-<n>-<slug>` branches, pull requests that close an issue, squash merges, and a ruleset on `main` that requires the `test` and `lint` checks. The docs follow `docs/STYLE.md`, adapted from agentbox's. Every commit uses the owner's public identity.
+
+18. **The mascot is drawn in code** (`mascot/tools/pip`), on a 32×32 grid with a fixed palette and integer scaling. The art is reproducible and reviewable as a diff, and a test fails if a pixel strays off the palette.
+
+19. **The nested-cost investigation stops at what was measured.**
+    `bpftrace` on the KVM tracepoints in the Lima VM shows the KVM exits that the guests cause, mostly on the serial port page. Syscalls inside the guest are slow, and the slowness varies within one session. The per-syscall cost does not appear as KVM exits in the Lima VM. The root cause needs either bare metal, to compare against, or a guest without a serial console, so it is an open issue, not a claim.
+
+20. **Results stay in the repository as raw JSONL, text and SVG.**
+    One run is about 11 MB, mostly flame graphs. That is small enough to keep with the code that produced it, so every number in the README links to a file in the same commit.

@@ -1,0 +1,74 @@
+## mode=loop guest-args="" vm-load1=0.09
+SB_LOOP_END calls=1000 us_per_call=5110.92
+exits below are end-minus-start counts over a 6 s window holding a 5 s getppid loop
+@exits[1]                         6  0.006 per call
+@exits[32]                       11  0.011 per call
+@exits[24]                       17  0.017 per call
+@exits[0]                       517  0.517 per call
+@exits[36]                    17180  17.180 per call
+@sysreg[1647493217]              17  0.017 per call
+@total                        17731  17.731 per call
+guest faults: 17156 on 2 distinct guest pages; busiest page 17155 faults
+busiest guest page: IPA 0x40002000
+busiest faulting guest PC: 0x5a1110 (1 faults)
+
+## mode=idle guest-args="" vm-load1=0.23
+SB_LOOP_END calls=100 us_per_call=50281.25
+exits below are end-minus-start counts over a 6 s window holding a 5 s getppid loop
+@exits[1]                        16  0.160 per call
+@exits[24]                        1  0.010 per call
+@exits[32]                       10  0.100 per call
+@exits[0]                        41  0.410 per call
+@exits[36]                      161  1.610 per call
+@sysreg[1647493217]               1  0.010 per call
+@total                          229  2.290 per call
+guest faults: 156 on 2 distinct guest pages; busiest page 155 faults
+busiest guest page: IPA 0x40002000
+busiest faulting guest PC: 0x5af030 (1 faults)
+
+## mode=cpu guest-args="" vm-load1=0.32
+SB_LOOP_END calls=117100 us_per_call=42.81
+exits below are end-minus-start counts over a 6 s window holding a 5 s getppid loop
+@exits[1]                         4  0.000 per call
+@exits[24]                        1  0.000 per call
+@exits[32]                       10  0.000 per call
+@exits[0]                       904  0.008 per call
+@exits[36]                    28265  0.241 per call
+@sysreg[1647493217]               1  0.000 per call
+@total                        29184  0.249 per call
+guest faults: 28260 on 2 distinct guest pages; busiest page 28259 faults
+busiest guest page: IPA 0x40002000
+busiest faulting guest PC: 0x634530 (1 faults)
+
+## mode=write guest-args="" vm-load1=0.18
+SB_LOOP_END calls=134900 us_per_call=37.14
+exits below are end-minus-start counts over a 6 s window holding a 5 s getppid loop
+@exits[22]                        3  0.000 per call
+@exits[1]                         3  0.000 per call
+@exits[24]                        1  0.000 per call
+@exits[32]                       11  0.000 per call
+@exits[0]                       698  0.005 per call
+@exits[36]                    24443  0.181 per call
+@hvc[0]                           3  0.000 per call
+@sysreg[1647493217]               1  0.000 per call
+@total                        25159  0.187 per call
+guest faults: 24438 on 2 distinct guest pages; busiest page 24437 faults
+busiest guest page: IPA 0x40002000
+busiest faulting guest PC: 0x5abea0 (1 faults)
+
+## mode=loop guest-args="kpti=0" vm-load1=0.18
+SB_LOOP_END calls=2000 us_per_call=2774.17
+exits below are end-minus-start counts over a 6 s window holding a 5 s getppid loop
+@exits[22]                        3  0.002 per call
+@exits[1]                         5  0.003 per call
+@exits[32]                       11  0.005 per call
+@exits[24]                       17  0.009 per call
+@exits[0]                       982  0.491 per call
+@exits[36]                    34180  17.090 per call
+@hvc[0]                           3  0.002 per call
+@sysreg[1647493217]              17  0.009 per call
+@total                        35197  17.599 per call
+guest faults: 34156 on 2 distinct guest pages; busiest page 34155 faults
+busiest guest page: IPA 0x40002000
+busiest faulting guest PC: 0x5af030 (1 faults)
+

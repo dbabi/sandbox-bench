@@ -1,0 +1,12 @@
+ 83.10% python3
+  7.69% crun
+  3.92% sbbench-linux-a
+  1.22% systemd
+  0.53% udisksd
+  0.38% kworker/u8:5-wr
+  0.19% kworker/u8:6-ev
+  0.19% kworker/1:2-eve
+  0.19% kworker/0:0-eve
+  0.15% lima-guestagent
+  0.15% kworker/0:1-ine
+  0.11% ksoftirqd/1

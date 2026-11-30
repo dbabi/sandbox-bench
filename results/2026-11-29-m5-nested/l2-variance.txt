@@ -1,0 +1,15 @@
+/bench/hack/l2-variance.sh   # run 1, macOS load before: { 56.89 69.19 86.58 }
+SB_LISTCOMP_US 43.1
+SB_WHILE_US 1797.2
+SB_WHILE_CLOCK_US 4831.5
+SB_LISTCOMP_US 0.2
+/bench/hack/l2-variance.sh   # run 2, macOS load before: { 52.89 64.56 83.41 }
+SB_LISTCOMP_US 27.4
+SB_WHILE_US 1378.6
+SB_WHILE_CLOCK_US 4061.7
+SB_LISTCOMP_US 0.3
+/bench/hack/l2-variance.sh   # run 3, macOS load before: { 65.30 66.68 82.75 }
+SB_LISTCOMP_US 23.6
+SB_WHILE_US 1530.2
+SB_WHILE_CLOCK_US 4242.9
+SB_LISTCOMP_US 0.3

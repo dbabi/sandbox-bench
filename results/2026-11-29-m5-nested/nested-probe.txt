@@ -1,0 +1,6 @@
+## L1 (Lima VM)
+L1 syscall_us=0.21 clock_us=0.04
+L1 cpu_sum1e7_s=0.107
+## L2 (Firecracker guest in the Lima VM; extra args: '')
+L2 syscall_us=3.27 clock_us=0.06
+L2 cpu_sum1e7_s=0.111

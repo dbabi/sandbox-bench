@@ -1,0 +1,23 @@
+name: Task
+description: A new runtime, experiment, chore or docs change.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Why this task exists. Say what is missing or what prompted it.
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What is true when the task is done. Use a checklist.
+      value: |
+        - [ ]
+    validations: {required: true}
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The test or run that proves the task is done.
+    validations: {required: true}
