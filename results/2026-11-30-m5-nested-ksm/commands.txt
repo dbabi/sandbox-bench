@@ -1,0 +1,18 @@
+# built on the Mac at 9d7c1b4 with go1.26.11 (PR #58 head)
+# ksm run started 2026-11-30T21:35:58Z
+# sha256 87cb078f4bc243ac558fa607b17ca8fb0c54b4321f0af717a3f32857bbf7c0a0  /tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64
+# sha256 3d3b1da7c9fe55af38bc0cc944e382fec2897ade7e295113996c0c3c7288e8c4  /bench/results/2026-11-30-m5-nested-ksm/run.sh
+# KSM settings at the start: run=0 pages_to_scan=100 sleep_millisecs=20 
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 env
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 density -runtime runc -workload python -max 40 -settle 10s -timeout 180s -out /bench/results/2026-11-30-m5-nested-ksm/density.jsonl
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 density -runtime runc -workload python -max 40 -settle 10s -ksm -timeout 180s -out /bench/results/2026-11-30-m5-nested-ksm/density.jsonl
+# ksmd CPU during runc -ksm: 674 ticks at 100 per second
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 density -runtime crun -workload python -max 40 -settle 10s -timeout 180s -out /bench/results/2026-11-30-m5-nested-ksm/density.jsonl
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 density -runtime crun -workload python -max 40 -settle 10s -ksm -timeout 180s -out /bench/results/2026-11-30-m5-nested-ksm/density.jsonl
+# ksmd CPU during crun -ksm: 912 ticks at 100 per second
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 density -runtime runsc -workload python -max 40 -settle 10s -timeout 180s -out /bench/results/2026-11-30-m5-nested-ksm/density.jsonl
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 density -runtime runsc -workload python -max 40 -settle 10s -ksm -timeout 180s -out /bench/results/2026-11-30-m5-nested-ksm/density.jsonl
+# ksmd CPU during runsc -ksm: 1924 ticks at 100 per second
+/tmp/sandbox-bench-ksm.joVI6v/sbbench-linux-arm64 report /bench/results/2026-11-30-m5-nested-ksm/density.jsonl
+# KSM settings at the end: run=0 pages_to_scan=100 sleep_millisecs=20 
+# finished 2026-11-30T21:38:12Z status=0
