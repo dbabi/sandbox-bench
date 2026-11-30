@@ -78,6 +78,12 @@ type Group struct {
 	TimedOut  int
 	TimeoutMS float64 // the largest timeout seen; 0 if the records predate the field
 	Failed    int     // starts that failed for any other reason; left out of the percentiles
+	// StopFailed counts finished starts whose teardown then failed (stop_err). Their
+	// teardown times are left out of Delete.
+	StopFailed int
+	// Overlapped counts finished starts that ran while the runtime tore down a failed
+	// start of the same burst (teardown_overlap above 0).
+	Overlapped int
 	// Phases holds cumulative ms-since-zero per mark name, in first-seen order, for the
 	// starts that finished.
 	Order  []string
@@ -132,11 +138,18 @@ func Groups(rs []bench.Record) []*Group {
 			continue
 		}
 		g.OK++
+		if r.TeardownOverlap > 0 {
+			g.Overlapped++
+		}
 		for _, mk := range r.Marks {
 			if _, ok := g.Phases[mk.Name]; !ok {
 				g.Order = append(g.Order, mk.Name)
 			}
 			g.Phases[mk.Name] = append(g.Phases[mk.Name], mk.MS)
+		}
+		if r.StopErr != "" {
+			g.StopFailed++ // a failed teardown took some other path, so its time is not comparable
+			continue
 		}
 		g.Delete = append(g.Delete, r.DeleteMS)
 	}
@@ -200,12 +213,13 @@ func Markdown(w io.Writer, d Data, baseline string) {
 	fmt.Fprintf(w, "### Time to ready (ms from zero; p50 ratio vs %s)\n\n", baseline)
 	fmt.Fprintln(w, "Timed-out starts count as slower than every finished start; \"> T\" marks a percentile that fell on one.")
 	fmt.Fprintln(w, "Other failed starts are left out.")
-	fmt.Fprintln(w, "\n| workload | cache | parallel | runtime | ready at | n | timed out | failed | p50 | p95 | p99 | max | x "+baseline+" |")
-	fmt.Fprintln(w, "|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+	fmt.Fprintln(w, "Stop failed counts finished starts whose teardown then failed. Overlapped counts finished starts that ran while a failed start of the same burst was torn down.")
+	fmt.Fprintln(w, "\n| workload | cache | parallel | runtime | ready at | n | timed out | failed | stop failed | overlapped | p50 | p95 | p99 | max | x "+baseline+" |")
+	fmt.Fprintln(w, "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 	for _, g := range gs {
 		xs := g.HeadlineSamples()
 		if len(xs) == 0 {
-			fmt.Fprintf(w, "| %s | %s | %d | %s | - | 0 | 0 | %d | - | - | - | - | - |\n", g.Workload, g.Cache, g.Parallel, g.Runtime, g.Failed)
+			fmt.Fprintf(w, "| %s | %s | %d | %s | - | 0 | 0 | %d | 0 | 0 | - | - | - | - | - |\n", g.Workload, g.Cache, g.Parallel, g.Runtime, g.Failed)
 			continue
 		}
 		s := stats.Summarize(xs)
@@ -220,11 +234,11 @@ func Markdown(w io.Writer, d Data, baseline string) {
 				ratio = fmt.Sprintf("> %.0f", g.TimeoutMS/b)
 			}
 		}
-		fmt.Fprintf(w, "| %s | %s | %d | %s | %s | %d | %d | %d | %s | %s | %s | %s | %s |\n",
-			g.Workload, g.Cache, g.Parallel, g.Runtime, g.Headline(), s.N, g.TimedOut, g.Failed,
+		fmt.Fprintf(w, "| %s | %s | %d | %s | %s | %d | %d | %d | %d | %d | %s | %s | %s | %s | %s |\n",
+			g.Workload, g.Cache, g.Parallel, g.Runtime, g.Headline(), s.N, g.TimedOut, g.Failed, g.StopFailed, g.Overlapped,
 			msOr(s.P50, g.TimeoutMS), msOr(s.P95, g.TimeoutMS), msOr(s.P99, g.TimeoutMS), msOr(s.Max, g.TimeoutMS), ratio)
 	}
-	fmt.Fprintln(w, "\n### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration)")
+	fmt.Fprintln(w, "\n### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration, without failed stops)")
 	fmt.Fprintln(w, "\n| workload | cache | parallel | runtime | phases | delete p50 |")
 	fmt.Fprintln(w, "|---|---|---|---|---|---|")
 	for _, g := range gs {
@@ -236,15 +250,18 @@ func Markdown(w io.Writer, d Data, baseline string) {
 			ps = append(ps, fmt.Sprintf("%s %s", name, ms(stats.Summarize(g.Phases[name]).P50)))
 		}
 		fmt.Fprintf(w, "| %s | %s | %d | %s | %s | %s |\n", g.Workload, g.Cache, g.Parallel, g.Runtime,
-			strings.Join(ps, " → "), ms(stats.Summarize(g.Delete).P50))
+			strings.Join(ps, " → "), p50(g.Delete))
 	}
 	if len(d.Density) == 0 {
 		return
 	}
 	fmt.Fprintln(w, "\n### Density (idle sandboxes; KiB = 1024 bytes, shown as MiB)")
-	fmt.Fprintln(w, "\nhost = drop in MemAvailable per sandbox; free = drop in MemFree; est. fit uses max(host, mean PSS).")
-	fmt.Fprintln(w, "\n| workload | runtime | sandboxes | stop reason | host MiB/sb | free MiB/sb | PSS MiB p50 | RSS MiB p50 | cgroup MiB p50 | est. fit |")
-	fmt.Fprintln(w, "|---|---|---|---|---|---|---|---|---|---|")
+	fmt.Fprintln(w, "\nhost = drop in MemAvailable per sandbox; free = drop in MemFree; page cache = growth of the file page cache, a part of free; est. fit uses max(host, mean PSS).")
+	fmt.Fprintln(w, "Each run drops the page cache before its first start, so free and page cache count the page cache that its sandboxes pull in.")
+	fmt.Fprintln(w, "They read \"reclaimed\" when the kernel reclaimed memory during the run, because reclaim turns page cache back into free memory.")
+	fmt.Fprintln(w, "A page cache of \"-\" marks an older run that did not drop it, so its free leaves out pages that were already cached.")
+	fmt.Fprintln(w, "\n| workload | runtime | sandboxes | stop reason | host MiB/sb | free MiB/sb | page cache MiB/sb | PSS MiB p50 | RSS MiB p50 | cgroup MiB p50 | est. fit |")
+	fmt.Fprintln(w, "|---|---|---|---|---|---|---|---|---|---|---|")
 	ds := append([]bench.DensitySummary(nil), d.Density...)
 	sort.SliceStable(ds, func(i, j int) bool {
 		if ds[i].Workload != ds[j].Workload {
@@ -257,7 +274,22 @@ func Markdown(w io.Writer, d Data, baseline string) {
 		if len(reason) > 60 {
 			reason = reason[:60] + "…"
 		}
-		fmt.Fprintf(w, "| %s | %s | %d | %s | %.1f | %.1f | %.1f | %.1f | %.1f | %d |\n", s.Workload, s.Runtime, s.N, reason,
-			s.HostKiBPerSandbox/1024, s.FreeKiBPerSandbox/1024, s.PSSKiB.P50/1024, s.RSSKiB.P50/1024, s.CgroupKiB.P50/1024, s.EstFit)
+		free, cache := fmt.Sprintf("%.1f", s.FreeKiBPerSandbox/1024), fmt.Sprintf("%.1f", s.PageCacheKiBPerSandbox/1024)
+		switch {
+		case s.ReclaimedPages > 0:
+			free, cache = "reclaimed", "reclaimed"
+		case s.PageCacheStartKiB == 0 && s.PageCacheEndKiB == 0:
+			cache = "-" // written before the page cache was recorded
+		}
+		fmt.Fprintf(w, "| %s | %s | %d | %s | %.1f | %s | %s | %.1f | %.1f | %.1f | %d |\n", s.Workload, s.Runtime, s.N, reason,
+			s.HostKiBPerSandbox/1024, free, cache, s.PSSKiB.P50/1024, s.RSSKiB.P50/1024, s.CgroupKiB.P50/1024, s.EstFit)
 	}
+}
+
+// p50 formats the median of xs, or "-" when there are none.
+func p50(xs []float64) string {
+	if len(xs) == 0 {
+		return "-"
+	}
+	return ms(stats.Summarize(xs).P50)
 }

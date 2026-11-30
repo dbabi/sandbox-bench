@@ -21,12 +21,13 @@ type Host struct {
 	ProcRoot   string // /proc
 	Meminfo    string // /proc/meminfo
 	Loadavg    string // /proc/loadavg; empty skips it
+	Vmstat     string // /proc/vmstat, for the reclaim check of a density run; empty skips it
 	DropCaches func() error
 }
 
 // LinuxHost is the real host.
 func LinuxHost() Host {
-	return Host{ProcRoot: "/proc", Meminfo: "/proc/meminfo", Loadavg: "/proc/loadavg", DropCaches: func() error {
+	return Host{ProcRoot: "/proc", Meminfo: "/proc/meminfo", Loadavg: "/proc/loadavg", Vmstat: "/proc/vmstat", DropCaches: func() error {
 		// sync first so dirty pages are not left behind, then drop page cache, dentries and inodes.
 		if err := syncFS(); err != nil {
 			return err
@@ -241,12 +242,29 @@ type DensitySummary struct {
 	// file-backed pages as free to reclaim, so it undercounts sandboxes that share a
 	// mapped file (a Firecracker snapshot's memory file); PSS covers that case.
 	HostKiBPerSandbox float64 `json:"host_kib_per_sandbox"`
-	// FreeKiBPerSandbox is the drop in MemFree divided by N; it also counts page cache
-	// the sandboxes pulled in, such as the rootfs and the snapshot memory file.
-	FreeKiBPerSandbox float64       `json:"free_kib_per_sandbox"`
-	PSSKiB            stats.Summary `json:"pss_kib"`
-	RSSKiB            stats.Summary `json:"rss_kib"`
-	CgroupKiB         stats.Summary `json:"cgroup_kib"`
+	// FreeKiBPerSandbox is the drop in MemFree divided by N. Density drops the page cache
+	// before its first start, so this also counts the page cache that the sandboxes pull
+	// in, such as rootfs pages and the snapshot memory file. Records without
+	// PageCacheStartKiB come from runs that did not drop it. Once the kernel reclaims
+	// (ReclaimedPages > 0), the drop stops measuring use: reclaim turns page cache back
+	// into free memory, so MemFree stays near the low watermark.
+	FreeKiBPerSandbox float64 `json:"free_kib_per_sandbox"`
+	// PageCacheStartKiB and PageCacheEndKiB are the file page cache, Active(file) +
+	// Inactive(file), before the first start (after the drop) and after the settle. The
+	// drop keeps mapped pages, such as running programs, so the start is not 0. Shared
+	// memory, such as a tmpfs or runsc's memory file, is not in it.
+	PageCacheStartKiB int64 `json:"page_cache_start_kib"`
+	PageCacheEndKiB   int64 `json:"page_cache_end_kib"`
+	// PageCacheKiBPerSandbox is the growth of the file page cache divided by N: the page
+	// cache part of FreeKiBPerSandbox.
+	PageCacheKiBPerSandbox float64 `json:"page_cache_kib_per_sandbox"`
+	// ReclaimedPages is how many pages global reclaim freed from before the first start to
+	// the final sample (pgsteal in /proc/vmstat). Above 0, FreeKiBPerSandbox and
+	// PageCacheKiBPerSandbox do not measure use. Records from before the field read as 0.
+	ReclaimedPages int64         `json:"reclaimed_pages"`
+	PSSKiB         stats.Summary `json:"pss_kib"`
+	RSSKiB         stats.Summary `json:"rss_kib"`
+	CgroupKiB      stats.Summary `json:"cgroup_kib"`
 	// CostKiB is the per-sandbox cost the fit estimate uses: the larger of
 	// HostKiBPerSandbox and mean PSS.
 	CostKiB float64 `json:"cost_kib"`
@@ -271,9 +289,16 @@ type held struct {
 }
 
 // Density starts idle sandboxes one at a time until Max, the memory floor, or a failed
-// start, then measures them all after Settle and stops them.
+// start, then measures them all after Settle and stops them. It first drops the page
+// cache, if h.DropCaches is set, so the free view does not depend on what earlier runs
+// left cached (#11). Only the first start is cold.
 func Density(ctx context.Context, h Host, cfg DensityConfig, out io.Writer) (DensitySummary, error) {
 	w := &writer{enc: json.NewEncoder(out)}
+	if h.DropCaches != nil {
+		if err := h.DropCaches(); err != nil {
+			return DensitySummary{}, fmt.Errorf("drop caches: %w", err)
+		}
+	}
 	total, err := procmem.MemTotalKiB(h.Meminfo)
 	if err != nil {
 		return DensitySummary{}, err
@@ -286,8 +311,17 @@ func Density(ctx context.Context, h Host, cfg DensityConfig, out io.Writer) (Den
 	if err != nil {
 		return DensitySummary{}, err
 	}
+	cache0, err := procmem.PageCacheKiB(h.Meminfo)
+	if err != nil {
+		return DensitySummary{}, err
+	}
+	steal0, err := pgsteal(h.Vmstat)
+	if err != nil {
+		return DensitySummary{}, err
+	}
 	sum := DensitySummary{Kind: "density", Runtime: cfg.Runtime.Name(), Workload: cfg.Workload.Name,
-		MemTotalKiB: total, Avail0KiB: avail0, Free0KiB: free0, ReserveKiB: int64(float64(total) * cfg.MinAvailPct / 100)}
+		MemTotalKiB: total, Avail0KiB: avail0, Free0KiB: free0, PageCacheStartKiB: cache0,
+		ReserveKiB: int64(float64(total) * cfg.MinAvailPct / 100)}
 	var hs []held
 	defer func() {
 		for _, x := range hs {
@@ -355,12 +389,29 @@ func Density(ctx context.Context, h Host, cfg DensityConfig, out io.Writer) (Den
 	if sum.FreeEndKiB, err = procmem.MemFreeKiB(h.Meminfo); err != nil {
 		return sum, err
 	}
+	if sum.PageCacheEndKiB, err = procmem.PageCacheKiB(h.Meminfo); err != nil {
+		return sum, err
+	}
+	steal, err := pgsteal(h.Vmstat)
+	if err != nil {
+		return sum, err
+	}
+	sum.ReclaimedPages = steal - steal0
 	sum.PSSKiB, sum.RSSKiB, sum.CgroupKiB = stats.Summarize(pss), stats.Summarize(rss), stats.Summarize(cg)
 	sum.HostKiBPerSandbox = perSandbox(sum.Avail0KiB, sum.AvailEndKiB, sum.N)
 	sum.FreeKiBPerSandbox = perSandbox(sum.Free0KiB, sum.FreeEndKiB, sum.N)
+	sum.PageCacheKiBPerSandbox = perSandbox(sum.PageCacheEndKiB, sum.PageCacheStartKiB, sum.N) // growth, not drop
 	sum.CostKiB = max(sum.HostKiBPerSandbox, sum.PSSKiB.Mean)
 	sum.EstFit = fit(sum.Avail0KiB, sum.ReserveKiB, sum.CostKiB)
 	return sum, w.put(sum)
+}
+
+// pgsteal reads the global reclaim counter; an empty path reads as 0.
+func pgsteal(vmstat string) (int64, error) {
+	if vmstat == "" {
+		return 0, nil
+	}
+	return procmem.PgstealPages(vmstat)
 }
 
 func perSandbox(start, end int64, n int) float64 {
@@ -378,20 +429,63 @@ func fit(avail0, reserve int64, cost float64) int {
 	return int(float64(avail0-reserve) / cost)
 }
 
-// newPids returns the processes that appeared since attributed was filled, plus the
-// ones the runtime reports, and marks them attributed. runsc's sandbox and gofer, and
-// any helper a runtime leaves behind, are counted this way even outside the cgroup.
+// newPids returns the sandbox's processes and marks them attributed: the ones the
+// runtime reports, the ones in the sandbox's cgroup, and the ones born since attributed
+// was filled that came from the runtime, wherever they live. A process came from the
+// runtime if its parents, through other new processes, lead to sbbench, or lead to init
+// while it shares sbbench's cgroup: a helper reparented to init when the runtime command
+// that started it exited, such as runsc's fd-parking sidecar. A timer job or a new login
+// that starts meanwhile is neither, so it is not charged (#11). Nor is a second limactl
+// shell: Lima multiplexes them over one SSH connection, so it shares sbbench's session
+// scope, but its parent is the sshd process of that connection, not init.
 func newPids(procRoot string, attributed map[int]bool, sb sandbox.Sandbox) []int {
 	now, _ := procmem.AllPids(procRoot)
+	born := map[int]bool{}
+	for _, p := range now {
+		born[p] = !attributed[p]
+	}
+	self := os.Getpid()
+	selfCg, _ := procmem.Cgroup(procRoot, self)
+	fromRuntime := func(p int) bool {
+		q := p
+		for range 64 { // a bound: racing reads of exiting processes could loop
+			var err error
+			if q, err = procmem.PPid(procRoot, q); err != nil {
+				return false
+			}
+			if q == self {
+				return true
+			}
+			if !born[q] {
+				// shortcut: misses helpers reparented to a subreaper ancestor, and charges a
+				// daemon that a shell in sbbench's session detaches during a start; give
+				// sbbench a cgroup of its own if sbbench runs under a subreaper.
+				cg, err := procmem.Cgroup(procRoot, p)
+				return q == 1 && err == nil && selfCg != "" && cg == selfCg
+			}
+		}
+		return false
+	}
 	seen := map[int]bool{}
 	var out []int
-	for _, p := range append(append(now, sb.Pids()...), cgroupPids(sb)...) {
-		if seen[p] || (attributed[p] && !inList(p, sb.Pids())) {
-			continue
-		}
-		seen[p] = true
-		attributed[p] = true
+	add := func(p int) {
+		seen[p], attributed[p] = true, true
 		out = append(out, p)
+	}
+	for _, p := range sb.Pids() {
+		if !seen[p] {
+			add(p)
+		}
+	}
+	for _, p := range cgroupPids(sb) {
+		if !seen[p] && !attributed[p] {
+			add(p)
+		}
+	}
+	for _, p := range now {
+		if !seen[p] && born[p] && fromRuntime(p) {
+			add(p)
+		}
 	}
 	return out
 }
@@ -402,15 +496,6 @@ func cgroupPids(sb sandbox.Sandbox) []int {
 	}
 	pids, _ := procmem.CgroupPids(sb.CgroupDir())
 	return pids
-}
-
-func inList(p int, xs []int) bool {
-	for _, x := range xs {
-		if x == p {
-			return true
-		}
-	}
-	return false
 }
 
 func measure(h Host, x held) Mem {
