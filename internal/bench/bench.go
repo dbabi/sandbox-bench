@@ -23,6 +23,8 @@ type Host struct {
 	Loadavg    string // /proc/loadavg; empty skips it
 	Vmstat     string // /proc/vmstat, for the reclaim check of a density run; empty skips it
 	DropCaches func() error
+	KSM        string       // /sys/kernel/mm/ksm, for density -ksm; empty means the host has none
+	MergeAny   func() error // prctl(PR_SET_MEMORY_MERGE, 1) on this process; see ksm.go
 }
 
 // LinuxHost is the real host.
@@ -33,7 +35,7 @@ func LinuxHost() Host {
 			return err
 		}
 		return os.WriteFile("/proc/sys/vm/drop_caches", []byte("3"), 0o200)
-	}}
+	}, KSM: "/sys/kernel/mm/ksm", MergeAny: mergeAny}
 }
 
 // Record is one sandbox start in a latency run.
@@ -325,6 +327,9 @@ type DensitySummary struct {
 	CostKiB float64 `json:"cost_kib"`
 	// EstFit is how many sandboxes fit in (Avail0 - Reserve) at CostKiB each.
 	EstFit int `json:"est_fit"`
+	// KSM is set when the run had KSM on (DensityConfig.KSM). The views above are then
+	// sampled after ksmd's scans, so they show the memory left after merging.
+	KSM *KSMSummary `json:"ksm,omitempty"`
 }
 
 // DensityConfig configures a density run.
@@ -336,6 +341,7 @@ type DensityConfig struct {
 	Settle      time.Duration
 	Timeout     time.Duration
 	IDPrefix    string
+	KSM         bool // turn KSM on for the run, and the host's settings back after; see ksm.go
 }
 
 type held struct {
@@ -346,14 +352,20 @@ type held struct {
 // Density starts idle sandboxes one at a time until Max, the memory floor, or a failed
 // start, then measures them all after Settle and stops them. It first drops the page
 // cache, if h.DropCaches is set, so the free view does not depend on what earlier runs
-// left cached (#11). Only the first start is cold.
-func Density(ctx context.Context, h Host, cfg DensityConfig, out io.Writer) (DensitySummary, error) {
+// left cached (#11). Only the first start is cold. With cfg.KSM it turns KSM on first,
+// measures after ksmd's scans too, and puts the host's KSM settings back.
+func Density(ctx context.Context, h Host, cfg DensityConfig, out io.Writer) (_ DensitySummary, err error) {
 	w := &writer{enc: json.NewEncoder(out)}
 	if h.DropCaches != nil {
 		if err := h.DropCaches(); err != nil {
 			return DensitySummary{}, fmt.Errorf("drop caches: %w", err)
 		}
 	}
+	k, err := startKSM(h, cfg.KSM)
+	if err != nil {
+		return DensitySummary{}, err
+	}
+	defer k.restore(&err)
 	total, err := procmem.MemTotalKiB(h.Meminfo)
 	if err != nil {
 		return DensitySummary{}, err
@@ -432,6 +444,9 @@ func Density(ctx context.Context, h Host, cfg DensityConfig, out io.Writer) (Den
 	case <-time.After(cfg.Settle):
 	case <-ctx.Done():
 		return sum, ctx.Err()
+	}
+	if sum.KSM, err = k.wait(ctx, h, hs); err != nil {
+		return sum, err
 	}
 	var pss, rss, cg []float64
 	for _, x := range hs {

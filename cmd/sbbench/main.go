@@ -1,7 +1,7 @@
 // Command sbbench measures sandbox cold start and density. See README.md.
 //
 //	sbbench run      -runtime runc -workload python -n 100 [-cold] [-parallel 1] [-seccomp default] -out f.jsonl
-//	sbbench density  -runtime runsc -workload python -max 200 [-seccomp default] -out f.jsonl
+//	sbbench density  -runtime runsc -workload python -max 200 [-seccomp default] [-ksm] -out f.jsonl
 //	sbbench snapshot                      # Firecracker: boot python and snapshot it
 //	sbbench report   [-baseline runc] f.jsonl...
 //	sbbench env                           # versions and host facts as JSON
@@ -165,6 +165,8 @@ func cmdDensity(ctx context.Context, args []string) error {
 	floor := fs.Float64("min-avail-pct", 20, "stop when MemAvailable falls under this % of MemTotal")
 	settle := fs.Duration("settle", 10*time.Second, "idle time before the final memory sample")
 	c.seccompFlag(fs)
+	ksm := fs.Bool("ksm", false, "turn KSM on (ksmd at 10000 pages per 20 ms, prctl(PR_SET_MEMORY_MERGE) for the sandboxes), measure "+
+		"after 2 more full scans (120 s at most), restore the KSM settings at exit; see internal/bench/ksm.go")
 	_ = fs.Parse(args)
 	rt, w, out, err := c.setup()
 	if err != nil {
@@ -172,9 +174,13 @@ func cmdDensity(ctx context.Context, args []string) error {
 	}
 	defer out.Close()
 	sum, err := bench.Density(ctx, host(), bench.DensityConfig{Runtime: rt, Workload: w, Max: *max, MinAvailPct: *floor,
-		Settle: *settle, Timeout: c.timeout, IDPrefix: idPrefix("sandbox-bench-d-"+rt.Name(), os.Getpid())}, out)
+		Settle: *settle, Timeout: c.timeout, IDPrefix: idPrefix("sandbox-bench-d-"+rt.Name(), os.Getpid()), KSM: *ksm}, out)
 	fmt.Fprintf(os.Stderr, "sbbench: %s/%s: %d sandboxes (%s), %.1f MiB host memory each, est. fit %d\n",
 		sum.Runtime, sum.Workload, sum.N, sum.StopReason, sum.HostKiBPerSandbox/1024, sum.EstFit)
+	if k := sum.KSM; k != nil {
+		fmt.Fprintf(os.Stderr, "sbbench: ksm: %d pages sharing, ksmd scanned %d of %d sandboxes, %d full scans in %.0f s after the settle, ksmd %.1f s CPU in %.0f s\n",
+			k.PagesSharing, k.Scanned, sum.N, k.WaitFullScans, k.WaitMS/1000, k.KsmdCPUMS/1000, k.WallMS/1000)
+	}
 	return err
 }
 
