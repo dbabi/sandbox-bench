@@ -46,9 +46,17 @@ type Record struct {
 	Iter     int            `json:"iter"`
 	Slot     int            `json:"slot"`
 	Marks    []sandbox.Mark `json:"marks"`
-	DeleteMS float64        `json:"delete_ms"`
-	Load1    float64        `json:"load1"` // 1-minute load average when the iteration began
-	Err      string         `json:"err,omitempty"`
+	// DeleteMS is the whole teardown, in every record. For an OCI runtime it runs from
+	// sending KILL to the end of a delete without --force; records from before #10 timed
+	// delete --force instead, which for runc holds a fixed 100 ms sleep. For Firecracker
+	// and Lima it is the whole Stop.
+	DeleteMS float64 `json:"delete_ms"`
+	// KillMS, for an OCI runtime, is the first part of DeleteMS: from sending KILL until
+	// the init process (for runsc, the sandbox process) had exited. DeleteMS - KillMS is
+	// the delete itself.
+	KillMS float64 `json:"kill_ms,omitempty"`
+	Load1  float64 `json:"load1"` // 1-minute load average when the iteration began
+	Err    string  `json:"err,omitempty"`
 	// Timeout is true when the start failed because it ran past TimeoutMS. Such a start
 	// is a censored sample (slower than TimeoutMS), not a missing one.
 	Timeout   bool    `json:"timeout,omitempty"`
@@ -158,13 +166,7 @@ func Run(ctx context.Context, h Host, cfg RunConfig, out io.Writer) (failed Fail
 			if sb == nil {
 				continue
 			}
-			wg.Go(func() {
-				t := time.Now()
-				if err := sb.Stop(context.WithoutCancel(ctx)); err != nil {
-					recs[slot].StopErr = err.Error()
-				}
-				recs[slot].DeleteMS = float64(time.Since(t).Microseconds()) / 1000
-			})
+			wg.Go(func() { stop(context.WithoutCancel(ctx), sb, &recs[slot]) })
 		}
 		wg.Wait()
 		for slot, r := range recs {
@@ -189,6 +191,38 @@ func Run(ctx context.Context, h Host, cfg RunConfig, out io.Writer) (failed Fail
 		}
 	}
 	return failed, nil
+}
+
+// timedStopper is a sandbox that marks its own teardown phases on tm, as the OCI driver
+// does: "kill" once the init process has exited, then "delete".
+type timedStopper interface {
+	StopTimed(ctx context.Context, tm *sandbox.Timer) error
+}
+
+// stop tears sb down and records the teardown in r. A sandbox that marks its own phases
+// keeps its untimed lookups out of DeleteMS; for the others DeleteMS is the whole Stop,
+// as it is when a marked teardown fails.
+func stop(ctx context.Context, sb sandbox.Sandbox, r *Record) {
+	t := time.Now()
+	var tm sandbox.Timer
+	var err error
+	if ts, ok := sb.(timedStopper); ok {
+		err = ts.StopTimed(ctx, &tm)
+	} else {
+		err = sb.Stop(ctx)
+	}
+	r.DeleteMS = float64(time.Since(t).Microseconds()) / 1000
+	for _, m := range tm.Marks {
+		switch m.Name {
+		case "kill":
+			r.KillMS = m.MS
+		case "delete":
+			r.DeleteMS = m.MS
+		}
+	}
+	if err != nil {
+		r.StopErr = err.Error()
+	}
 }
 
 // load1 returns the 1-minute load average, or 0 if it cannot be read.

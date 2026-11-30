@@ -34,6 +34,10 @@ type fakeRT struct {
 	cgroupOf string
 	stopErr  error       // returned by every Stop
 	onStart  func(n int) // runs after start n (from 1) succeeds
+	// timed makes sandboxes mark their own teardown, as the OCI driver does; their marks
+	// are kept here by sandbox id.
+	timed     bool
+	teardowns sync.Map
 }
 
 func (f *fakeRT) Name() string { return "fake" }
@@ -58,6 +62,9 @@ func (f *fakeRT) Start(_ context.Context, id string, _ sandbox.Workload, tm *san
 	if f.onStart != nil {
 		f.onStart(n)
 	}
+	if f.timed {
+		return &timedSB{fakeSB{f: f, id: id}}, nil
+	}
 	return &fakeSB{f: f, id: id}, nil
 }
 
@@ -72,6 +79,20 @@ func (s *fakeSB) Stop(context.Context) error {
 	s.f.live.Add(-1)
 	s.f.stopped.Add(1)
 	return s.f.stopErr
+}
+
+// timedSB marks its teardown after an untimed lookup, as the OCI driver does after state.
+type timedSB struct{ fakeSB }
+
+func (s *timedSB) StopTimed(ctx context.Context, tm *sandbox.Timer) error {
+	time.Sleep(20 * time.Millisecond) // the untimed lookup
+	tm.Begin()
+	time.Sleep(2 * time.Millisecond)
+	tm.Mark("kill")
+	time.Sleep(time.Millisecond)
+	tm.Mark("delete")
+	s.f.teardowns.Store(s.id, tm.Marks)
+	return s.Stop(ctx)
 }
 
 func writeMeminfo(path string, avail int64) { writeMem(path, avail, 50000, 4000) }
@@ -428,6 +449,33 @@ func TestRunKeepsStopAndWarmupFailuresApart(t *testing.T) {
 	want := "warmup start t-0-0 failed: boom\nstop t-1-0 failed: busy\nstop t-2-0 failed: busy\nstop t-3-0 failed: busy\n"
 	if logs.String() != want {
 		t.Fatalf("log:\n%s\nwant:\n%s", logs.String(), want)
+	}
+}
+
+// A sandbox that marks its own teardown gets kill_ms and delete_ms from its marks, so its
+// untimed lookup is not in delete_ms. Other sandboxes get the whole Stop, as before.
+func TestRunRecordsMarkedTeardown(t *testing.T) {
+	rt := &fakeRT{timed: true}
+	var out bytes.Buffer
+	if _, err := Run(context.Background(), Host{}, RunConfig{Runtime: rt, Workload: sandbox.Workload{Name: "w"},
+		Iterations: 2, Parallel: 2, Timeout: time.Second, IDPrefix: "t"}, &out); err != nil {
+		t.Fatal(err)
+	}
+	recs := decode[Record](t, out.Bytes(), "start")
+	if len(recs) != 4 {
+		t.Fatalf("%d records", len(recs))
+	}
+	for _, r := range recs {
+		v, _ := rt.teardowns.Load(fmt.Sprintf("t-%d-%d", r.Iter, r.Slot))
+		marks, _ := v.([]sandbox.Mark)
+		if len(marks) != 2 || r.KillMS != marks[0].MS || r.DeleteMS != marks[1].MS || r.KillMS < 2 || r.StopErr != "" {
+			t.Fatalf("record %+v, marks %+v", r, marks)
+		}
+	}
+	var r Record
+	stop(context.Background(), &fakeSB{f: &fakeRT{stopErr: errors.New("busy")}}, &r)
+	if r.KillMS != 0 || r.StopErr != "busy" {
+		t.Fatalf("unmarked stop %+v", r)
 	}
 }
 

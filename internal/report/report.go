@@ -79,7 +79,7 @@ type Group struct {
 	TimeoutMS float64 // the largest timeout seen; 0 if the records predate the field
 	Failed    int     // starts that failed for any other reason; left out of the percentiles
 	// StopFailed counts finished starts whose teardown then failed (stop_err). Their
-	// teardown times are left out of Delete.
+	// teardown times are left out of Delete and Kill.
 	StopFailed int
 	// Overlapped counts finished starts that ran while the runtime tore down a failed
 	// start of the same burst (teardown_overlap above 0).
@@ -88,7 +88,8 @@ type Group struct {
 	// starts that finished.
 	Order  []string
 	Phases map[string][]float64
-	Delete []float64
+	Delete []float64 // the whole teardown, delete_ms
+	Kill   []float64 // its kill part, kill_ms, where the runtime times it (OCI, from #10 on)
 }
 
 // Headline is the last phase: time to first exec or to a ready REPL.
@@ -152,6 +153,9 @@ func Groups(rs []bench.Record) []*Group {
 			continue
 		}
 		g.Delete = append(g.Delete, r.DeleteMS)
+		if r.KillMS > 0 {
+			g.Kill = append(g.Kill, r.KillMS)
+		}
 	}
 	sort.SliceStable(keys, func(i, j int) bool {
 		a, b := keys[i], keys[j]
@@ -238,8 +242,9 @@ func Markdown(w io.Writer, d Data, baseline string) {
 			g.Workload, g.Cache, g.Parallel, g.Runtime, g.Headline(), s.N, g.TimedOut, g.Failed, g.StopFailed, g.Overlapped,
 			msOr(s.P50, g.TimeoutMS), msOr(s.P95, g.TimeoutMS), msOr(s.P99, g.TimeoutMS), msOr(s.Max, g.TimeoutMS), ratio)
 	}
-	fmt.Fprintln(w, "\n### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration, without failed stops)")
-	fmt.Fprintln(w, "\n| workload | cache | parallel | runtime | phases | delete p50 |")
+	fmt.Fprintln(w, "\n### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only)")
+	fmt.Fprintln(w, "\nTeardown has its own zero and leaves out failed stops. Its kill phase ends once the init process has exited.")
+	fmt.Fprintln(w, "\n| workload | cache | parallel | runtime | phases | teardown p50 |")
 	fmt.Fprintln(w, "|---|---|---|---|---|---|")
 	for _, g := range gs {
 		if g.OK == 0 {
@@ -249,8 +254,12 @@ func Markdown(w io.Writer, d Data, baseline string) {
 		for _, name := range g.Order {
 			ps = append(ps, fmt.Sprintf("%s %s", name, ms(stats.Summarize(g.Phases[name]).P50)))
 		}
+		teardown := p50(g.Delete)
+		if len(g.Kill) > 0 {
+			teardown = "kill " + p50(g.Kill) + " → delete " + teardown
+		}
 		fmt.Fprintf(w, "| %s | %s | %d | %s | %s | %s |\n", g.Workload, g.Cache, g.Parallel, g.Runtime,
-			strings.Join(ps, " → "), p50(g.Delete))
+			strings.Join(ps, " → "), teardown)
 	}
 	if len(d.Density) == 0 {
 		return

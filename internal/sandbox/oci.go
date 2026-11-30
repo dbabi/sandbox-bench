@@ -3,11 +3,13 @@ package sandbox
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"time"
 
 	"github.com/dbabi/sandbox-bench/internal/oci"
 )
@@ -119,11 +121,78 @@ func (s *ociSandbox) CgroupDir() string {
 
 func (s *ociSandbox) Pids() []int { return cgroupPids(s.CgroupDir()) }
 
-// Stop force-deletes the container and removes its bundle.
-func (s *ociSandbox) Stop(ctx context.Context) error {
-	err := s.o.run(ctx, "delete", "--force", s.id)
+// Stop tears the container down as StopTimed does, untimed.
+func (s *ociSandbox) Stop(ctx context.Context) error { return s.StopTimed(ctx, &Timer{}) }
+
+// killWait bounds the wait for the init process after KILL. runc's delete --force gives
+// up after 10 s too.
+var killWait = 10 * time.Second
+
+// StopTimed tears the container down the same way on every OCI runtime: kill <id> KILL,
+// wait until the init process has exited, then delete <id>, and remove the bundle. It
+// does not use delete --force, because runc's force path sleeps a fixed 100 ms after its
+// kill (#10). Time zero on tm follows the untimed state lookup; "kill" is marked once the
+// init process has exited, "delete" once delete has returned. If a step fails, delete
+// --force cleans up, and the step's error is returned.
+func (s *ociSandbox) StopTimed(ctx context.Context, tm *Timer) error {
+	err := s.killAndDelete(ctx, tm)
+	if err != nil {
+		err = errors.Join(err, s.o.run(context.WithoutCancel(ctx), "delete", "--force", s.id))
+	}
 	err = errors.Join(err, s.stdin.Close(), s.out.Close(), s.errLog.Close())
 	return errors.Join(err, os.RemoveAll(s.bundle))
+}
+
+func (s *ociSandbox) killAndDelete(ctx context.Context, tm *Timer) error {
+	pid, err := s.o.initPid(ctx, s.id)
+	if err != nil {
+		return err
+	}
+	w, err := watchExit(pid) // before the kill, so a reused pid cannot stand in for the init
+	if err != nil {
+		return err
+	}
+	defer w.close()
+	limit := killWait
+	if d, ok := ctx.Deadline(); ok {
+		limit = min(limit, time.Until(d))
+	}
+	tm.Begin()
+	if err := s.o.run(ctx, "kill", s.id, "KILL"); err != nil {
+		return err
+	}
+	if err := w.wait(limit); err != nil {
+		return fmt.Errorf("%s %s: init process %d: %w", s.o.Bin, s.id, pid, err)
+	}
+	tm.Mark("kill")
+	if err := s.o.run(ctx, "delete", s.id); err != nil {
+		return err
+	}
+	tm.Mark("delete")
+	return nil
+}
+
+// initPid returns the host pid that state reports: the init process, or for runsc the
+// sandbox process, which exits with the container's init.
+func (o *OCI) initPid(ctx context.Context, id string) (int, error) {
+	c := o.cmd(ctx, "state", id)
+	var stderr bytes.Buffer
+	c.Stderr = &stderr
+	out, err := c.Output()
+	if err != nil {
+		return 0, fmt.Errorf("%s state %s: %w: %s", o.Bin, id, err, bytes.TrimSpace(stderr.Bytes()))
+	}
+	var st struct {
+		Pid    int    `json:"pid"`
+		Status string `json:"status"`
+	}
+	if err := json.Unmarshal(out, &st); err != nil {
+		return 0, fmt.Errorf("%s state %s: %w", o.Bin, id, err)
+	}
+	if st.Pid <= 0 { // runc and crun report 0 once the init has exited, runsc -1
+		return 0, fmt.Errorf("%s state %s: no init process, status %q", o.Bin, id, st.Status)
+	}
+	return st.Pid, nil
 }
 
 func tailFile(path string, n int) string {

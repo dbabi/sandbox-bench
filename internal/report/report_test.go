@@ -13,9 +13,9 @@ const sample = `{"kind":"start","runtime":"runc","workload":"python","cache":"wa
 {"kind":"start","runtime":"runsc","workload":"python","cache":"warm","parallel":1,"iter":0,"slot":0,"marks":[{"name":"create","ms":100},{"name":"start","ms":120},{"name":"ready","ms":200}],"delete_ms":50}
 {"kind":"start","runtime":"runsc","workload":"python","cache":"warm","parallel":1,"iter":1,"slot":0,"err":"boom","marks":[]}
 {"kind":"start","runtime":"crun","workload":"exec","cache":"cold","parallel":1,"iter":0,"slot":0,"err":"x","marks":[]}
-{"kind":"start","runtime":"runc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":0,"marks":[{"name":"exec","ms":100}],"delete_ms":30}
-{"kind":"start","runtime":"runc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":1,"marks":[{"name":"exec","ms":90}],"delete_ms":900,"stop_err":"busy"}
-{"kind":"start","runtime":"runc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":2,"marks":[{"name":"exec","ms":120}],"delete_ms":20,"teardown_overlap":1}
+{"kind":"start","runtime":"runc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":0,"marks":[{"name":"exec","ms":100}],"delete_ms":30,"kill_ms":10}
+{"kind":"start","runtime":"runc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":1,"marks":[{"name":"exec","ms":90}],"delete_ms":900,"kill_ms":800,"stop_err":"busy"}
+{"kind":"start","runtime":"runc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":2,"marks":[{"name":"exec","ms":120}],"delete_ms":20,"kill_ms":5,"teardown_overlap":1}
 {"kind":"start","runtime":"crun","workload":"exec","cache":"warm","parallel":1,"iter":0,"slot":0,"marks":[{"name":"exec","ms":5}],"delete_ms":3,"stop_err":"busy"}
 {"kind":"start","runtime":"runsc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":0,"marks":[{"name":"exec","ms":400}]}
 {"kind":"start","runtime":"runsc","workload":"exec","cache":"warm","parallel":10,"iter":0,"slot":1,"err":"waiting: context deadline exceeded","timeout":true,"timeout_ms":1000,"marks":[]}
@@ -49,9 +49,9 @@ func TestMarkdown(t *testing.T) {
 		"| exec | warm | 10 | runsc | exec | 3 | 2 | 0 | 0 | 0 | > 1000 | > 1000 | > 1000 | > 1000 | > 10 |",
 		// a failed stop still counts as a finished start, but its delete time is left out
 		"| exec | warm | 10 | runc | exec | 3 | 0 | 0 | 1 | 1 | 100 | 120 | 120 | 120 | 1.00 |",
-		"| exec | warm | 10 | runc | exec 100 | 20.0 |",
+		"| exec | warm | 10 | runc | exec 100 | kill 5.0 → delete 20.0 |", // the failed stop's kill time is left out too
 		"| exec | warm | 1 | crun | exec 5.0 | - |",
-		"create 10.0 → start 12.0 → ready 50.0 | 5.0 |",
+		"create 10.0 → start 12.0 → ready 50.0 | 5.0 |", // records without kill_ms show the whole teardown
 		"| python | runc | 10 | reached max 10 | 10.0 | 20.0 | - | 8.0 | 20.0 | 9.0 | 400 |",
 		"| python | crun | 10 | reached max 10 | 10.0 | 20.0 | 1.0 | 8.0 | 20.0 | 9.0 | 400 |",
 		"| python | runsc | 10 | reached max 10 | 10.0 | reclaimed | reclaimed | 8.0 | 20.0 | 9.0 | 400 |",
