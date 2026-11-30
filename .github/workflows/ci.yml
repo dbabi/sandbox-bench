@@ -6,6 +6,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # weekly, so govulncheck also runs in a week with no push. Away from bench.yml's Monday 05:41
+  # and from agentbox's Monday 06:17 ci and Saturday 03:23 host-gates, which share the job slots.
+  schedule:
+    - cron: '23 6 * * 2' # Tuesdays at 06:23 UTC
 permissions:
   contents: read
 jobs:
@@ -21,8 +25,10 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod}
       - run: go vet ./...
-      # -count=1, so a cached pass is not a run
-      - run: go test -race -count=1 ./...
+      # -count=1, so a cached pass is not a run. ciskips fails on a skip that ci-skips.txt does not
+      # list, and bash's pipefail keeps a failing test failing.
+      - run: go test -race -count=1 -json ./... | go run ./hack/ciskips hack/testdata/ci-skips.txt
+        shell: bash
       - name: probe /dev/kvm
         run: ls -l /dev/kvm || echo 'no /dev/kvm on this runner'
   # the ruleset requires a check named test; this one passes only if every unit leg passed
