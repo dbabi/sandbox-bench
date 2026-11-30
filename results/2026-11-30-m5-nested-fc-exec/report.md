@@ -10,9 +10,11 @@ Stop failed counts finished starts whose teardown then failed. Overlapped counts
 | exec | warm | 1 | firecracker | exec | 30 | 0 | 0 | 0 | 0 | 1720 | 1879 | 2031 | 2031 | 37.80 |
 | exec | warm | 1 | runc | exec | 30 | 0 | 0 | 0 | 0 | 45.5 | 54.4 | 87.0 | 87.0 | 1.00 |
 
-### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration, without failed stops)
+### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only)
 
-| workload | cache | parallel | runtime | phases | delete p50 |
+Teardown has its own zero and leaves out failed stops. Its kill phase ends once the init process has exited.
+
+| workload | cache | parallel | runtime | phases | teardown p50 |
 |---|---|---|---|---|---|
 | exec | warm | 1 | crun | create 5.7 → start 8.5 → exec 12.9 | 13.3 |
 | exec | warm | 1 | firecracker | spawn 2.2 → configure 3.9 → start 12.6 → booted 1700 → exec 1720 | 5.3 |
