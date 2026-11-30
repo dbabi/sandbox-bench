@@ -1,0 +1,66 @@
+# built on the Mac at fee9154 with go1.26.11 (PR #59 head); steps.sh runs steps.txt
+# steps started 2026-11-30T21:45:06Z
+# sha256 cbdd83999ab228d08b2c756ea5b8895fbd7513377f18df20c7d3be0b59a8480c  /tmp/sbv/sandbox.test
+# sha256 df7d82e0e90577541468fe9c5c75b5dd4c2e19c6d07320927105cbed6fa7fed0  /tmp/sbv/sbbench-linux-arm64
+# sha256 bc1b9c41fa11c3c68fefa7d53067d466a5014446e82ab0074b60a404467bf48d  /bench/bin/sb-agent-linux-arm64
+/bench/hack/provision.sh   # step provision, try 1
+# step provision: exit 0
+# finished 2026-11-30T21:45:22Z status=0
+# steps.sh fixed: it read steps on stdin, which limactl shell consumed after the first step; rerun resumes after provision
+# steps started 2026-11-30T21:45:48Z
+# sha256 cbdd83999ab228d08b2c756ea5b8895fbd7513377f18df20c7d3be0b59a8480c  /tmp/sbv/sandbox.test
+# sha256 df7d82e0e90577541468fe9c5c75b5dd4c2e19c6d07320927105cbed6fa7fed0  /tmp/sbv/sbbench-linux-arm64
+# sha256 bc1b9c41fa11c3c68fefa7d53067d466a5014446e82ab0074b60a404467bf48d  /bench/bin/sb-agent-linux-arm64
+env SANDBOX_BENCH_INTEGRATION=1 /tmp/sbv/sandbox.test -test.run Integration -test.v   # step integration, try 1
+# step integration: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r1-firecracker-exec, try 1
+# step r1-firecracker-exec: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r1-vsock-exec, try 1
+# step r1-vsock-exec: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r1-noserial-exec, try 1
+# step r1-noserial-exec: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r1-firecracker-python, try 1
+# steps.sh fixed again: it now watches for a VM crash during a step (the VM died at 2026-11-30T14:47:11-07:00 in r1-firecracker-python try 1, and limactl shell hung); resuming
+# steps started 2026-11-30T22:01:51Z
+# sha256 cbdd83999ab228d08b2c756ea5b8895fbd7513377f18df20c7d3be0b59a8480c  /tmp/sbv/sandbox.test
+# sha256 df7d82e0e90577541468fe9c5c75b5dd4c2e19c6d07320927105cbed6fa7fed0  /tmp/sbv/sbbench-linux-arm64
+# sha256 bc1b9c41fa11c3c68fefa7d53067d466a5014446e82ab0074b60a404467bf48d  /bench/bin/sb-agent-linux-arm64
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r1-firecracker-python, try 1
+# step r1-firecracker-python: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r1-vsock-python, try 1
+# step r1-vsock-python: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r1-noserial-python, try 1
+# step r1-noserial-python: exit 0
+/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock-noserial -timeout 300s -- python3 -c "$(cat /bench/results/2026-11-30-m5-nested-vsock/probe.py)"   # step probe-noserial-1, try 1
+# step probe-noserial-1: exit 0
+/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock -timeout 300s -- python3 -c "$(cat /bench/results/2026-11-30-m5-nested-vsock/probe.py)"   # step probe-vsock-1, try 1
+# step probe-vsock-1: exit 0
+/bench/hack/nested-probe.sh   # step probe-serial-1, try 1
+# step probe-serial-1: exit 0
+/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock-noserial -timeout 300s -- python3 -c "$(cat /bench/results/2026-11-30-m5-nested-vsock/probe.py)"   # step probe-noserial-2, try 1
+# step probe-noserial-2: exit 0
+/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock -timeout 300s -- python3 -c "$(cat /bench/results/2026-11-30-m5-nested-vsock/probe.py)"   # step probe-vsock-2, try 1
+# step probe-vsock-2: exit 0
+/bench/hack/nested-probe.sh   # step probe-serial-2, try 1
+# step probe-serial-2 try 1: the VM died (#32); restarting it
+/bench/hack/nested-probe.sh   # step probe-serial-2, try 2
+# step probe-serial-2: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-firecracker-exec, try 1
+# step r2-firecracker-exec: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-vsock-exec, try 1
+# step r2-vsock-exec: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-noserial-exec, try 1
+# step r2-noserial-exec try 1: the VM died (#32); restarting it
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-noserial-exec, try 2
+# step r2-noserial-exec: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-firecracker-python, try 1
+# step r2-firecracker-python: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-vsock-python, try 1
+# step r2-vsock-python: exit 0
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-noserial-python, try 1
+# step r2-noserial-python try 1: the VM died (#32); restarting it
+/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step r2-noserial-python, try 2
+# step r2-noserial-python: exit 0
+/tmp/sbv/sbbench-linux-arm64 report /bench/results/2026-11-30-m5-nested-vsock/latency.jsonl   # step report, try 1
+# step report: exit 0
+# finished 2026-11-30T22:11:44Z status=0

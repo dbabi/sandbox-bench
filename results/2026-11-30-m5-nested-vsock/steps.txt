@@ -1,0 +1,21 @@
+provision	/bench/hack/provision.sh
+integration	env SANDBOX_BENCH_INTEGRATION=1 /tmp/sbv/sandbox.test -test.run Integration -test.v
+r1-firecracker-exec	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r1-vsock-exec	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload exec -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r1-noserial-exec	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload exec -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r1-firecracker-python	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload python -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r1-vsock-python	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload python -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r1-noserial-python	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload python -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+probe-noserial-1	/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock-noserial -timeout 300s -- python3 -c "$(cat OUT/probe.py)"
+probe-vsock-1	/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock -timeout 300s -- python3 -c "$(cat OUT/probe.py)"
+probe-serial-1	/bench/hack/nested-probe.sh
+probe-noserial-2	/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock-noserial -timeout 300s -- python3 -c "$(cat OUT/probe.py)"
+probe-vsock-2	/tmp/sbv/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock -timeout 300s -- python3 -c "$(cat OUT/probe.py)"
+probe-serial-2	/bench/hack/nested-probe.sh
+r2-firecracker-exec	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r2-vsock-exec	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload exec -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r2-noserial-exec	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload exec -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r2-firecracker-python	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker -workload python -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r2-vsock-python	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock -workload python -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+r2-noserial-python	/tmp/sbv/sbbench-linux-arm64 run -runtime firecracker-vsock-noserial -workload python -n 10 -warmup 1 -timeout 180s -out OUT/latency.jsonl
+report	/tmp/sbv/sbbench-linux-arm64 report OUT/latency.jsonl

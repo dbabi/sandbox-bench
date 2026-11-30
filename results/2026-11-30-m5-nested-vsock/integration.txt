@@ -1,0 +1,84 @@
+=== RUN   TestIntegrationFirecrackerDeadVMM
+--- PASS: TestIntegrationFirecrackerDeadVMM (0.00s)
+=== RUN   TestIntegration
+=== RUN   TestIntegration/runc/exec
+    integration_linux_test.go:58: marks [{Name:create MS:97.553} {Name:start MS:112.039} {Name:exec MS:139.029}]
+=== RUN   TestIntegration/runc/python
+    integration_linux_test.go:58: marks [{Name:create MS:28.249} {Name:start MS:65.221} {Name:ready MS:442.741}]
+=== RUN   TestIntegration/runc/node
+    integration_linux_test.go:58: marks [{Name:create MS:394.213} {Name:start MS:401.492} {Name:ready MS:727.308}]
+=== RUN   TestIntegration/crun/exec
+    integration_linux_test.go:58: marks [{Name:create MS:26.282} {Name:start MS:29.03} {Name:exec MS:33.368}]
+=== RUN   TestIntegration/crun/python
+    integration_linux_test.go:58: marks [{Name:create MS:8.288} {Name:start MS:12.246} {Name:ready MS:142.534}]
+=== RUN   TestIntegration/crun/node
+    integration_linux_test.go:58: marks [{Name:create MS:9.006} {Name:start MS:15.685} {Name:ready MS:45.847}]
+=== RUN   TestIntegration/runsc/exec
+    integration_linux_test.go:58: marks [{Name:create MS:84.742} {Name:start MS:300.461} {Name:exec MS:313.104}]
+=== RUN   TestIntegration/runsc/python
+    integration_linux_test.go:58: marks [{Name:create MS:10.624} {Name:start MS:42.423} {Name:ready MS:346.199}]
+=== RUN   TestIntegration/runsc/node
+    integration_linux_test.go:58: marks [{Name:create MS:7.026} {Name:start MS:92.51} {Name:ready MS:219.783}]
+=== RUN   TestIntegration/firecracker/exec
+    integration_linux_test.go:58: marks [{Name:spawn MS:15.062} {Name:configure MS:17.872} {Name:start MS:50.651} {Name:booted MS:2614.09} {Name:exec MS:2625.727}]
+=== RUN   TestIntegration/firecracker/python
+    integration_linux_test.go:58: marks [{Name:spawn MS:1.525} {Name:configure MS:2.497} {Name:start MS:17.965} {Name:booted MS:1015.246} {Name:ready MS:1979.092}]
+=== RUN   TestIntegration/firecracker-restore
+--- PASS: TestIntegration (9.62s)
+    --- PASS: TestIntegration/runc/exec (0.18s)
+    --- PASS: TestIntegration/runc/python (0.46s)
+    --- PASS: TestIntegration/runc/node (0.74s)
+    --- PASS: TestIntegration/crun/exec (0.04s)
+    --- PASS: TestIntegration/crun/python (0.20s)
+    --- PASS: TestIntegration/crun/node (0.07s)
+    --- PASS: TestIntegration/runsc/exec (0.33s)
+    --- PASS: TestIntegration/runsc/python (0.36s)
+    --- PASS: TestIntegration/runsc/node (0.24s)
+    --- PASS: TestIntegration/firecracker/exec (2.64s)
+    --- PASS: TestIntegration/firecracker/python (1.98s)
+    --- PASS: TestIntegration/firecracker-restore (2.38s)
+=== RUN   TestIntegrationSeccomp
+=== RUN   TestIntegrationSeccomp/runc/exec/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:32.73} {Name:start MS:36.994} {Name:exec MS:60.255}]
+=== RUN   TestIntegrationSeccomp/runc/python/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:28.81} {Name:start MS:33.121} {Name:ready MS:109.201}]
+=== RUN   TestIntegrationSeccomp/runc/node/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:26.624} {Name:start MS:30.71} {Name:ready MS:53.887}]
+=== RUN   TestIntegrationSeccomp/runc/python/seccomp=
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:16.279} {Name:start MS:19.418} {Name:ready MS:97.386}]
+=== RUN   TestIntegrationSeccomp/crun/exec/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:9.629} {Name:start MS:11.508} {Name:exec MS:15.268}]
+=== RUN   TestIntegrationSeccomp/crun/python/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:4.2} {Name:start MS:6.104} {Name:ready MS:90.12}]
+=== RUN   TestIntegrationSeccomp/crun/node/seccomp=default
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:3.128} {Name:start MS:4.518} {Name:ready MS:23.888}]
+=== RUN   TestIntegrationSeccomp/crun/python/seccomp=
+    seccomp_integration_linux_test.go:79: marks [{Name:create MS:4.364} {Name:start MS:6.422} {Name:ready MS:92.41}]
+--- PASS: TestIntegrationSeccomp (0.74s)
+    --- PASS: TestIntegrationSeccomp/runc/exec/seccomp=default (0.07s)
+    --- PASS: TestIntegrationSeccomp/runc/python/seccomp=default (0.17s)
+    --- PASS: TestIntegrationSeccomp/runc/node/seccomp=default (0.07s)
+    --- PASS: TestIntegrationSeccomp/runc/python/seccomp= (0.14s)
+    --- PASS: TestIntegrationSeccomp/crun/exec/seccomp=default (0.02s)
+    --- PASS: TestIntegrationSeccomp/crun/python/seccomp=default (0.11s)
+    --- PASS: TestIntegrationSeccomp/crun/node/seccomp=default (0.03s)
+    --- PASS: TestIntegrationSeccomp/crun/python/seccomp= (0.12s)
+=== RUN   TestIntegrationUffd
+    uffd_linux_test.go:485: marks [{Name:spawn MS:2.628} {Name:restore MS:11.469} {Name:ready MS:152.337}], 876 pages served
+    uffd_linux_test.go:485: marks [{Name:spawn MS:1.748} {Name:restore MS:8.898} {Name:ready MS:151.768}], 883 pages served
+--- PASS: TestIntegrationUffd (3.63s)
+=== RUN   TestIntegrationVsock
+=== RUN   TestIntegrationVsock/firecracker-vsock/exec
+    vsock_linux_test.go:47: marks [{Name:spawn MS:1.697} {Name:configure MS:3.138} {Name:start MS:13.507} {Name:booted MS:1136.321} {Name:exec MS:1188.275}]
+=== RUN   TestIntegrationVsock/firecracker-vsock/python
+    vsock_linux_test.go:47: marks [{Name:spawn MS:2.35} {Name:configure MS:3.511} {Name:start MS:13.407} {Name:booted MS:1439.372} {Name:ready MS:2302.664}]
+=== RUN   TestIntegrationVsock/firecracker-vsock-noserial/exec
+    vsock_linux_test.go:47: marks [{Name:spawn MS:2.308} {Name:configure MS:3.596} {Name:start MS:9.485} {Name:booted MS:1058.512} {Name:exec MS:1107.842}]
+=== RUN   TestIntegrationVsock/firecracker-vsock-noserial/python
+    vsock_linux_test.go:47: marks [{Name:spawn MS:1.236} {Name:configure MS:2.074} {Name:start MS:8.414} {Name:booted MS:1026.278} {Name:ready MS:1855.784}]
+--- PASS: TestIntegrationVsock (6.65s)
+    --- PASS: TestIntegrationVsock/firecracker-vsock/exec (1.23s)
+    --- PASS: TestIntegrationVsock/firecracker-vsock/python (2.36s)
+    --- PASS: TestIntegrationVsock/firecracker-vsock-noserial/exec (1.14s)
+    --- PASS: TestIntegrationVsock/firecracker-vsock-noserial/python (1.91s)
+PASS

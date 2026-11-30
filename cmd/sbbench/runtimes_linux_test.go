@@ -16,3 +16,18 @@ func TestFirecrackerRestoreUffd(t *testing.T) {
 		t.Fatalf("records would say %q", uffd.Name())
 	}
 }
+
+func TestFirecrackerVariants(t *testing.T) {
+	for name, want := range map[string]struct{ snapshot, uffd, vsock, noSerial bool }{
+		"firecracker":                {},
+		"firecracker-restore":        {snapshot: true},
+		"firecracker-restore-uffd":   {snapshot: true, uffd: true},
+		"firecracker-vsock":          {vsock: true},
+		"firecracker-vsock-noserial": {vsock: true, noSerial: true},
+	} {
+		f := firecracker(&common{runtime: name, state: "/state", fcVCPUs: 1, fcMemMiB: 256}, "/run/x")
+		if f.Label != name || (f.SnapshotDir != "") != want.snapshot || f.Uffd != want.uffd || f.Vsock != want.vsock || f.NoSerial != want.noSerial {
+			t.Errorf("%s: %+v", name, f)
+		}
+	}
+}

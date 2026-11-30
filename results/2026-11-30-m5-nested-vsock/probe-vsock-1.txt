@@ -1,0 +1,7 @@
+SB_RESULT rep=0 noop_us=0.03
+SB_RESULT rep=0 getppid_us=0.13
+SB_RESULT rep=0 write_us=0.21
+SB_RESULT rep=1 noop_us=0.03
+SB_RESULT rep=1 getppid_us=0.12
+SB_RESULT rep=1 write_us=0.18
+sbbench: guest-exec: exit 0; boot marks [{Name:spawn MS:2.251} {Name:configure MS:3.607} {Name:start MS:22.57} {Name:booted MS:1549.581}]
