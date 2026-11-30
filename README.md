@@ -47,6 +47,20 @@ From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple 
 - **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` took 107 ms against crun's 13 ms, and most of that is a fixed 100 ms sleep in runc's force-kill path. Teardown is now timed as `kill` and then `delete` for every OCI runtime, so that sleep is gone: runc 4.2 ms, crun 2.0, runsc 4.6, p50 ([lane validation run](results/2026-11-30-m5-nested-lane-11-10/C-teardown-report.md)).
 - **gVisor adds about 2× for Python** on the systrap platform. Its KVM platform is the slowest container runtime here, likely because it pays the nested syscall cost described in Caveats.
 
+### Docker's default seccomp profile
+
+runc and crun, with and without `-seccomp default`, 30 interleaved starts each, as p50 in ms ([`2026-11-30-m5-nested-seccomp-2`](results/2026-11-30-m5-nested-seccomp-2/report.md)). `syscalls` is the Python REPL running 1,000,000 `getppid()` calls before it answers.
+
+| runtime | first exec | Python ready | `syscalls` ready |
+|---|---|---|---|
+| runc | 47.0 | 99.4 | 302 |
+| runc +seccomp | 55.8 | 103 | 325 |
+| crun | 12.3 | 97.9 | 298 |
+| crun +seccomp | 12.7 | 103 | 309 |
+
+- **runc pays about 9 ms more to first exec** with the profile, and most of that is in `create` (+5 ms), where it compiles the filter. crun pays 0.4 ms.
+- **The filter costs about 19 ns per syscall under runc and 6 ns under crun**, from (`syscalls` − `python`) with and without it. These are small differences between p50s, so take them as an order of magnitude.
+
 ### Cold page cache, and 10 starts at once
 
 | runtime | Python ready, cold | Python ready, 10 at once | first exec, 10 at once |
