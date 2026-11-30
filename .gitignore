@@ -1,4 +1,7 @@
 bin/
+# local agent state; .claude/skills/ is tracked
+.claude/worktrees/
+.claude/settings.local.json
 *.log
 # run logs are evidence: keep them
 !results/**/*.log

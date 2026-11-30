@@ -13,6 +13,7 @@ They want to know, in this order: what it measures, what the numbers are, whethe
 1. **Measured, not claimed.**
    Every number links to, or sits next to a link to, the `results/` run it came from.
    "Fast", "slow" and "better" need a number beside them.
+   A number that will change, such as a time or a count, says "at the time of writing" or names its run.
 2. **Status is a promise.**
    "Works today" says what a reader can run now, and where. "Not yet" says what is missing.
    At most five bullets in each.
@@ -40,3 +41,16 @@ The roadmap is an ordered list. Each item has one status: done, in progress, nex
 `hack/docs-lint.sh` runs in CI. It fails on planning jargon, private paths and keys, and relative links and images that do not resolve.
 It runs the private rules over every tracked file under `results/` as well, with `.gz` files decompressed.
 It is a regression guard, not a judge of prose.
+
+## Review checklist
+
+The docs-review skill (`.claude/skills/docs-review/SKILL.md`) walks through these, in order.
+
+1. Each number links to its `results/` run, and that run's row in `results/README.md` says published.
+2. A number that will change says "at the time of writing" or names its run.
+3. Works today and Not yet have five bullets or fewer each, and each bullet matches the code.
+4. Each roadmap line has one status and an issue link.
+5. Each command names its machine and whether it needs root. A command that restarts or deletes a VM has a warning before it.
+6. Each limit of the method is stated once, in Caveats.
+7. Nothing private: no local paths, user names, employer names, internal hosts or credentials.
+8. Plain words: one idea per sentence, active voice, about 20 words or fewer.
