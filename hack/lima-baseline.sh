@@ -13,7 +13,9 @@ if ! limactl list -q | grep -x sandbox-bench >/dev/null; then
 fi
 OUT=results/$name
 mkdir -p "$OUT"
-go build -o bin/sbbench ./cmd/sbbench
+commit=$(git describe --always --dirty)
+go build -ldflags "-X main.commit=$commit" -o bin/sbbench ./cmd/sbbench
+echo "# commit $commit, built with $(go version)" >> "$OUT/commands.txt"
 # Every sample must start from a stopped VM, so a failed stop ends the run.
 [[ $(limactl list --format '{{.Status}}' sandbox-bench) == Stopped ]] || limactl stop sandbox-bench >/dev/null
 cmd=(bin/sbbench run -runtime lima -workload exec -n "$n" -warmup 0 -timeout 300s -out "$OUT/lima.jsonl")

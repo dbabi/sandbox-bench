@@ -28,6 +28,10 @@ import (
 	"github.com/dbabi/sandbox-bench/internal/sandbox"
 )
 
+// commit is the source the binary was built from. The build lines set it with
+// -ldflags "-X main.commit=$(git describe --always --dirty)", and env.json records it.
+var commit = "unknown"
+
 func main() {
 	if len(os.Args) < 2 {
 		usage()
@@ -265,7 +269,7 @@ func cmdEnv(args []string, w io.Writer) error {
 	state := fs.String("state", "/var/lib/sandbox-bench", "provisioned images")
 	_ = fs.Parse(args)
 	env := map[string]string{"goos": runtime.GOOS, "goarch": runtime.GOARCH, "go": runtime.Version(),
-		"time": time.Now().UTC().Format(time.RFC3339), "ncpu": fmt.Sprint(runtime.NumCPU())}
+		"time": time.Now().UTC().Format(time.RFC3339), "ncpu": fmt.Sprint(runtime.NumCPU()), "commit": commit}
 	for k, cmd := range map[string][]string{
 		"uname": {"uname", "-srvmo"}, "runc": {"runc", "--version"}, "crun": {"crun", "--version"},
 		"runsc": {"runsc", "--version"}, "firecracker": {"firecracker", "--version"}, "limactl": {"limactl", "--version"},
