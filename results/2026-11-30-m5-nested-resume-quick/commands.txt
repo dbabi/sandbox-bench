@@ -1,0 +1,70 @@
+# sandbox-bench run 2026-11-30-m5-nested-resume-quick (quick), started 2026-11-30T22:22:25Z
+# /tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 b34ebbb8b6338bcef063c410713c9720e92d8bf3937f36404f82ade0d662e8f2  /tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64
+# sha256 e553e5383a790d4cb2ef9f3dbff2067e892e1749958033e11c8ea18edba0d9a8  /bench/hack/bench.sh
+# sha256 cee53399e10a4a221aa05d5a32caa4543695d910a219070fb6af69aab5426801  /bench/hack/nested-probe.sh
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 env > /bench/results/2026-11-30-m5-nested-resume-quick/env.json
+/bench/hack/nested-probe.sh > /bench/results/2026-11-30-m5-nested-resume-quick/nested-probe.txt
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 snapshot > /bench/results/2026-11-30-m5-nested-resume-quick/fc-snapshot.txt
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runc -workload exec -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime crun -workload exec -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc -workload exec -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runc -workload python -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime crun -workload python -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc -workload python -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runc -workload node -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime crun -workload node -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc -workload node -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 3 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime firecracker -workload exec -n 2 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime firecracker -workload python -n 2 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runc -workload exec -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime crun -workload exec -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc -workload exec -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runc -workload python -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime crun -workload python -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc -workload python -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runc -workload node -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime crun -workload node -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc -workload node -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc-kvm -workload node -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 2 -warmup 0 -cold -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime crun -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.OpzOLP/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+# bench-resume.sh: the VM died during try 1 (#32) at 2026-11-30T22:24:59Z; restarting it and resuming
+# sandbox-bench run 2026-11-30-m5-nested-resume-quick (quick), resumed 2026-11-30T22:25:08Z
+# /tmp/sandbox-bench.6Q4INb/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 b34ebbb8b6338bcef063c410713c9720e92d8bf3937f36404f82ade0d662e8f2  /tmp/sandbox-bench.6Q4INb/sbbench-linux-arm64
+# sha256 e553e5383a790d4cb2ef9f3dbff2067e892e1749958033e11c8ea18edba0d9a8  /bench/hack/bench.sh
+# sha256 cee53399e10a4a221aa05d5a32caa4543695d910a219070fb6af69aab5426801  /bench/hack/nested-probe.sh
+/tmp/sandbox-bench.6Q4INb/sbbench-linux-arm64 run -runtime runsc-kvm -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.6Q4INb/sbbench-linux-arm64 run -runtime runc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.6Q4INb/sbbench-linux-arm64 run -runtime crun -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.6Q4INb/sbbench-linux-arm64 run -runtime runsc -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.6Q4INb/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+# bench-resume.sh: the VM died during try 2 (#32) at 2026-11-30T22:25:20Z; restarting it and resuming
+# sandbox-bench run 2026-11-30-m5-nested-resume-quick (quick), resumed 2026-11-30T22:25:28Z
+# /tmp/sandbox-bench.wqriXd/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 b34ebbb8b6338bcef063c410713c9720e92d8bf3937f36404f82ade0d662e8f2  /tmp/sandbox-bench.wqriXd/sbbench-linux-arm64
+# sha256 e553e5383a790d4cb2ef9f3dbff2067e892e1749958033e11c8ea18edba0d9a8  /bench/hack/bench.sh
+# sha256 cee53399e10a4a221aa05d5a32caa4543695d910a219070fb6af69aab5426801  /bench/hack/nested-probe.sh
+# block 39: moved the lines of a try that did not finish to /bench/results/2026-11-30-m5-nested-resume-quick/latency.crashed.jsonl
+/tmp/sandbox-bench.wqriXd/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.wqriXd/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+# bench-resume.sh: the VM died during try 3 (#32) at 2026-11-30T22:25:43Z; restarting it and resuming
+# sandbox-bench run 2026-11-30-m5-nested-resume-quick (quick), resumed 2026-11-30T22:25:52Z
+# /tmp/sandbox-bench.UWIADs/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 b34ebbb8b6338bcef063c410713c9720e92d8bf3937f36404f82ade0d662e8f2  /tmp/sandbox-bench.UWIADs/sbbench-linux-arm64
+# sha256 e553e5383a790d4cb2ef9f3dbff2067e892e1749958033e11c8ea18edba0d9a8  /bench/hack/bench.sh
+# sha256 cee53399e10a4a221aa05d5a32caa4543695d910a219070fb6af69aab5426801  /bench/hack/nested-probe.sh
+# block 40: moved the lines of a try that did not finish to /bench/results/2026-11-30-m5-nested-resume-quick/latency.crashed.jsonl
+/tmp/sandbox-bench.UWIADs/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/latency.jsonl
+/tmp/sandbox-bench.UWIADs/sbbench-linux-arm64 density -runtime runc -workload python -max 5 -timeout 180s -out /bench/results/2026-11-30-m5-nested-resume-quick/density.jsonl 2>> /bench/results/2026-11-30-m5-nested-resume-quick/density.txt
+# stopped by hand at 2026-11-30T22:26:03Z: the VM died (#32) 3 times within 75 s. Tries 1 and 2 died in block 39 (runsc-kvm python, 10 at once). Try 3 finished block 39 and died in block 40 (firecracker-restore, 10 at once). Try 4 was stopped right after it resumed. The resume itself worked: done blocks were skipped, and each crashed block's partial lines moved to latency.crashed.jsonl before it ran again.

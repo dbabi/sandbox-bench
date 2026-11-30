@@ -180,7 +180,7 @@ limactl shell sandbox-bench -- sudo /bench/hack/flame.sh my-run
 hack/lima-baseline.sh my-run                                                  # on the Mac
 ```
 
-**`lima-baseline.sh` stops and restarts the bench VM five times.** `bench.sh` refuses a run name that already has results, so two runs never merge. `sudo SANDBOX_BENCH_APPEND=1 /bench/hack/bench.sh my-run` adds to an existing run on purpose.
+**`lima-baseline.sh` stops and restarts the bench VM five times.** On a Mac where the VM can die (#32), run the matrix with `hack/bench-resume.sh my-run` on the Mac instead. It restarts the VM after a crash and resumes the run block by block (`SANDBOX_BENCH_RESUME=1`), and nothing is counted twice. `bench.sh` refuses a run name that already has results, so two runs never merge. `sudo SANDBOX_BENCH_APPEND=1 /bench/hack/bench.sh my-run` adds to an existing run on purpose.
 
 Single experiments, in the VM as root:
 
