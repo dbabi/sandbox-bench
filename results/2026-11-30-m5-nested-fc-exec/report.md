@@ -2,14 +2,15 @@
 
 Timed-out starts count as slower than every finished start; "> T" marks a percentile that fell on one.
 Other failed starts are left out.
+Stop failed counts finished starts whose teardown then failed. Overlapped counts finished starts that ran while a failed start of the same burst was torn down.
 
-| workload | cache | parallel | runtime | ready at | n | timed out | failed | p50 | p95 | p99 | max | x runc |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| exec | warm | 1 | crun | exec | 30 | 0 | 0 | 12.9 | 22.1 | 22.7 | 22.7 | 0.28 |
-| exec | warm | 1 | firecracker | exec | 30 | 0 | 0 | 1720 | 1879 | 2031 | 2031 | 37.80 |
-| exec | warm | 1 | runc | exec | 30 | 0 | 0 | 45.5 | 54.4 | 87.0 | 87.0 | 1.00 |
+| workload | cache | parallel | runtime | ready at | n | timed out | failed | stop failed | overlapped | p50 | p95 | p99 | max | x runc |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| exec | warm | 1 | crun | exec | 30 | 0 | 0 | 0 | 0 | 12.9 | 22.1 | 22.7 | 22.7 | 0.28 |
+| exec | warm | 1 | firecracker | exec | 30 | 0 | 0 | 0 | 0 | 1720 | 1879 | 2031 | 2031 | 37.80 |
+| exec | warm | 1 | runc | exec | 30 | 0 | 0 | 0 | 0 | 45.5 | 54.4 | 87.0 | 87.0 | 1.00 |
 
-### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration)
+### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration, without failed stops)
 
 | workload | cache | parallel | runtime | phases | delete p50 |
 |---|---|---|---|---|---|
