@@ -1,0 +1,45 @@
+# The container benchmark, weekly on a GitHub arm64 runner: runc, crun and runsc with the exec and
+# python workloads, then a small density run (hack/ci-bench.sh). The results are an artifact and the
+# job summary, never a commit. Firecracker is not run here.
+name: bench
+on:
+  schedule:
+    - cron: '41 5 * * 1' # Mondays at 05:41 UTC
+  workflow_dispatch:
+  # on a pull request only when this job changes, so the pull request that adds it runs it
+  pull_request:
+    paths: [.github/workflows/bench.yml, hack/ci-bench.sh]
+permissions:
+  contents: read
+jobs:
+  bench:
+    # arm64, as the Lima VM on Apple silicon, so provision.sh's aarch64 gVisor and arm64 images fit
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod}
+      - name: build sbbench
+        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bin/sbbench-linux-arm64 ./cmd/sbbench
+      # runc is already on the runner, from Docker's containerd.io. These are the archive's versions,
+      # not pins: env.json records the runtimes' versions, and commands.txt skopeo's and umoci's.
+      - name: install crun, skopeo and umoci
+        run: sudo apt-get update && sudo apt-get install -y crun skopeo umoci
+      # provision.sh's own steps and pins: the gVisor release checked against its sha512, and both
+      # images pulled by digest into /var/lib/sandbox-bench/images/{python,node}, where sbbench looks
+      - name: install runsc
+        run: sudo bash -c 'source hack/provision.sh && mkdir -p "$STATE/stamps" && install_gvisor'
+      - name: pull and unpack the images
+        run: sudo bash -c 'source hack/provision.sh && mkdir -p "$STATE/stamps" && fetch_image python "$PY_IMAGE" && fetch_image node "$NODE_IMAGE"'
+      - name: bench
+        timeout-minutes: 20 # less than the job's, so a hung run still uploads what it wrote
+        run: sudo hack/ci-bench.sh "$RUNNER_TEMP/bench"
+      - name: upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: bench, path: '${{ runner.temp }}/bench', if-no-files-found: error}
+      - name: job summary
+        if: always()
+        run: cat "$RUNNER_TEMP/bench/report.md" >> "$GITHUB_STEP_SUMMARY"
