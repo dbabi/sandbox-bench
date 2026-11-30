@@ -1,5 +1,5 @@
-# Unit tests and lint on every push and pull request. The benchmark itself needs KVM and root,
-# so it runs on a Linux VM or bare metal, not here (see README.md).
+# Unit tests and lint on every push and pull request. bench.yml runs the container benchmark
+# weekly. The full matrix needs KVM and root, so it runs in the Lima VM or on bare metal (README.md).
 name: ci
 on:
   push:
