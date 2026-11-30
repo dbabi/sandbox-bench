@@ -75,3 +75,5 @@ Each entry: what was decided, and why. Newest last.
     - FlameGraph at a fixed commit
 
     Each step builds aside and is stamped only once it is done, so an interrupted run is redone, not trusted. unattended-upgrades and the apt-daily timers are masked, because an upgrade during a run would change what is measured. One already did, between the two runs: the VM kernel moved from 6.8.0-147 to 6.8.0-151.
+
+25. **OCI teardown is timed as `kill <id> KILL`, a wait for the init to exit, then `delete <id>`** ([#10](https://github.com/dbabi/sandbox-bench/issues/10)). `delete --force` included runc's fixed 100 ms sleep after SIGKILL, which crun and runsc do not have, so it timed a runc implementation detail, not teardown work. Records keep `delete_ms` as the whole teardown and gain `kill_ms`. OCI `delete_ms` from before this change is not comparable.

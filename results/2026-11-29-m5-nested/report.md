@@ -45,9 +45,11 @@ Stop failed counts finished starts whose teardown then failed. Overlapped counts
 | python | cold | 1 | runsc | ready | 30 | 0 | 0 | 0 | 0 | 452 | 833 | 1074 | 1074 | 2.22 |
 | python | cold | 1 | runsc-kvm | ready | 30 | 0 | 0 | 0 | 0 | 1121 | 1634 | 1689 | 1689 | 5.50 |
 
-### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only; delete is its own duration, without failed stops)
+### Phase breakdown (p50 ms from zero at the end of each phase, finished starts only)
 
-| workload | cache | parallel | runtime | phases | delete p50 |
+Teardown has its own zero and leaves out failed stops. Its kill phase ends once the init process has exited.
+
+| workload | cache | parallel | runtime | phases | teardown p50 |
 |---|---|---|---|---|---|
 | exec | warm | 1 | crun | create 5.4 → start 8.1 → exec 12.3 | 13.3 |
 | exec | warm | 1 | firecracker | spawn 2.7 → configure 4.3 → start 20.6 → booted 1835 → exec 1837 | 5.9 |

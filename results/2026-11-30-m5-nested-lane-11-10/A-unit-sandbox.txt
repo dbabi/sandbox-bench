@@ -1,0 +1,16 @@
+=== RUN   TestExitWatchSeesUnreapedExit
+--- PASS: TestExitWatchSeesUnreapedExit (0.00s)
+=== RUN   TestOCIStartStop
+    oci_test.go:71: start marks [{Name:create MS:0.765} {Name:start MS:1.281} {Name:exec MS:1.792} {Name:ready MS:1.943}], teardown marks [{Name:kill MS:1.236} {Name:delete MS:1.781}]
+--- PASS: TestOCIStartStop (0.01s)
+=== RUN   TestOCIStopFallsBackToForceDelete
+=== RUN   TestOCIStopFallsBackToForceDelete/fail
+=== RUN   TestOCIStopFallsBackToForceDelete/ignore
+--- PASS: TestOCIStopFallsBackToForceDelete (0.21s)
+    --- PASS: TestOCIStopFallsBackToForceDelete/fail (0.00s)
+    --- PASS: TestOCIStopFallsBackToForceDelete/ignore (0.21s)
+=== RUN   TestExitWatch
+--- PASS: TestExitWatch (0.05s)
+=== RUN   TestOCICreateFailureCleansUp
+--- PASS: TestOCICreateFailureCleansUp (0.00s)
+PASS

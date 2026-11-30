@@ -1,0 +1,35 @@
+# built on the Mac at a2aa431 with go1.26.11; bin/ is the mounted checkout's
+# lane 11+10 validation started 2026-11-30T20:09:52Z
+# sha256 91a6049135d3f5a49cd08983e815a88f8dc9d4b60622d4bc7c738e6133fac85e  /tmp/sandbox-bench-val.ckAnfD/bench.test
+# sha256 6c014f6b692282c670b93d624393e4c0c29a91b57b18e34aa2be387664eac159  /tmp/sandbox-bench-val.ckAnfD/sandbox.test
+# sha256 0c1477c4a9ff9faea49d08ef6d57e3af2550fb0a5af1acaa27aa8d99d0bcf891  /tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64
+# sha256 95cacc5d0485071a602252a647d843459e3b177db8e45925879351ddbd4c3612  /bench/results/2026-11-30-m5-nested-lane-11-10/validate.sh
+/tmp/sandbox-bench-val.ckAnfD/sandbox.test -test.run ExitWatch|OCI -test.v
+/tmp/sandbox-bench-val.ckAnfD/bench.test -test.v
+/tmp/sandbox-bench-val.ckAnfD/sandbox.test -test.run Integration -test.v
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 run -runtime runc -workload exec -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/C-teardown.jsonl
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 run -runtime crun -workload exec -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/C-teardown.jsonl
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 run -runtime runsc -workload exec -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/C-teardown.jsonl
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 run -runtime runc -workload exec -n 2 -warmup 0 -parallel 10 -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/C-teardown.jsonl
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 report /bench/results/2026-11-30-m5-nested-lane-11-10/C-teardown.jsonl
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 density -runtime runsc -workload python -max 5 -settle 5s -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/D-density-runsc.jsonl
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 density -runtime runsc-kvm -workload python -max 10 -settle 5s -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/D-density-noise.jsonl
+# started a 64 MiB host process 20:10:10
+# started a 64 MiB host process 20:10:14
+# started a 64 MiB host process 20:10:18
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 snapshot -timeout 180s > /bench/results/2026-11-30-m5-nested-lane-11-10/E-snapshot.txt
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 1 -warmup 0 -parallel 5 -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/E-burst.jsonl
+# before density: drop_pagecache 2
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 density -runtime firecracker-restore -workload python -max 5 -settle 2s -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/E-density-fc.jsonl
+# after density: drop_pagecache 3
+/tmp/sandbox-bench-val.ckAnfD/sbbench-linux-arm64 report /bench/results/2026-11-30-m5-nested-lane-11-10/D-density-runsc.jsonl /bench/results/2026-11-30-m5-nested-lane-11-10/D-density-noise.jsonl /bench/results/2026-11-30-m5-nested-lane-11-10/E-density-fc.jsonl
+# finished 2026-11-30T20:10:24Z status=0
+# check E at n=20 started 2026-11-30T20:11:26Z
+# sha256 0c1477c4a9ff9faea49d08ef6d57e3af2550fb0a5af1acaa27aa8d99d0bcf891  /tmp/sandbox-bench-val.oiF5A4/sbbench-linux-arm64
+# sha256 e456a434a27c5b2b90026d590744ef402ee490864d94a110783a5752b8b41647  /bench/results/2026-11-30-m5-nested-lane-11-10/validate-e20.sh
+# before: MemFree: 5552560 kB
+# before: MemAvailable: 5529464 kB
+# before: Cached: 111420 kB
+/tmp/sandbox-bench-val.oiF5A4/sbbench-linux-arm64 density -runtime firecracker-restore -workload python -max 20 -settle 5s -timeout 180s -out /bench/results/2026-11-30-m5-nested-lane-11-10/E20-density-fc.jsonl
+/tmp/sandbox-bench-val.oiF5A4/sbbench-linux-arm64 report /bench/results/2026-11-30-m5-nested-lane-11-10/E20-density-fc.jsonl > /bench/results/2026-11-30-m5-nested-lane-11-10/E20-density-report.md
+# finished 2026-11-30T20:11:33Z status=0

@@ -1,0 +1,1 @@
+snapshot in /var/lib/sandbox-bench/fc/snap-python-1cpu-256mib; marks [{Name:spawn MS:5.535} {Name:configure MS:7.634} {Name:start MS:15.802} {Name:booted MS:987.118} {Name:ready MS:1986.747} {Name:snapshot MS:2275.244}]
