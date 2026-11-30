@@ -38,8 +38,10 @@ From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple 
 | runsc, systrap | 46.5 (296) | 226 (1,032) | 135 (598) | 2.05× |
 | runsc, KVM platform | 120 (241) | 975 (1,308) | 1,391 (7,440) | 8.86× |
 | Firecracker 1.18, snapshot restore | – | 150 (632) | – | 1.36× |
-| Firecracker 1.18, cold boot | 1,837 (2,602), init marker | 3,648 (5,786) | – | 33.2× |
+| Firecracker 1.18, cold boot | 1,720 (2,031)¹ | 3,648 (5,786) | – | 33.2× |
 | Lima VM (`limactl start`) | 31,658 (35,960) | – | – | – |
+
+¹ From a later focused run, [`2026-11-30-m5-nested-fc-exec`](results/2026-11-30-m5-nested-fc-exec/report.md), with 30 samples each, interleaved. In it the guest init forks `/bin/echo` ([#9](https://github.com/dbabi/sandbox-bench/issues/9)); in the main run it used a shell built-in. runc and crun measured 45.5 and 12.9 ms in that run, the same as in the main run.
 
 - **Snapshot restore beats cold boot by 24×** for a Python REPL: 150 ms against 3,648 ms. That is within 1.4× of a fresh runc container (110 ms).
 - **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` takes 107 ms against crun's 13 ms. Most of that is a fixed 100 ms wait in runc's force-kill path.
@@ -125,7 +127,7 @@ The harness is `sbbench`, a Go program with no third-party dependencies. It writ
 | Lima VM | `limactl start` of the stopped VM, then `limactl shell … true`, from the Mac | start, exec |
 
 - **No daemon.** There is no containerd, shim or Docker in the path, so the container numbers are the runtimes' own.
-- **Ready means the REPL answered.** In `python` and `node` the init is the REPL. The harness writes `print('SB'+'_OK')` to its stdin, and ready is when `SB_OK` comes back. Firecracker uses the same probe over its serial console, so restore and boot finish at the same point. In `exec` the init is `sleep infinity`, and the harness times one `exec /bin/true` after `start`. For Firecracker, the exec mark is the guest init printing its marker with the shell's built-in `echo`, so it starts no new process.
+- **Ready means the REPL answered.** In `python` and `node` the init is the REPL. The harness writes `print('SB'+'_OK')` to its stdin, and ready is when `SB_OK` comes back. Firecracker uses the same probe over its serial console, so restore and boot finish at the same point. In `exec` the init is `sleep infinity`, and the harness times one `exec /bin/true` after `start`. For Firecracker, the exec mark is the guest init forking `/bin/echo SB_READY`, one real fork and exec, as with `runc exec`.
 - **Same sandbox shape for every container.** That is one shared read-only rootfs (`python:3.12-slim` or `node:22-slim`, pinned by digest in `env.json`), a tmpfs `/tmp`, an empty network namespace, the `runc spec` capabilities, and its own cgroup. Firecracker guests get 1 vCPU, 256 MiB and a read-only ext4 root.
 - **Interleaved runs.** Runtimes take turns in blocks of 10 starts (6 when cold), and the blocks repeat in rounds. Warm blocks begin with one unrecorded warmup start; cold and burst blocks record every start. Cold means `sync; echo 3 > /proc/sys/vm/drop_caches` in the VM before each start.
 - **Exact percentiles.** p50, p95 and p99 use the nearest-rank method, so every value is a real sample. With 100 samples, p99 is the second-slowest. A start that runs past its timeout counts as slower than every finished one, so timeouts can't make a runtime look faster.

@@ -59,3 +59,7 @@ Each entry: what was decided, and why. Newest last.
 
 20. **Results stay in the repository as raw JSONL, text and SVG.**
     One run is about 11 MB, mostly flame graphs. That is small enough to keep with the code that produced it, so every number in the README links to a file in the same commit.
+
+## 2026-11-30
+
+21. **Firecracker's exec mark is a real `fork` and `exec`.** `sb-init` runs `/bin/echo SB_READY`, so the guest pays one process start, as `runc exec /bin/true` does ([#9](https://github.com/dbabi/sandbox-bench/issues/9)). The main 2026-11-29 run used the shell's built-in `echo`. Its Firecracker exec row is replaced by a focused rerun that interleaves runc, crun and Firecracker, so the ratio comes from one session.
