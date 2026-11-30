@@ -11,6 +11,8 @@ These rules apply to Codex, Claude and every other agent working in this reposit
 
 - Every number in a doc comes from a file under `results/`, with the command that made it in that run's `commands.txt`.
 - Never edit raw JSONL by hand. Rerun, or regenerate `report.md` with `sbbench report`.
+- A pull request may add files under `results/`. It may change or delete only a `report.md`, `results/README.md`, or a file that `hack/testdata/results-allow.txt` lists with its reason. CI's `results-diff` step checks it.
+- A run's `commands.txt` ends its last block with `# finished <UTC> status=0`, or `hack/testdata/results-unfinished.txt` says why not. Each `report.md` equals a fresh `sbbench report` of the inputs its `commands.txt` names. `hack/results_test.go` checks both.
 - The pull request that adds a run directory adds its row to `results/README.md`. `hack/results_test.go` fails without it.
 - Quote only runs whose `env.json` `commit` has no `-dirty` suffix. Cite a branch build as `<sha>, on the branch of PR #N`, and push the branch first, so the sha survives the squash merge.
 - On a pull request, `bench.yml` builds GitHub's merge ref, so its `commit` is the merge sha. Cite the run ID and the head sha as well.
