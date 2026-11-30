@@ -1,0 +1,25 @@
+# bpftrace v0.20.2
+# sha256 156498a623d9f232e54dbb8441b29390ee92a7ba1746c84745d632b7e1694b85  /bench/bin/sbbench-linux-arm64
+# sha256 79bdf1599589bc47360e50c101bf68889cfc2a27a57a5bcdac495789fba9bb5c  /bench/hack/offcpu.bt
+# sha256 556e4400eb3217844955016bffdc177aee151d04d3ddfc9d8cc73d7ab64d09c7  /bench/hack/offcpu-fold.awk
+# after each bpftrace run: post_offcpu, with rt its runtime, data=/tmp/sandbox-bench-offcpu.oE05O1, root=/bench, FG=/var/lib/sandbox-bench/FlameGraph and OUT=/bench/results/2026-11-30-m5-nested-offcpu/flame
+post_offcpu ()
+{
+    awk -f "$root/hack/offcpu-fold.awk" "$data" | LC_ALL=C sort > "$OUT/$rt-offcpu.folded";
+    if [[ ! -s $OUT/$rt-offcpu.folded ]]; then
+        {
+            echo "flame.sh: no off-CPU stacks for $rt; the bpftrace output begins:";
+            head -20 "$data"
+        } 1>&2;
+        exit 1;
+    fi;
+    awk '{n=$NF; s=$0; sub(/ [0-9]+$/, "", s); sub(/;.*/, "", s); c[s]+=n; t+=n} END {for (k in c) printf "%6.2f%% %s\n", 100*c[k]/t, k}' "$OUT/$rt-offcpu.folded" | sort -rn | head -12 > "$OUT/$rt-offcpu-top.txt";
+    "$FG/flamegraph.pl" --title "sandbox start: $rt (python REPL, 20 starts, off-CPU, the processes sbbench starts)" --colors=io --countname=us --width 1400 "$OUT/$rt-offcpu.folded" > "$OUT/$rt-python-offcpu.svg";
+    gzip -f "$OUT/$rt-offcpu.folded"
+}
+bpftrace -o /tmp/sandbox-bench-offcpu.oE05O1 -c '/bench/bin/sbbench-linux-arm64 run -runtime runc -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-offcpu/flame/runc-offcpu.jsonl' /bench/hack/offcpu.bt
+bpftrace -o /tmp/sandbox-bench-offcpu.oE05O1 -c '/bench/bin/sbbench-linux-arm64 run -runtime crun -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-offcpu/flame/crun-offcpu.jsonl' /bench/hack/offcpu.bt
+bpftrace -o /tmp/sandbox-bench-offcpu.oE05O1 -c '/bench/bin/sbbench-linux-arm64 run -runtime runsc -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-offcpu/flame/runsc-offcpu.jsonl' /bench/hack/offcpu.bt
+bpftrace -o /tmp/sandbox-bench-offcpu.oE05O1 -c '/bench/bin/sbbench-linux-arm64 run -runtime runsc-kvm -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-offcpu/flame/runsc-kvm-offcpu.jsonl' /bench/hack/offcpu.bt
+bpftrace -o /tmp/sandbox-bench-offcpu.oE05O1 -c '/bench/bin/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 20 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-offcpu/flame/firecracker-restore-offcpu.jsonl' /bench/hack/offcpu.bt
+# not finished: the VM died at 10:38:49 local time during the 14th firecracker-restore start, the Hypervisor.framework assertion of #32; runc, crun, runsc and runsc-kvm completed before it. sbbench was built from 4c4b3f6 (issue-19-offcpu-flames with main ccbba1a merged in; cmd/ and internal/ identical to ccbba1a).

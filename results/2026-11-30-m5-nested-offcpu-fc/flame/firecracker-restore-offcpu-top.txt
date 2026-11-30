@@ -1,0 +1,4 @@
+ 50.10% firecracker
+ 49.56% fc_api
+  0.21% fc_vcpu 0
+  0.14% sbbench-linux-a

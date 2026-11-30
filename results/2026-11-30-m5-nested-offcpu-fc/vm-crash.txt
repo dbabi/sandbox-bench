@@ -1,0 +1,19 @@
+# Lima hostagent log lines about guest ports, VM state and errors around the second crash
+# (checkout as <checkout>, home as ~, macOS temp paths as <tmp>). The guest stopped at 11:41:29 local time,
+# during pass 2 start 6 of retry.sh (the 26th traced restore).
+{"level":"warning","msg":"field `mounts[1].location` (`<checkout>/results`) overlaps with `mounts[0].location` (`<checkout>`); overlapping mounts are not supported and may result in an unexpected error","time":"2026-11-30T11:40:05-07:00"}
+{"level":"warning","msg":"field `mounts[1].mountPoint` (`/bench/results`) overlaps with `mounts[0].mountPoint` (`/bench`); overlapping mounts are not supported and may result in an unexpected error","time":"2026-11-30T11:40:05-07:00"}
+{"level":"debug","msg":"[VZ] - vm state change: `VirtualMachineStateStarting`","time":"2026-11-30T11:40:06-07:00"}
+{"level":"info","msg":"[VZ] - vm state change: running","time":"2026-11-30T11:40:06-07:00"}
+{"error":"Error Domain=NSPOSIXErrorDomain Code=54 Description=\"The operation couldn’t be completed. Connection reset by peer\" UserInfo={\n}","hostAddress":"127.0.0.1:18110","level":"debug","msg":"Failed to start vsock forwarder (systemd is older than v256?)","time":"2026-11-30T11:40:23-07:00"}
+{"level":"debug","msg":"guest agent info: local_ports:{protocol:\"tcp\" ip:\"127.0.0.54\" port:53} local_ports:{protocol:\"tcp\" ip:\"0.0.0.0\" port:22} local_ports:{protocol:\"tcp\" ip:\"127.0.0.53\" port:53} local_ports:{protocol:\"tcp\" ip:\"::\" port:22} local_ports:{protocol:\"udp\" ip:\"127.0.0.54\" port:53} local_ports:{protocol:\"udp\" ip:\"127.0.0.53\" port:53} local_ports:{protocol:\"udp
+{"level":"debug","msg":"guest agent event: time:{seconds:1796064028 nanos:830967632} added_local_ports:{protocol:\"tcp\" ip:\"127.0.0.54\" port:53} added_local_ports:{protocol:\"tcp\" ip:\"0.0.0.0\" port:22} added_local_ports:{protocol:\"tcp\" ip:\"127.0.0.53\" port:53} added_local_ports:{protocol:\"tcp\" ip:\"::\" port:22} added_local_ports:{protocol:\"udp\" ip:\"127.0.0.54\" port:53} added_local
+{"level":"debug","msg":"guest agent event: time:{seconds:1796064056 nanos:371141770} added_local_ports:{protocol:\"udp\" ip:\"0.0.0.0\" port:50058}","time":"2026-11-30T11:40:56-07:00"}
+{"level":"debug","msg":"guest agent event: time:{seconds:1796064056 nanos:673603479} removed_local_ports:{protocol:\"udp\" ip:\"0.0.0.0\" port:50058}","time":"2026-11-30T11:40:56-07:00"}
+{"level":"debug","msg":"guest agent event: time:{seconds:1796064088 nanos:583164018} added_local_ports:{protocol:\"udp\" ip:\"0.0.0.0\" port:35743}","time":"2026-11-30T11:41:28-07:00"}
+{"level":"debug","msg":"guest agent event: time:{seconds:1796064088 nanos:943202263} removed_local_ports:{protocol:\"udp\" ip:\"0.0.0.0\" port:35743}","time":"2026-11-30T11:41:28-07:00"}
+{"level":"debug","msg":"[VZ] - vm state change: `VirtualMachineStateError`","time":"2026-11-30T11:41:29-07:00"}
+{"error":"rpc error: code = Unavailable desc = error reading from server: EOF","level":"warning","msg":"guest agent events closed unexpectedly","time":"2026-11-30T11:41:29-07:00"}
+{"error":"rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: Error Domain=VZErrorDomain Code=3 Description=\\\"Invalid virtual machine state. The virtual machine is no longer live.\\\" UserInfo={\\n    NSLocalizedFailure = \\\"Invalid virtual machine state.\\\";\\n    NSLocalizedFailureReason = \\\"The virtual machine is no longer live.\\\";\\n}\"","lev
+{"level":"debug","msg":"Stopping udp proxy (read udp 185.125.190.56:123: i/o timeout)","time":"2026-11-30T11:42:26-07:00"}
+{"level":"debug","msg":"Stopping udp proxy (read udp 185.125.190.56:123: i/o timeout)","time":"2026-11-30T11:42:58-07:00"}
