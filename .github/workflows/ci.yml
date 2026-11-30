@@ -43,7 +43,8 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        # depth 2: on a pull request HEAD is GitHub's merge commit, and HEAD^1 the base it was built on
+        with: {persist-credentials: false, fetch-depth: 2}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod}
       - run: sudo apt-get update && sudo apt-get install -y shellcheck
@@ -54,4 +55,8 @@ jobs:
       - run: shellcheck hack/*.sh vm/sb-init
       # docs/STYLE.md: planning jargon, private paths and keys, broken relative links
       - run: hack/docs-lint.sh
+      # committed runs only grow: a change to one fails unless hack/testdata/results-allow.txt says why
+      - name: results-diff
+        if: github.event_name == 'pull_request'
+        run: hack/results-diff.sh HEAD^1 HEAD
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
