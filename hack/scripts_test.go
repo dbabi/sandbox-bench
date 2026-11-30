@@ -467,8 +467,9 @@ func TestHostload(t *testing.T) {
 	t.Run("cap", func(t *testing.T) { // bench.sh died without its finished line
 		root := checkout(t, "hostload.sh")
 		write(t, filepath.Join(root, "results/r/commands.txt"), header)
-		// bash starts SECONDS at this value, 1 s before the 6 h cap.
-		if p := hostload(t, root, "SECONDS=21599"); p.wait(t) != 0 {
+		// bash starts SECONDS at this value, 5 s before the 6 h cap. SECONDS counts whole
+		// seconds, so with 1 s to go the cap can pass before the first sample.
+		if p := hostload(t, root, "SECONDS=21595"); p.wait(t) != 0 {
 			t.Fatalf("it failed\nstderr:\n%s", &p.stderr)
 		}
 		samples(t, root)
