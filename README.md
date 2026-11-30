@@ -47,6 +47,18 @@ From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple 
 - **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` took 107 ms against crun's 13 ms, and most of that is a fixed 100 ms sleep in runc's force-kill path. Teardown is now timed as `kill` and then `delete` for every OCI runtime, so that sleep is gone: runc 4.2 ms, crun 2.0, runsc 4.6, p50 ([lane validation run](results/2026-11-30-m5-nested-lane-11-10/C-teardown-report.md)).
 - **gVisor adds about 2× for Python** on the systrap platform. Its KVM platform is the slowest container runtime here, likely because it pays the nested syscall cost described in Caveats.
 
+### Firecracker over vsock, with and without a serial console
+
+The probe reaches the guest through `sb-agent` on vsock, instead of over the serial console ([`2026-11-30-m5-nested-vsock`](results/2026-11-30-m5-nested-vsock/report.md)). 20–24 cold boots per row, p50 (p99) in ms:
+
+| runtime | first exec | Python REPL ready |
+|---|---|---|
+| Firecracker, serial console | 1,094 (1,504) | 2,142 (2,689) |
+| Firecracker, vsock agent | 1,300 (1,736) | 2,588 (3,769) |
+| Firecracker, vsock agent, no serial | 1,475 (3,409) | 2,629 (4,887) |
+
+The vsock rows are slower to first exec, because the harness first has to reach the agent over vsock. Python's start after boot is about the same in all three (0.98–1.23 s). On the vsock rows, first exec is a real `fork` and `exec` by the agent.
+
 ### KSM page merging across idle sandboxes
 
 `sbbench density -ksm`: 40 idle Python REPLs per runtime, with KSM off and then on ([`2026-11-30-m5-nested-ksm`](results/2026-11-30-m5-nested-ksm/report.md)).
@@ -202,11 +214,8 @@ Design choices and their reasons are in [DECISIONS.md](DECISIONS.md).
 
 ## Caveats
 
-- **Nested virtualization skews absolute numbers. Compare ratios.** Firecracker guests and runsc's KVM platform run two levels deep: a guest in the Lima VM, which is itself a guest on macOS.
-  - In a timed loop inside a Firecracker guest, simple syscalls cost 1.4 to 7.7 ms (`uname` 18 to 52 ms). The same calls cost 0.3 to 2.5 µs in the Lima VM ([nested-syscalls.txt](results/2026-11-29-m5-nested/nested-syscalls.txt)).
-  - No-op calls and pure computation run at about the same speed at both levels.
-  - Anything that enters the guest kernel often pays: a guest boot, Python's imports, and runsc's KVM platform.
-- **That nested cost is unstable, and its root cause is still open.** Within one guest session, the same `getppid` call measured 0.2 µs, 24 to 43 µs, 1.4 to 1.8 ms or 4 to 4.8 ms per call, depending on the loop around it and when in the session it ran ([l2-variance.txt](results/2026-11-29-m5-nested/l2-variance.txt)). While the guest was slow, `bpftrace` in the Lima VM counted 3,000 to 6,000 KVM exits per second, almost all on one guest page: the serial port at 0x40002000 ([kvm-exits.txt](results/2026-11-29-m5-nested/kvm-exits.txt)). Turning off kernel page-table isolation (`kpti=0`) in the guest did not change that exit pattern. The serial console, which the harness needs for its probe, is the main suspect.
+- **Nested virtualization skews absolute numbers. Compare ratios.** Firecracker guests and runsc's KVM platform run two levels deep: a guest in the Lima VM, which is itself a guest on macOS. In a Firecracker guest a cold boot takes about 1.1 s, and Python's start after it about 1 s, against 0.1 s for a whole runc start in the Lima VM. That holds with or without a serial console ([`2026-11-30-m5-nested-vsock`](results/2026-11-30-m5-nested-vsock/report.md)).
+- **Syscalls in a nested guest are not slow by themselves.** In a guest probed over vsock, `getppid` costs 0.12 µs, as in the Lima VM. That holds with a serial device present or not. It costs 0.9 to 1.0 ms only when the measuring process runs on the guest's serial console, the way [`nested-probe.sh`](hack/nested-probe.sh) runs it: the REPL on `ttyS0` ([`probe-*.txt`](results/2026-11-30-m5-nested-vsock/), the same minutes and the same Mac load). The earlier "syscalls cost milliseconds in L2" reading ([nested-syscalls.txt](results/2026-11-29-m5-nested/nested-syscalls.txt)) came from that setup, not from nesting. Why a process on the serial console pays that much per syscall is still open in [#13](https://github.com/dbabi/sandbox-bench/issues/13). It doesn't change the published Firecracker rows: Python's start after boot is 984 ms over the serial console and 1,040 ms over vsock.
 - **The bench VM can die on this Mac.** macOS 26.7.3's Hypervisor.framework sometimes fails an assertion (`VcpuStateManager::set_pstate` in `handle_exception_exit`) and stops a nested-virtualization VM. It happened 10 times on 2026-11-30: 3 times to this VM, all during traced Firecracker restores, and 7 times to other VMs on the Mac ([#32](https://github.com/dbabi/sandbox-bench/issues/32), [evidence](results/2026-11-30-m5-nested-vm-crash/)). A dead VM writes no more records, so a crash cuts a run short but never corrupts its samples.
 - **The Mac was shared and busy.** Its 1-minute load average ranged from 23 to 359 (median 42) on 18 cores during the matrix, logged in `hostload.txt`. Interleaving keeps the ratios fair, but the p99 tails include that contention.
 - **Cold is cold in the guest only.** `drop_caches` clears the VM's page cache, but macOS still caches the VM's disk image.

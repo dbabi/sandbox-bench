@@ -1,0 +1,15 @@
+## L1 (Lima VM)
+L1 rep=0 noop_us=0.02
+L1 rep=0 getppid_us=0.16
+L1 rep=0 getpid_us=0.15
+L1 rep=0 write_us=0.23
+L1 rep=0 read_us=0.26
+L1 rep=0 uname_us=0.28
+L1 rep=1 noop_us=0.03
+L1 rep=1 getppid_us=0.18
+L1 rep=1 getpid_us=0.17
+L1 rep=1 write_us=0.25
+L1 rep=1 read_us=0.25
+L1 rep=1 uname_us=0.34
+L1 cpu_sum1e7_s=0.130
+## L2 (Firecracker guest in the Lima VM; extra args: '')
