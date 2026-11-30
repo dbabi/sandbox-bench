@@ -18,6 +18,7 @@ import (
 	"os/signal"
 	"runtime"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/dbabi/sandbox-bench/internal/bench"
@@ -29,7 +30,7 @@ func main() {
 	if len(os.Args) < 2 {
 		usage()
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), stopSignals(signal.Ignored(syscall.SIGHUP))...)
 	defer stop()
 	var err error
 	switch os.Args[1] {
@@ -42,7 +43,7 @@ func main() {
 	case "report":
 		err = cmdReport(os.Args[2:])
 	case "env":
-		err = cmdEnv(os.Args[2:])
+		err = cmdEnv(os.Args[2:], os.Stdout)
 	default:
 		usage()
 	}
@@ -56,6 +57,22 @@ func usage() {
 	fmt.Fprintln(os.Stderr, "usage: sbbench run|density|snapshot|report|env [flags]")
 	os.Exit(2)
 }
+
+// stopSignals cancel the context, so the deferred Stop calls still tear sandboxes down:
+// Ctrl-C, SIGTERM (kill, timeout) and SIGHUP (a closed terminal or SSH session).
+// SIGHUP stays ignored if it already is, as under nohup.
+func stopSignals(hupIgnored bool) []os.Signal {
+	if hupIgnored {
+		return []os.Signal{os.Interrupt, syscall.SIGTERM}
+	}
+	return []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGHUP}
+}
+
+// idPrefix starts the id of every sandbox a command makes. The pid keeps the ids apart
+// from those of sandboxes that a killed earlier run left behind.
+// shortcut: a pid can repeat once the kernel's pid counter wraps; add a random part if
+// leftovers ever outlive that.
+func idPrefix(base string, pid int) string { return fmt.Sprintf("%s-%d", base, pid) }
 
 type common struct {
 	runtime, workload, state, run, out, lima string
@@ -115,7 +132,7 @@ func cmdRun(ctx context.Context, args []string) error {
 	}
 	defer out.Close()
 	failed, err := bench.Run(ctx, host(), bench.RunConfig{Runtime: rt, Workload: w, Iterations: *n, Warmup: *warmup,
-		Parallel: *parallel, Cold: *cold, Timeout: c.timeout, IDPrefix: "sandbox-bench-" + rt.Name()}, out)
+		Parallel: *parallel, Cold: *cold, Timeout: c.timeout, IDPrefix: idPrefix("sandbox-bench-"+rt.Name(), os.Getpid())}, out)
 	if err != nil {
 		return err
 	}
@@ -139,7 +156,7 @@ func cmdDensity(ctx context.Context, args []string) error {
 	}
 	defer out.Close()
 	sum, err := bench.Density(ctx, host(), bench.DensityConfig{Runtime: rt, Workload: w, Max: *max, MinAvailPct: *floor,
-		Settle: *settle, Timeout: c.timeout, IDPrefix: "sandbox-bench-d-" + rt.Name()}, out)
+		Settle: *settle, Timeout: c.timeout, IDPrefix: idPrefix("sandbox-bench-d-"+rt.Name(), os.Getpid())}, out)
 	fmt.Fprintf(os.Stderr, "sbbench: %s/%s: %d sandboxes (%s), %.1f MiB host memory each, est. fit %d\n",
 		sum.Runtime, sum.Workload, sum.N, sum.StopReason, sum.HostKiBPerSandbox/1024, sum.EstFit)
 	return err
@@ -157,14 +174,16 @@ func cmdReport(args []string) error {
 	return nil
 }
 
-func cmdEnv(args []string) error {
+// cmdEnv writes the facts that go into env.json. That file is published, so it leaves out
+// the hostname: uname runs with -srvmo, which has no -n.
+func cmdEnv(args []string, w io.Writer) error {
 	fs := flag.NewFlagSet("env", flag.ExitOnError)
 	state := fs.String("state", "/var/lib/sandbox-bench", "provisioned images")
 	_ = fs.Parse(args)
 	env := map[string]string{"goos": runtime.GOOS, "goarch": runtime.GOARCH, "go": runtime.Version(),
 		"time": time.Now().UTC().Format(time.RFC3339), "ncpu": fmt.Sprint(runtime.NumCPU())}
 	for k, cmd := range map[string][]string{
-		"uname": {"uname", "-a"}, "runc": {"runc", "--version"}, "crun": {"crun", "--version"},
+		"uname": {"uname", "-srvmo"}, "runc": {"runc", "--version"}, "crun": {"crun", "--version"},
 		"runsc": {"runsc", "--version"}, "firecracker": {"firecracker", "--version"}, "limactl": {"limactl", "--version"},
 		"cpu": {"lscpu"}, "meminfo": {"head", "-3", "/proc/meminfo"}, "kvm": {"ls", "-l", "/dev/kvm"},
 		"python_digest": {"cat", *state + "/images/python.digest"}, "node_digest": {"cat", *state + "/images/node.digest"},
@@ -173,7 +192,7 @@ func cmdEnv(args []string) error {
 			env[k] = strings.TrimSpace(string(b))
 		}
 	}
-	e := json.NewEncoder(os.Stdout)
+	e := json.NewEncoder(w)
 	e.SetIndent("", "  ")
 	return e.Encode(env)
 }

@@ -48,7 +48,7 @@ func (f *Firecracker) Start(ctx context.Context, id string, w Workload, tm *Time
 		return nil, fmt.Errorf("firecracker restore needs a REPL workload")
 	}
 	cg := filepath.Join(f.CgroupRoot, f.CgroupName, id)
-	if err := os.Mkdir(cg, 0o755); err != nil {
+	if err := freshCgroup(cg); err != nil {
 		return nil, err
 	}
 	cgfd, err := os.Open(cg)
@@ -69,10 +69,13 @@ func (f *Firecracker) Start(ctx context.Context, id string, w Workload, tm *Time
 	s := &fcSandbox{f: f, id: id, sock: sock, cgroup: cg, stdin: inW, out: outR, api: newFCClient(sock)}
 	defer func() {
 		if err != nil {
-			_ = s.Stop(context.WithoutCancel(ctx))
+			if serr := s.Stop(context.WithoutCancel(ctx)); serr != nil {
+				err = fmt.Errorf("%w; stop: %w", err, serr)
+			}
 		}
 	}()
-	wt := newWatcher(outR)
+	vmm := newVMMOutput(outR)
+	wt := newWatcher(vmm)
 
 	// The VMM starts inside the sandbox cgroup, so every page it touches is charged there.
 	s.cmd = exec.Command(f.Bin, "--api-sock", sock, "--id", id)
@@ -85,8 +88,8 @@ func (f *Firecracker) Start(ctx context.Context, id string, w Workload, tm *Time
 	if err != nil {
 		return s, err
 	}
-	if err := s.api.waitReady(ctx); err != nil {
-		return s, err
+	if err := s.api.waitReady(ctx, vmm.exited); err != nil {
+		return s, fmt.Errorf("%w; tail: %q", err, wt.Tail(400))
 	}
 	tm.Mark("spawn")
 
@@ -205,5 +208,6 @@ func MakeSnapshot(ctx context.Context, f *Firecracker, w Workload, dir string) (
 	}
 	err = sb.(*fcSandbox).Snapshot(ctx, dir)
 	tm.Mark("snapshot")
-	return &tm, errors.Join(err, sb.Stop(ctx))
+	// Stop must outlive ctx: with ctx expired, it would give up on the cgroup at once.
+	return &tm, errors.Join(err, sb.Stop(context.WithoutCancel(ctx)))
 }
