@@ -1,0 +1,7 @@
+ 61.14% gvisor_sentry
+ 30.61% exe
+  5.33% runsc-fd-parkin
+  2.65% runsc
+  0.26% 4
+  0.01% sbbench-linux-a
+  0.00% gvisor-sentry-p

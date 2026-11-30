@@ -1,0 +1,42 @@
+# Lima hostagent log around the crash (home directory shown as ~, checkout as <checkout>, macOS temp paths as <tmp>, DNS search domains as <redacted>). The guest stopped at 10:38:49 local time,
+# during the 14th firecracker-restore start of 'flame.sh 2026-11-30-m5-nested-offcpu offcpu'.
+{"level":"debug","msg":"Using internal driver \"vz\"","time":"2026-11-30T10:36:24-07:00"}
+{"level":"warning","msg":"field `mounts[1].location` (`<checkout>/results`) overlaps with `mounts[0].location` (`<checkout>`); overlapping mounts are not supported and may result in an unexpected error","time":"2026-11-30T10:36:24-07:00"}
+{"level":"warning","msg":"field `mounts[1].mountPoint` (`/bench/results`) overlaps with `mounts[0].mountPoint` (`/bench`); overlapping mounts are not supported and may result in an unexpected error","time":"2026-11-30T10:36:24-07:00"}
+{"level":"debug","msg":"Decompressing /opt/homebrew/share/lima/lima-guestagent.Linux-aarch64.gz","time":"2026-11-30T10:36:25-07:00"}
+{"level":"debug","msg":"Creating iso file ~/.lima/sandbox-bench/cidata.iso","time":"2026-11-30T10:36:25-07:00"}
+{"level":"debug","msg":"Using <tmp> as workspace","time":"2026-11-30T10:36:25-07:00"}
+{"level":"debug","msg":"Failed to detect CPU features. Assuming that AES acceleration is available on this Apple silicon.","time":"2026-11-30T10:36:26-07:00"}
+{"level":"debug","msg":"OpenSSH version 10.5.1 detected, is GSSAPI supported: true","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"AES accelerator seems available, prioritizing aes128-gcm@openssh.com and aes256-gcm@openssh.com","time":"2026-11-30T10:36:27-07:00"}
+{"level":"info","msg":"TCP (except for SSH) and UDP port forwarding is disabled","time":"2026-11-30T10:36:27-07:00"}
+{"level":"info","msg":"hostagent socket created at ~/.lima/sandbox-bench/ha.sock","time":"2026-11-30T10:36:27-07:00"}
+{"level":"info","msg":"Starting VZ (hint: to watch the boot progress, see `~/.lima/sandbox-bench/serial*.log`)","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"Start udp DNS listening on: 127.0.0.1:49543","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"Start tcp DNS listening on: 127.0.0.1:63473","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"Using search domains: <redacted>","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"Kernel file `~/.lima/sandbox-bench/kernel` not found","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"Using EFI Boot Loader","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"new connection from  to ","time":"2026-11-30T10:36:27-07:00"}
+{"level":"debug","msg":"[VZ] - vm state change: `VirtualMachineStateStarting`","time":"2026-11-30T10:36:27-07:00"}
+{"level":"info","msg":"[VZ] - vm state change: running","time":"2026-11-30T10:36:27-07:00"}
+{"component":"services-api","endpoint":"/services/dhcp/leases","level":"info","method":"GET","msg":"gvproxy API request","outcome":"success","source":"","time":"2026-11-30T10:36:28-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:31-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:35-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:39-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:43-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:47-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:51-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:55-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:36:59-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:37:03-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:37:07-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:37:10-07:00"}
+{"level":"debug","msg":"Waiting for port to become available on 192.168.5.15:22","time":"2026-11-30T10:37:11-07:00"}
+{"level":"debug","msg":"Port is available on 192.168.5.15:22","time":"2026-11-30T10:37:12-07:00"}
+{"level":"debug","msg":"Port is available on 192.168.5.15:22","time":"2026-11-30T10:37:12-07:00"}
+{"error":"Error Domain=NSPOSIXErrorDomain Code=54 Description=\"The operation couldn’t be completed. Connection reset by peer\" UserInfo={\n}","hostAddress":"127.0.0.1:18110","level":"debug","msg":"Failed to start vsock forwarder (systemd is older than v256?)","time":"2026-11-30T10:37:12-07:00"}
+{"level":"info","msg":"SSH server does not seem to be running on vsock port, using usernet forwarder","time":"2026-11-30T10:37:12-07:00"}
+{"component":"services-api","endpoint":"/services/dhcp/leases","level":"info","method":"GET","msg":"gvproxy API request","outcome":"success","source":"","time":"2026-11-30T10:37:12-07:00"}
+{"component":"services-api","endpoint":"/services/forwarder/expose","level":"info","local":"127.0.0.1:18110","method":"POST","msg":"gvproxy API request","outcome":"success","protocol":"tcp","remote":"192.168.5.15:22","source":"","time":"2026-11-30T10:37:12-07:00"}
+{"component":"services-api","endpoint":"/services/dns/add","level":"info","method":"POST","msg":"gvproxy API request","outcome":"success","source":"","time":"2026-11-30T10:37:12-07:00","zone":"internal."}

@@ -1,0 +1,3 @@
+ 78.10% crun
+ 18.61% python3
+  3.28% sbbench-linux-a

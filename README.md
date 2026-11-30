@@ -89,6 +89,18 @@ On-CPU flame graphs of 20 Python starts per runtime are in [`flame/`](results/20
 
 For crun most of the startup is Python's own import work. runc's own processes take 21% of the samples, against crun's 8%. For gVisor most of the startup is the Sentry running Python's syscalls.
 
+Off-CPU flame graphs show where startup waits instead. They come from [`2026-11-30-m5-nested-offcpu`](results/2026-11-30-m5-nested-offcpu/flame/), with Firecracker from [its retry](results/2026-11-30-m5-nested-offcpu-fc/flame/), because the first run was cut short by #32. Each shows 20 Python starts per runtime, as kernel stacks. Share of off-CPU time:
+
+| runtime | off-CPU time |
+|---|---|
+| runc | `runc` 80%, `runc:[2:INIT]` 17% |
+| crun | `crun` 78%, `python3` 19% |
+| runsc | `gvisor_sentry` 64%, gofer (`exe`) 26%, `runsc-fd-parking` 5% |
+| runsc, KVM platform | `gvisor_sentry` 61%, gofer (`exe`) 31%, `runsc-fd-parking` 5% |
+| Firecracker, snapshot restore | VMM main thread 50%, API thread 50%, vCPU 0.2% |
+
+Most of that time is idle Go threads parked in `futex_wait`. So these graphs show which process waits, not which wait is on the startup's critical path. [`hack/offcpu.bt`](hack/offcpu.bt) explains why the stacks are kernel-only.
+
 ## Why
 
 Agent sandboxes start constantly and mostly sit idle, so two numbers decide what they cost: time to a usable sandbox, and memory per idle sandbox. Published numbers usually come from different harnesses, through different daemons, each with its own definition of "started". sandbox-bench drives each runtime directly, waits until a REPL has evaluated code, and keeps the raw data, so the comparison is like for like and can be rerun.
