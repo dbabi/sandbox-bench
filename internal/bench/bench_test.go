@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -29,6 +30,7 @@ type fakeRT struct {
 	maxLive  atomic.Int32
 	stopped  atomic.Int32
 	cgroupOf string
+	stopErr  error // returned by every Stop
 }
 
 func (f *fakeRT) Name() string { return "fake" }
@@ -63,7 +65,7 @@ func (s *fakeSB) CgroupDir() string { return s.f.cgroupOf }
 func (s *fakeSB) Stop(context.Context) error {
 	s.f.live.Add(-1)
 	s.f.stopped.Add(1)
-	return nil
+	return s.f.stopErr
 }
 
 func writeMeminfo(path string, avail int64) {
@@ -105,8 +107,8 @@ func TestRunWarmupParallelAndFailures(t *testing.T) {
 	if len(recs) != 6 { // warmup round not recorded
 		t.Fatalf("%d records", len(recs))
 	}
-	if failed != 1 || drops != 4 || rt.maxLive.Load() != 2 || rt.live.Load() != 0 {
-		t.Fatalf("failed=%d drops=%d maxLive=%d live=%d", failed, drops, rt.maxLive.Load(), rt.live.Load())
+	if failed != (Failures{Recorded: 1}) || drops != 4 || rt.maxLive.Load() != 2 || rt.live.Load() != 0 {
+		t.Fatalf("failed=%+v drops=%d maxLive=%d live=%d", failed, drops, rt.maxLive.Load(), rt.live.Load())
 	}
 	errs := 0
 	for _, r := range recs {
@@ -241,11 +243,112 @@ func TestRunFlagsTimeouts(t *testing.T) {
 	var out bytes.Buffer
 	failed, err := Run(context.Background(), Host{}, RunConfig{Runtime: slowRT{}, Workload: sandbox.Workload{Name: "w"},
 		Iterations: 1, Timeout: 20 * time.Millisecond, IDPrefix: "t"}, &out)
-	if err != nil || failed != 1 {
-		t.Fatalf("failed=%d err=%v", failed, err)
+	if err != nil || failed != (Failures{Recorded: 1}) {
+		t.Fatalf("failed=%+v err=%v", failed, err)
 	}
 	recs := decode[Record](t, out.Bytes(), "start")
 	if len(recs) != 1 || !recs[0].Timeout || recs[0].TimeoutMS != 20 {
 		t.Fatalf("%+v", recs)
+	}
+}
+
+// burstRT plays one burst of 4. Slot 0 fails fast and is torn down inside Start, as OCI
+// and Firecracker do. Slot 1 never gets ready and times out. Slots 2 and 3 finish only
+// after slot 0's teardown, so that teardown ran during their timed starts.
+type burstRT struct {
+	torn     chan struct{}
+	starting atomic.Int32 // Starts in flight
+	stops    atomic.Int32
+	early    atomic.Int32 // harness Stops while a Start was in flight
+	restops  atomic.Int32 // harness Stops of a sandbox whose Start failed
+}
+
+func (b *burstRT) Name() string { return "burst" }
+
+func (b *burstRT) Start(ctx context.Context, id string, _ sandbox.Workload, tm *sandbox.Timer) (sandbox.Sandbox, error) {
+	b.starting.Add(1)
+	defer b.starting.Add(-1)
+	tm.Begin()
+	switch id[strings.LastIndex(id, "-")+1:] {
+	case "0":
+		close(b.torn) // the runtime's own teardown of its failed start
+		return &burstSB{b: b, failed: true}, errors.New("create failed")
+	case "1":
+		<-ctx.Done()
+		return &burstSB{b: b, failed: true}, ctx.Err()
+	}
+	<-b.torn
+	tm.Mark("ready")
+	return &burstSB{b: b}, nil
+}
+
+type burstSB struct {
+	b      *burstRT
+	failed bool
+}
+
+func (s *burstSB) Pids() []int       { return nil }
+func (s *burstSB) CgroupDir() string { return "" }
+func (s *burstSB) Stop(context.Context) error {
+	s.b.stops.Add(1)
+	if s.b.starting.Load() > 0 {
+		s.b.early.Add(1)
+	}
+	if s.failed {
+		s.b.restops.Add(1)
+	}
+	return nil
+}
+
+func TestRunBurstTeardownOverlap(t *testing.T) {
+	rt := &burstRT{torn: make(chan struct{})}
+	var out bytes.Buffer
+	failed, err := Run(context.Background(), Host{}, RunConfig{Runtime: rt, Workload: sandbox.Workload{Name: "w"},
+		Iterations: 1, Parallel: 4, Timeout: 200 * time.Millisecond, IDPrefix: "t"}, &out)
+	if err != nil || failed != (Failures{Recorded: 2}) {
+		t.Fatalf("failed=%+v err=%v", failed, err)
+	}
+	// The harness stops only the finished slots, and only after every Start has returned.
+	if rt.stops.Load() != 2 || rt.early.Load() != 0 || rt.restops.Load() != 0 {
+		t.Fatalf("stops=%d early=%d restops=%d", rt.stops.Load(), rt.early.Load(), rt.restops.Load())
+	}
+	recs := decode[Record](t, out.Bytes(), "start")
+	if len(recs) != 4 || recs[0].Err == "" || recs[0].Timeout || !recs[1].Timeout {
+		t.Fatalf("%+v", recs)
+	}
+	// Slot 0's teardown overlapped slots 2 and 3. Slot 1 was torn down after they finished.
+	for _, r := range recs {
+		want := 0
+		if r.Err == "" {
+			want = 1
+		}
+		if r.TeardownOverlap != want {
+			t.Fatalf("slot %d: teardown_overlap %d, want %d", r.Slot, r.TeardownOverlap, want)
+		}
+	}
+}
+
+func TestRunKeepsStopAndWarmupFailuresApart(t *testing.T) {
+	// The first warmup start fails, and every Stop fails.
+	rt := &fakeRT{failAt: 1, stopErr: errors.New("busy")}
+	var out, logs bytes.Buffer
+	failed, err := Run(context.Background(), Host{}, RunConfig{Runtime: rt, Workload: sandbox.Workload{Name: "w"},
+		Iterations: 2, Warmup: 2, Timeout: time.Second, IDPrefix: "t", Log: &logs}, &out)
+	if err != nil || failed != (Failures{Warmup: 1}) {
+		t.Fatalf("failed=%+v err=%v", failed, err)
+	}
+	// A failed Stop does not fail the start: the record keeps its marks and gets stop_err.
+	recs := decode[Record](t, out.Bytes(), "start")
+	if len(recs) != 2 {
+		t.Fatalf("%d records", len(recs))
+	}
+	for _, r := range recs {
+		if r.Err != "" || r.StopErr != "busy" || len(r.Marks) != 2 {
+			t.Fatalf("bad record %+v", r)
+		}
+	}
+	want := "warmup start t-0-0 failed: boom\nstop t-1-0 failed: busy\nstop t-2-0 failed: busy\nstop t-3-0 failed: busy\n"
+	if logs.String() != want {
+		t.Fatalf("log:\n%s\nwant:\n%s", logs.String(), want)
 	}
 }

@@ -9,17 +9,29 @@ images:
   - location: https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-arm64.img
     arch: aarch64
 # Only this checkout is shared, so nothing in the VM can touch the rest of $HOME.
+# The checkout is read-only, so root in the VM cannot change .git or the code the Mac runs.
+# results/ is mounted writable on top of it, because bench.sh and flame.sh write their runs there.
+# Lima warns that the two mounts overlap. Keep /bench first: the guest mounts them in this order,
+# and hack/vm.sh sets their locations by index.
 mounts:
   - location: "~/sandbox-bench" # hack/vm.sh replaces this with the checkout path
     mountPoint: /bench
+    writable: false
+  - location: "~/sandbox-bench/results" # hack/vm.sh replaces this with the checkout's results/
+    mountPoint: /bench/results
     writable: true
 mountType: virtiofs
 ssh:
   localPort: 18110
   loadDotSSHPubKeys: false
 # Never forward guest ports to the host.
+# guestIP 0.0.0.0 with guestIPMustBeZero false matches every guest address, 0.0.0.0 binds included,
+# and proto any covers TCP and UDP. A port this rule misses falls through to Lima's built-in rule,
+# which forwards it to 127.0.0.1 on the Mac.
 portForwards:
-  - guestIPMustBeZero: false
+  - guestIP: "0.0.0.0"
+    guestIPMustBeZero: false
+    proto: any
     guestPortRange: [1, 65535]
     ignore: true
 containerd:
