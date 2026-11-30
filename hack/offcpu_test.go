@@ -6,9 +6,9 @@ import (
 	"errors"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -264,15 +264,11 @@ func (r *offcpuRun) run(t *testing.T, name string, env ...string) (*proc, int) {
 	return run(t, env, filepath.Join(r.root, "hack/flame.sh"), name, "offcpu")
 }
 
-// tmpGone checks that the bpftrace output named in commands.txt is gone.
+// tmpGone checks that the run's temp dir, with the copies and the bpftrace output, is gone.
 func (r *offcpuRun) tmpGone(t *testing.T) {
 	t.Helper()
-	m := regexp.MustCompile(`data=(/tmp/sandbox-bench-offcpu\.\S+),`).FindStringSubmatch(read(t, filepath.Join(r.out, "commands.txt")))
-	if m == nil {
-		t.Fatal("commands.txt names no bpftrace output file")
-	}
-	if exists(m[1]) {
-		t.Errorf("left %s", m[1])
+	if dir := filepath.Dir(flameCopy(t, read(t, filepath.Join(r.out, "commands.txt")), r.bin)); exists(dir) {
+		t.Errorf("left %s", dir)
 	}
 }
 
@@ -283,22 +279,26 @@ func TestFlameOffcpu(t *testing.T) {
 	if code == 0 || !strings.Contains(p.stderr.String(), "flamegraph.pl") {
 		t.Fatalf("exit %d without FlameGraph\nstderr:\n%s", code, &p.stderr)
 	}
-	sb := r.bin + " run -runtime runc -workload python -n 20 -warmup 1 -timeout 180s -out " + r.out + "/runc-offcpu.jsonl"
+	cmds := read(t, filepath.Join(r.out, "commands.txt"))
+	copied := flameCopy(t, cmds, r.bin)
+	tmp := filepath.Dir(copied)
+	sb := copied + " run -runtime runc -workload python -n 20 -warmup 1 -timeout 180s -out " + r.out + "/runc-offcpu.jsonl"
 	if got := read(t, filepath.Join(r.state, "bpftrace-c")); got != sb+"\n" {
 		t.Errorf("bpftrace -c got %q, want %q", got, sb)
 	}
-	if got := read(t, filepath.Join(r.state, "calls")); got != sb+"\n" {
+	if got := read(t, filepath.Join(r.state, "calls")); got != copied+" env\n"+sb+"\n" {
 		t.Errorf("sbbench ran as %q, want %q", got, sb)
 	}
-	cmds := read(t, filepath.Join(r.out, "commands.txt"))
 	for _, want := range []string{
 		"# bpftrace v0.20.2\n",
-		"# sha256 " + sum(t, r.bin) + "  " + r.bin + "\n",
-		"# sha256 " + sum(t, filepath.Join(r.root, "hack/offcpu.bt")) + "  " + r.root + "/hack/offcpu.bt\n",
-		"# sha256 " + sum(t, filepath.Join(r.root, "hack/offcpu-fold.awk")) + "  " + r.root + "/hack/offcpu-fold.awk\n",
-		"# after each bpftrace run: post_offcpu, with rt its runtime, data=/tmp/sandbox-bench-offcpu.",
-		"/offcpu-fold.awk", "| LC_ALL=C sort >", "--colors=io --countname=us --width 1400", "gzip -f ",
-		" -c '" + sb + "' " + r.root + "/hack/offcpu.bt\n",
+		"# sha256 " + sum(t, r.bin) + "  " + copied + "\n",
+		"# sha256 " + sum(t, filepath.Join(r.root, "hack/offcpu.bt")) + "  " + tmp + "/offcpu.bt\n",
+		"# sha256 " + sum(t, filepath.Join(r.root, "hack/offcpu-fold.awk")) + "  " + tmp + "/offcpu-fold.awk\n",
+		"# sha256 " + sum(t, filepath.Join(r.root, "hack/flame.sh")) + "  " + r.root + "/hack/flame.sh\n",
+		copied + " env > " + r.out + "/env-offcpu.json\n",
+		"# after each bpftrace run: post_offcpu, with rt its runtime, data=" + tmp + "/offcpu.out, tmp=" + tmp + ",",
+		tmp + "/offcpu-fold.awk", "| LC_ALL=C sort >", "--colors=io --countname=us --width 1400", "gzip -f ",
+		" -c '" + sb + "' " + tmp + "/offcpu.bt\n",
 	} {
 		if !strings.Contains(cmds, want) {
 			t.Errorf("commands.txt lacks %q:\n%s", want, cmds)
@@ -315,9 +315,18 @@ func TestFlameOffcpu(t *testing.T) {
 			t.Errorf("%s is %q, want %q", f, got, want)
 		}
 	}
-	if exists(filepath.Join(r.out, "runc.jsonl")) {
-		t.Error("offcpu wrote the on-CPU run's file")
+	for _, f := range []string{"runc.jsonl", "env.json"} {
+		if exists(filepath.Join(r.out, f)) {
+			t.Errorf("offcpu wrote the on-CPU run's %s", f)
+		}
 	}
+	if got := read(t, filepath.Join(r.out, "env-offcpu.json")); got != `{"fake": "env"}`+"\n" {
+		t.Errorf("env-offcpu.json is %q", got)
+	}
+	if !strings.HasPrefix(cmds, "# flame.sh r offcpu started ") {
+		t.Errorf("commands.txt does not start with its started line:\n%s", cmds)
+	}
+	flameFinished(t, cmds, 1)
 	r.tmpGone(t)
 }
 
@@ -344,9 +353,25 @@ func TestFlameOffcpuFailures(t *testing.T) {
 			if f := filepath.Join(r.out, "runc-offcpu-top.txt"); exists(f) {
 				t.Errorf("it went on to the top list: %s", f)
 			}
+			flameFinished(t, read(t, filepath.Join(r.out, "commands.txt")), 1)
 			r.tmpGone(t)
 		})
 	}
+	// A dropped `limactl shell` hangs up the run: the trap ends commands.txt with status 129.
+	t.Run("hung up", func(t *testing.T) {
+		r := newOffcpuRun(t)
+		env := []string{r.path, "FAKE_STATE=" + r.state, "FAKE_ROOT=" + r.root, "FAKE_SAMPLE=" + filepath.Join(r.state, "sample"), "FAKE_FIRST_RUN=block"}
+		p := start(t, env, filepath.Join(r.root, "hack/flame.sh"), "r", "offcpu")
+		waitFor(t, filepath.Join(r.state, "blocked"), 0)
+		if err := syscall.Kill(-p.cmd.Process.Pid, syscall.SIGHUP); err != nil {
+			t.Fatal(err)
+		}
+		if code := p.wait(t); code != 129 {
+			t.Fatalf("exit %d, want 129\nstderr:\n%s", code, &p.stderr)
+		}
+		flameFinished(t, read(t, filepath.Join(r.out, "commands.txt")), 129)
+		r.tmpGone(t)
+	})
 }
 
 func TestFlameOffcpuRunName(t *testing.T) {
