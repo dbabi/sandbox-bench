@@ -528,3 +528,68 @@ func TestNewPidsKeepsTheRuntimesProcessesOnly(t *testing.T) {
 		t.Fatalf("second call %v", again)
 	}
 }
+
+// pagedRT starts sandboxes that serve their guest pages, as firecracker-restore-uffd does,
+// each with its own cgroup directory. Stop removes the directory, as the real runtimes
+// remove the cgroup, and drops the page count, so counts read after Stop would be lost.
+type pagedRT struct{ cgroups string }
+
+func (p *pagedRT) Name() string { return "paged" }
+
+func (p *pagedRT) Start(_ context.Context, id string, _ sandbox.Workload, tm *sandbox.Timer) (sandbox.Sandbox, error) {
+	tm.Begin()
+	dir := filepath.Join(p.cgroups, id)
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "memory.stat"), []byte("pgfault 1200\npgmajfault 3\n"), 0o644); err != nil {
+		return nil, err
+	}
+	tm.Mark("ready")
+	return &pagedSB{dir: dir, pages: 900}, nil
+}
+
+type pagedSB struct {
+	dir   string
+	pages int64
+}
+
+func (s *pagedSB) Pids() []int        { return nil }
+func (s *pagedSB) CgroupDir() string  { return s.dir }
+func (s *pagedSB) PagesServed() int64 { return s.pages }
+func (s *pagedSB) Stop(context.Context) error {
+	s.pages = 0
+	return os.RemoveAll(s.dir)
+}
+
+func TestRunRecordsPageFaults(t *testing.T) {
+	var out bytes.Buffer
+	failed, err := Run(context.Background(), Host{}, RunConfig{Runtime: &pagedRT{cgroups: t.TempDir()},
+		Workload: sandbox.Workload{Name: "w"}, Iterations: 2, Parallel: 2, Timeout: time.Second, IDPrefix: "t"}, &out)
+	if err != nil || failed != (Failures{}) {
+		t.Fatalf("failed=%+v err=%v", failed, err)
+	}
+	recs := decode[Record](t, out.Bytes(), "start")
+	if len(recs) != 4 {
+		t.Fatalf("%d records", len(recs))
+	}
+	for _, r := range recs {
+		if r.PagesServed != 900 || r.PgFault != 1200 || r.PgMajFault != 3 || r.StopErr != "" {
+			t.Fatalf("bad record %+v", r)
+		}
+	}
+	if !strings.Contains(out.String(), `"pages_served":900,"pgfault":1200,"pgmajfault":3`) {
+		t.Fatalf("JSONL keys: %s", out.String())
+	}
+	// A sandbox with no cgroup and no page server writes the same keys as before.
+	out.Reset()
+	if _, err := Run(context.Background(), Host{}, RunConfig{Runtime: &fakeRT{}, Workload: sandbox.Workload{Name: "w"},
+		Iterations: 1, Timeout: time.Second, IDPrefix: "t"}, &out); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"pages_served", "pgfault", "pgmajfault"} {
+		if strings.Contains(out.String(), k) {
+			t.Fatalf("%q in %s", k, out.String())
+		}
+	}
+}

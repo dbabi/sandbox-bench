@@ -1,0 +1,16 @@
+# built on the Mac at f3ebf81 with go1.26.11 (PR #57 head). Rerun of 2026-11-30-m5-nested-uffd after the VM died (#32); the integration test already passed there at this sha, so it is left out.
+# uffd run started 2026-11-30T21:29:29Z
+# sha256 ce4b9dafb7882cbec3ce3575cc9e2ffef99e0491487ed795a3ace58f772ba3b7  /tmp/sandbox-bench-uffd.6ZeWhH/sandbox.test
+# sha256 e4c245de5b9dc4f0c0baeac68d96196245b788a25f62dd70d2b3e2b92be456dd  /tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64
+# sha256 7898ba96d69cb23502f430c4d963098a83f996aa1aa32cfee7ecf516ffcb81d9  /bench/results/2026-11-30-m5-nested-uffd-2/run.sh
+/tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64 env
+/tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64 snapshot -timeout 180s
+/tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-uffd-2/latency.jsonl
+/tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64 run -runtime firecracker-restore-uffd -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-uffd-2/latency.jsonl
+# round 1 done 21:29:40
+/tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-uffd-2/latency.jsonl
+/tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64 run -runtime firecracker-restore-uffd -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-uffd-2/latency.jsonl
+# round 2 done 21:29:45
+/tmp/sandbox-bench-uffd.6ZeWhH/sbbench-linux-arm64 run -runtime firecracker-restore -workload python -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-uffd-2/latency.jsonl
+# not finished: the VM died at 2026-11-30T14:29:45-07:00 in round 2's firecracker-restore block (the macOS Hypervisor.framework assertion, #32); round 1 completed.
+/tmp/sbbench-17 report results/2026-11-30-m5-nested-uffd-2/latency.jsonl > results/2026-11-30-m5-nested-uffd-2/report.md   # on the Mac at f3ebf81, after the crash

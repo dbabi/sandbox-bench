@@ -47,6 +47,17 @@ From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple 
 - **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` took 107 ms against crun's 13 ms, and most of that is a fixed 100 ms sleep in runc's force-kill path. Teardown is now timed as `kill` and then `delete` for every OCI runtime, so that sleep is gone: runc 4.2 ms, crun 2.0, runsc 4.6, p50 ([lane validation run](results/2026-11-30-m5-nested-lane-11-10/C-teardown-report.md)).
 - **gVisor adds about 2× for Python** on the systrap platform. Its KVM platform is the slowest container runtime here, likely because it pays the nested syscall cost described in Caveats.
 
+### Snapshot restore from a file mapping, against userfaultfd
+
+Firecracker restore with its `File` memory backend, against `Uffd`, where sbbench's page server answers each guest page fault ([`2026-11-30-m5-nested-uffd-2`](results/2026-11-30-m5-nested-uffd-2/report.md)). 20 interleaved restores each:
+
+| backend | Python ready, p50 (max) | restore call, p50 | pages served by sbbench, p50 | cgroup page faults, p50 |
+|---|---|---|---|---|
+| File | 172 ms (299) | 6.3 ms | – | 586 |
+| Uffd | 207 ms (682) | 9.1 ms | 858 | 172 |
+
+On demand, the restored guest pulls in 858 pages, about 3.4 MiB, before its REPL answers. Each one is a round trip to the page server: about 40 µs under nesting, which makes Uffd about 20% slower to ready. Bursts and density were not run, because the VM kept dying from #32 ([#17](https://github.com/dbabi/sandbox-bench/issues/17) stays open for them).
+
 ### Docker's default seccomp profile
 
 runc and crun, with and without `-seccomp default`, 30 interleaved starts each, as p50 in ms ([`2026-11-30-m5-nested-seccomp-2`](results/2026-11-30-m5-nested-seccomp-2/report.md)). `syscalls` is the Python REPL running 1,000,000 `getppid()` calls before it answers.

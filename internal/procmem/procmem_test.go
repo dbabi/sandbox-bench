@@ -117,6 +117,22 @@ func TestCgroup(t *testing.T) {
 	}
 }
 
+func TestCgroupFaults(t *testing.T) {
+	if f, maj, err := CgroupFaults("testdata/cg"); err != nil || f != 4321 || maj != 12 {
+		t.Fatalf("pgfault %d pgmajfault %d %v", f, maj, err)
+	}
+	if _, _, err := CgroupFaults("testdata/cg/sub"); err == nil {
+		t.Fatal("want error without memory.stat")
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "memory.stat"), []byte("anon 0\npgfault 7\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if f, maj, err := CgroupFaults(dir); err == nil || f != 0 || maj != 0 {
+		t.Fatalf("no pgmajfault line: got %d %d %v, want an error and zeros", f, maj, err)
+	}
+}
+
 func TestAllPids(t *testing.T) {
 	pids, err := AllPids("testdata/proc")
 	if err != nil {
