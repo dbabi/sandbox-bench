@@ -18,8 +18,8 @@ import (
 // state, install dir and sb-init at temp paths, and put fakes first on PATH for every command
 // that would change the system or use the network. Each fake logs its arguments.
 
-// fakes maps a command to the sh body of its fake. Each fake first logs "<command> <args>" to $LOG.
-var fakes = map[string]string{
+// provisionFakes maps a command to the sh body of its fake. Each fake first logs "<command> <args>" to $LOG.
+var provisionFakes = map[string]string{
 	// curl -fsSL -o <dest> <url> serves $SRV/<url basename>. A <basename>.cut marker next to it cuts
 	// the transfer short, like a dropped connection: 10 bytes, then curl's partial-file exit code.
 	"curl": `out= url=
@@ -65,7 +65,7 @@ func newProvision(t *testing.T) *provision {
 		}
 	}
 	p := &provision{dir: t.TempDir()}
-	for name, body := range fakes {
+	for name, body := range provisionFakes {
 		p.write(t, "fakebin/"+name, "#!/bin/sh\necho \""+name+" $*\" >> \"$LOG\"\n"+body+"\n")
 	}
 	p.write(t, "sb-init", "#!/bin/sh\necho init v1\n")
