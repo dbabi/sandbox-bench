@@ -6,9 +6,9 @@ on:
   schedule:
     - cron: '41 5 * * 1' # Mondays at 05:41 UTC
   workflow_dispatch:
-  # on a pull request only when this job changes, so the pull request that adds it runs it
+  # on a pull request when this job, the code it runs or the provisioning it uses changes
   pull_request:
-    paths: [.github/workflows/bench.yml, hack/ci-bench.sh]
+    paths: [.github/workflows/bench.yml, hack/ci-bench.sh, hack/ci-integration.sh, hack/provision.sh, 'cmd/**', 'internal/**', go.mod]
 permissions:
   contents: read
 jobs:
@@ -35,6 +35,10 @@ jobs:
         run: sudo bash -ec 'source hack/provision.sh; mkdir -p "$STATE/stamps"; install_gvisor'
       - name: pull and unpack the images
         run: sudo bash -ec 'source hack/provision.sh; mkdir -p "$STATE/stamps"; fetch_image python "$PY_IMAGE"; fetch_image node "$NODE_IMAGE"'
+      # the driver tests for the runtimes this job measures, as root, so a broken driver fails
+      # here and not as a bench with every start failed
+      - name: integration test
+        run: hack/ci-integration.sh '^TestIntegration$/^(runc|crun|runsc)$' TestIntegration
       # At the step's timeout and on a cancel alike, the runner signals only the step's shell, never
       # the root processes under sudo. So the bench's own limit is timeout's, inside sudo. At 18
       # minutes it sends SIGTERM to the whole run: sbbench stops its sandboxes, and commands.txt gets

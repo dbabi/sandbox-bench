@@ -29,6 +29,9 @@ jobs:
       # list, and bash's pipefail keeps a failing test failing.
       - run: go test -race -count=1 -json ./... | go run ./hack/ciskips hack/testdata/ci-skips.txt
         shell: bash
+      # needs root and cgroup v2, but no KVM and no images, so it runs on both runners
+      - name: dead-VMM integration test, as root
+        run: hack/ci-integration.sh '^TestIntegrationFirecrackerDeadVMM$' TestIntegrationFirecrackerDeadVMM
       - name: probe /dev/kvm
         run: ls -l /dev/kvm || echo 'no /dev/kvm on this runner'
   # the ruleset requires a check named test; this one passes only if every unit leg passed

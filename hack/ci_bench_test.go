@@ -230,7 +230,7 @@ func TestBenchWorkflow(t *testing.T) {
 	yml := read(t, "../.github/workflows/bench.yml")
 	for _, want := range []string{
 		"\npermissions:\n  contents: read\njobs:\n",
-		"\n  pull_request:\n    paths: [.github/workflows/bench.yml, hack/ci-bench.sh]\n",
+		"\n  pull_request:\n    paths: [.github/workflows/bench.yml, hack/ci-bench.sh, hack/ci-integration.sh, hack/provision.sh, 'cmd/**', 'internal/**', go.mod]\n",
 	} {
 		if !strings.Contains(yml, want) {
 			t.Errorf("bench.yml lacks %q", want)
@@ -254,6 +254,19 @@ func TestBenchWorkflow(t *testing.T) {
 		}
 		if pin, ok := ci[m[1]]; ok && !slices.Equal(pin, m[2:]) {
 			t.Errorf("%s is at %q, but ci.yml has it at %q", m[1], m[2:], pin)
+		}
+	}
+
+	for path, step := range map[string]string{
+		"../.github/workflows/bench.yml": "integration test",
+		"../.github/workflows/ci.yml":    "dead-VMM integration test, as root",
+	} {
+		want := map[string]string{
+			"integration test":                   `hack/ci-integration.sh '^TestIntegration$/^(runc|crun|runsc)$' TestIntegration`,
+			"dead-VMM integration test, as root": `hack/ci-integration.sh '^TestIntegrationFirecrackerDeadVMM$' TestIntegrationFirecrackerDeadVMM`,
+		}[step]
+		if got := workflowSteps(t, path)[step]["run"]; got != want {
+			t.Errorf("%s: step %q runs %q, want %q", path, step, got, want)
 		}
 	}
 
