@@ -39,7 +39,7 @@ func newRuntime(c *common) (sandbox.Runtime, error) {
 		return oci("runsc", "--network=none"), nil
 	case "runsc-kvm":
 		return oci("runsc", "--network=none", "--platform=kvm"), nil
-	case "firecracker", "firecracker-restore", "firecracker-restore-uffd":
+	case "firecracker", "firecracker-restore", "firecracker-restore-uffd", "firecracker-vsock", "firecracker-vsock-noserial":
 		return firecracker(c, dir), nil
 	}
 	return nil, fmt.Errorf("unknown runtime %q", c.runtime)
@@ -54,6 +54,10 @@ func firecracker(c *common, dir string) *sandbox.Firecracker {
 		f.SnapshotDir = snapDir(c)
 	case "firecracker-restore-uffd": // the same snapshot, paged in by the harness
 		f.SnapshotDir, f.Uffd = snapDir(c), true
+	case "firecracker-vsock":
+		f.Vsock = true
+	case "firecracker-vsock-noserial":
+		f.Vsock, f.NoSerial = true, true
 	}
 	return f
 }

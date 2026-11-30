@@ -5,11 +5,13 @@
 //	sbbench snapshot                      # Firecracker: boot python and snapshot it
 //	sbbench report   [-baseline runc] f.jsonl...
 //	sbbench env                           # versions and host facts as JSON
+//	sbbench guest-exec -runtime firecracker-vsock-noserial -- cmd args...   # one command in a fresh guest
 package main
 
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -44,6 +46,11 @@ func main() {
 		err = cmdReport(os.Args[2:])
 	case "env":
 		err = cmdEnv(os.Args[2:], os.Stdout)
+	case "guest-exec":
+		var code int
+		if code, err = cmdGuestExec(ctx, os.Args[2:], os.Stdout, os.Stderr); err == nil && code != 0 {
+			os.Exit(code) // the guest command's own status, as ssh and runc exec pass it on
+		}
 	default:
 		usage()
 	}
@@ -54,7 +61,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: sbbench run|density|snapshot|report|env [flags]")
+	fmt.Fprintln(os.Stderr, "usage: sbbench run|density|snapshot|report|env|guest-exec [flags]")
 	os.Exit(2)
 }
 
@@ -66,6 +73,17 @@ func stopSignals(hupIgnored bool) []os.Signal {
 		return []os.Signal{os.Interrupt, syscall.SIGTERM}
 	}
 	return []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGHUP}
+}
+
+// catchSIGPIPE makes a write to a closed stdout or stderr fail with EPIPE, as a write to
+// any other pipe does, until stop is called. Go's default kills the process on such a
+// write, before its deferred Stop calls run. The signals are dropped; the write error is
+// what counts. It is not one of the stopSignals: a SIGPIPE from writing to a dead VMM's
+// stdin would then cancel a whole run.
+func catchSIGPIPE() (stop func()) {
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, syscall.SIGPIPE)
+	return func() { signal.Stop(c) }
 }
 
 // idPrefix starts the id of every sandbox a command makes. The pid keeps the ids apart
@@ -82,7 +100,8 @@ type common struct {
 }
 
 func (c *common) register(fs *flag.FlagSet) {
-	fs.StringVar(&c.runtime, "runtime", "runc", "runc|crun|runsc|runsc-kvm|firecracker|firecracker-restore|lima")
+	fs.StringVar(&c.runtime, "runtime", "runc",
+		"runc|crun|runsc|runsc-kvm|firecracker|firecracker-restore|firecracker-restore-uffd|firecracker-vsock|firecracker-vsock-noserial|lima")
 	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node|syscalls")
 	fs.StringVar(&c.state, "state", "/var/lib/sandbox-bench", "provisioned images and guest files")
 	fs.StringVar(&c.run, "rundir", "/run/sandbox-bench", "runtime state, bundles and sockets")
@@ -182,6 +201,49 @@ func cmdDensity(ctx context.Context, args []string) error {
 			k.PagesSharing, k.Scanned, sum.N, k.WaitFullScans, k.WaitMS/1000, k.KsmdCPUMS/1000, k.WallMS/1000)
 	}
 	return err
+}
+
+// guestExecer is a sandbox that runs commands through its guest agent.
+type guestExecer interface {
+	Exec(ctx context.Context, argv []string, out io.Writer) (int, error)
+}
+
+// cmdGuestExec boots one sandbox, runs a command in the guest through its agent with the
+// output streamed to stdout, and stops the sandbox. It returns the command's exit status.
+// It lets the nested-cost probes run in a guest with no serial console (#13).
+func cmdGuestExec(ctx context.Context, args []string, stdout, stderr io.Writer) (int, error) {
+	fs := flag.NewFlagSet("guest-exec", flag.ExitOnError)
+	var c common
+	c.register(fs)
+	_ = fs.Parse(args)
+	if !strings.HasPrefix(c.runtime, "firecracker-vsock") {
+		return 0, fmt.Errorf("guest-exec needs a runtime with the guest agent, firecracker-vsock or firecracker-vsock-noserial, not %q", c.runtime)
+	}
+	if fs.NArg() == 0 {
+		return 0, errors.New("guest-exec: no command after --")
+	}
+	rt, err := newRuntime(&c)
+	if err != nil {
+		return 0, err
+	}
+	// -timeout bounds the boot and the command together, so a stuck guest cannot hang a script.
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	// The guest's output goes to stdout. If its reader quits (guest-exec ... | head -1),
+	// the write fails, Exec returns the error, and Stop still tears the VM down.
+	stopPipe := catchSIGPIPE()
+	defer stopPipe()
+	var tm sandbox.Timer
+	sb, err := rt.Start(ctx, idPrefix("sandbox-bench-g-"+rt.Name(), os.Getpid()), sandbox.Workload{Name: "exec"}, &tm)
+	if err != nil {
+		return 0, err
+	}
+	code, err := sb.(guestExecer).Exec(ctx, fs.Args(), stdout)
+	if err == nil {
+		fmt.Fprintf(stderr, "sbbench: guest-exec: exit %d; boot marks %+v\n", code, tm.Marks)
+	}
+	// Stop must outlive ctx: with ctx expired, it would give up on the cgroup at once.
+	return code, errors.Join(err, sb.Stop(context.WithoutCancel(ctx)))
 }
 
 func cmdReport(args []string) error {

@@ -27,6 +27,7 @@ CRUN_VERSION=1.14.1-1
 STATE=/var/lib/sandbox-bench
 BIN=/usr/local/bin
 SB_INIT=/bench/vm/sb-init
+SB_AGENT=/bench/bin/sb-agent-linux-arm64 # the guest agent, built on the Mac
 
 # digest <sha256sum|sha512sum> <file>: print the file's checksum.
 digest() { local s; s=$("$1" "$2") && echo "${s%% *}"; }
@@ -128,17 +129,19 @@ install_firecracker() {
 
 # Firecracker guest: CI kernel and Ubuntu rootfs, converted to ext4.
 # /sbin/sb-init is the guest init: it reads sb.workload= from the kernel command line.
+# /sbin/sb-agent is the agent that the firecracker-vsock runtimes talk to.
 install_fc_guest() {
   local ci=https://s3.amazonaws.com/spec.ccfc.min/firecracker-ci/$FC_CI/aarch64 tmp=$STATE/dl/fcroot pin
   fetch "$ci/$FC_KERNEL" "$STATE/fc/vmlinux" sha256sum "$FC_KERNEL_SHA256"
-  # The rootfs is rebuilt whenever the squashfs pin or vm/sb-init changes.
-  pin="squashfs $FC_SQUASHFS_SHA256 sb-init $(digest sha256sum "$SB_INIT")"
+  # The rootfs is rebuilt whenever the squashfs pin, vm/sb-init or the agent changes.
+  pin="squashfs $FC_SQUASHFS_SHA256 sb-init $(digest sha256sum "$SB_INIT") sb-agent $(digest sha256sum "$SB_AGENT")"
   if stamped fc-rootfs "$pin" && [[ -f $STATE/fc/rootfs.ext4 ]]; then return 0; fi
   unstamp fc-rootfs
   fetch "$ci/ubuntu-24.04.squashfs" "$STATE/dl/ubuntu.squashfs" sha256sum "$FC_SQUASHFS_SHA256"
   fresh "$tmp"
   unsquashfs -q -d "$tmp/root" "$STATE/dl/ubuntu.squashfs"
   install -m 0755 "$SB_INIT" "$tmp/root/sbin/sb-init"
+  install -m 0755 "$SB_AGENT" "$tmp/root/sbin/sb-agent"
   truncate -s 1G "$tmp/rootfs.ext4"
   mkfs.ext4 -q -d "$tmp/root" -F "$tmp/rootfs.ext4"
   mv -f "$tmp/rootfs.ext4" "$STATE/fc/rootfs.ext4"
@@ -179,6 +182,13 @@ install_flamegraph() {
 }
 
 main() {
+  # Check for the agent before the long steps. -trimpath and -buildvcs=false keep the commit
+  # and local paths out of it, so its checksum, which pins the rootfs, moves only with its code.
+  if [[ ! -f $SB_AGENT ]]; then
+    echo "provision: no $SB_AGENT; build it on the Mac:" \
+      "GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/sb-agent-linux-arm64 ./cmd/sb-agent" >&2
+    return 1
+  fi
   mkdir -p "$STATE"/{dl,images,fc,stamps}
   stop_upgrades
   install_packages

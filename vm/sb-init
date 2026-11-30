@@ -2,14 +2,23 @@
 # Firecracker guest init for sandbox-bench. The kernel command line picks the workload:
 #   sb.workload=exec    run /bin/echo SB_READY (a real fork and exec, like `runc exec`), then idle
 #   sb.workload=python  start a Python REPL on the console (the harness sends a probe line)
+#   sb.agent=vsock      instead, write nothing and become /sbin/sb-agent, which takes requests over vsock
 mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t tmpfs tmp /tmp
-w="exec"
+w="exec" agent=""
 read -r cmdline < /proc/cmdline
 for a in $cmdline; do
-  case $a in sb.workload=*) w=${a#sb.workload=} ;; esac
+  case $a in
+    sb.workload=*) w=${a#sb.workload=} ;;
+    sb.agent=*) agent=${a#sb.agent=} ;;
+  esac
 done
+if [ "$agent" = vsock ]; then
+  # The kernel gives init no PATH, and the agent's commands need one.
+  export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  exec /sbin/sb-agent
+fi
 stty -echo 2>/dev/null
 echo SB_BOOTED
 case $w in

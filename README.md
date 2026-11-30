@@ -153,8 +153,9 @@ On an Apple silicon Mac with an M3 or later and macOS 15 or later (for nested vi
 
 ```sh
 hack/vm.sh                                                        # create and start the VM: this checkout read-only at /bench, results/ writable at /bench/results
-limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned and checksum-verified runc, crun, gVisor, Firecracker, images, guest kernel
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bin/sbbench-linux-arm64 ./cmd/sbbench
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o bin/sb-agent-linux-arm64 ./cmd/sb-agent   # the Firecracker guest agent; provision.sh puts it in the guest rootfs
+limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned and checksum-verified runc, crun, gVisor, Firecracker, images, guest kernel
 limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-smoke quick   # smoke run, about 10 minutes
 ```
 
@@ -232,7 +233,7 @@ sandbox-bench differs in four ways:
 2. Bare-metal x86 runs on a spare PC, to get absolute numbers without nesting: **next**.
 3. Unit tests and lint in CI: **done**. Container benchmark runs on CI runners: **planned**.
 4. Kata Containers through containerd, as its own clearly labelled row: **planned**.
-5. Firecracker with the jailer and a vsock agent, to price what production adds: **planned**.
+5. Firecracker with a vsock guest agent and a serial-free guest: **done** (#16). With the jailer: **planned** (#30).
 6. userfaultfd lazy restore, and KSM page sharing across idle sandboxes: **planned**.
 7. Off-CPU flame graphs, since startup is partly waiting: **planned**.
 

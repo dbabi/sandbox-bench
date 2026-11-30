@@ -34,9 +34,9 @@ cp "$src" "$out"`,
 	"umoci": `mkdir -p "$4/rootfs"; [ ! -e "$SRV/umoci.fail" ] || exit 1; cp "${3%:latest}/ref" "$4/rootfs/ref"`,
 	// git -C <dir> init|fetch|checkout: checkout leaves the fetched commit in <dir>/commit.
 	"git":        `case $3 in fetch) echo "$8" > "$2/.fetched" ;; checkout) mv "$2/.fetched" "$2/commit" ;; esac`,
-	"unsquashfs": `mkdir -p "$3/sbin"`,           // -q -d <dir> <squashfs>
-	"truncate":   `: > "$3"`,                     // -s 1G <image>
-	"mkfs.ext4":  `cat "$3/sbin/sb-init" > "$5"`, // -q -d <dir> -F <image>: the image holds the guest init
+	"unsquashfs": `mkdir -p "$3/sbin"`,                                                           // -q -d <dir> <squashfs>
+	"truncate":   `: > "$3"`,                                                                     // -s 1G <image>
+	"mkfs.ext4":  `[ -x "$3/sbin/sb-agent" ] && cat "$3/sbin/sb-init" "$3/sbin/sb-agent" > "$5"`, // -q -d <dir> -F <image>: init, then the executable agent
 	"runc":       `echo runc version test`,
 	"crun":       `echo crun version test`,
 	"apt-get":    ``,
@@ -69,6 +69,7 @@ func newProvision(t *testing.T) *provision {
 		p.write(t, "fakebin/"+name, "#!/bin/sh\necho \""+name+" $*\" >> \"$LOG\"\n"+body+"\n")
 	}
 	p.write(t, "sb-init", "#!/bin/sh\necho init v1\n")
+	p.write(t, "sb-agent", "agent v1\n")
 	p.write(t, "build/runsc", "#!/bin/sh\necho 'runsc version release-"+gvisorRelease+"'\necho 'spec: 1.2.1'\n")
 	p.write(t, "build/gvisor-bin/gvisor_sentry", "#!/bin/sh\n")
 	fc := "release-" + fcVersion + "-aarch64"
@@ -76,7 +77,7 @@ func newProvision(t *testing.T) *provision {
 	p.tar(t, "srv/gvisor.tar.bz2", "-cjf", "runsc", "gvisor-bin")
 	p.tar(t, "srv/firecracker-"+fcVersion+"-aarch64.tgz", "-czf", fc)
 	p.vars = map[string]string{
-		"STATE": p.path("state"), "BIN": p.path("bin"), "SB_INIT": p.path("sb-init"),
+		"STATE": p.path("state"), "BIN": p.path("bin"), "SB_INIT": p.path("sb-init"), "SB_AGENT": p.path("sb-agent"),
 		"GVISOR_RELEASE": gvisorRelease, "FC_VERSION": fcVersion, "FC_KERNEL": fcKernel,
 		"GVISOR_SHA512":      p.sum(t, sha512.New, "srv/gvisor.tar.bz2"),
 		"FC_SHA256":          p.sum(t, sha256.New, "srv/firecracker-"+fcVersion+"-aarch64.tgz"),
@@ -253,7 +254,7 @@ func TestProvisionInstallsPinsThenSkips(t *testing.T) {
 		"bin/runsc":                      "#!/bin/sh\necho 'runsc version release-" + gvisorRelease + "'\necho 'spec: 1.2.1'",
 		"bin/firecracker":                "#!/bin/sh\necho 'Firecracker " + fcVersion + "'",
 		"state/fc/vmlinux":               "kernel",
-		"state/fc/rootfs.ext4":           "#!/bin/sh\necho init v1",
+		"state/fc/rootfs.ext4":           "#!/bin/sh\necho init v1\nagent v1",
 		"state/images/python/rootfs/ref": "docker://" + pin["PY_IMAGE"],
 		"state/images/node/rootfs/ref":   "docker://" + pin["NODE_IMAGE"],
 		"state/images/python.digest":     pyDigest,
@@ -419,5 +420,41 @@ func TestProvisionReinstallsWhatDiffersFromPins(t *testing.T) {
 		if got := p.read(t, rel); !strings.Contains(got, want) {
 			t.Errorf("%s = %q, want %q in it", rel, got, want)
 		}
+	}
+}
+
+// A new agent build rebuilds the rootfs from the cached squashfs, and downloads nothing.
+func TestProvisionRebuildsRootfsForNewAgent(t *testing.T) {
+	t.Parallel()
+	p := newProvision(t)
+	p.run(t)
+	p.write(t, "sb-agent", "agent v2\n")
+	log := p.run(t)
+	for _, c := range []struct {
+		prefix string
+		n      int
+	}{{"unsquashfs ", 1}, {"mkfs.ext4 ", 1}, {"curl ", 0}, {"skopeo ", 0}} {
+		if got := count(log, c.prefix, ""); got != c.n {
+			t.Errorf("%q ran %d times, want %d:\n%s", c.prefix, got, c.n, strings.Join(log, "\n"))
+		}
+	}
+	if got := p.read(t, "state/fc/rootfs.ext4"); got != "#!/bin/sh\necho init v1\nagent v2" {
+		t.Errorf("rootfs.ext4 = %q", got)
+	}
+}
+
+// Without the agent, provisioning stops before it runs anything, and names the build command.
+func TestProvisionNeedsAgent(t *testing.T) {
+	t.Parallel()
+	p := newProvision(t)
+	if err := os.Remove(p.path("sb-agent")); err != nil {
+		t.Fatal(err)
+	}
+	log, out, err := p.try(t)
+	if err == nil || !strings.Contains(out, "go build -trimpath -buildvcs=false -o bin/sb-agent-linux-arm64 ./cmd/sb-agent") {
+		t.Fatalf("err %v, output:\n%s", err, out)
+	}
+	if ran := strings.Join(log, "\n"); ran != "" {
+		t.Errorf("commands ran before the check:\n%s", ran)
 	}
 }
