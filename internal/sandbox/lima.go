@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strings"
 )
 
@@ -40,13 +39,23 @@ func (l *Lima) Start(ctx context.Context, _ string, w Workload, tm *Timer) (Sand
 	if w.Name != "exec" {
 		return nil, fmt.Errorf("lima baseline only runs the exec workload")
 	}
-	// limactl start of a missing instance would create a new VM from the default template.
-	list, err := l.run(ctx, "list", "-q")
+	// limactl start of a missing instance would create a new VM from the default template,
+	// and a start of a running one returns at once, which would be timed as a fast start.
+	list, err := l.run(ctx, "list", "--format", "{{.Name}} {{.Status}}")
 	if err != nil {
 		return nil, err
 	}
-	if l.Instance == "" || !slices.Contains(strings.Split(list, "\n"), l.Instance) {
+	status := ""
+	for _, line := range strings.Split(list, "\n") {
+		if f := strings.Fields(line); len(f) == 2 && f[0] == l.Instance {
+			status = f[1]
+		}
+	}
+	if l.Instance == "" || status == "" {
 		return nil, fmt.Errorf("no lima instance %q in limactl list; create it with hack/vm.sh", l.Instance)
+	}
+	if status != "Stopped" {
+		return nil, fmt.Errorf("lima instance %q is %s, not Stopped, so its start cannot be timed; stop it first", l.Instance, status)
 	}
 	tm.Begin()
 	if _, err := l.run(ctx, "start", "--tty=false", l.Instance); err != nil {

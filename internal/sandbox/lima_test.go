@@ -9,13 +9,20 @@ import (
 	"testing"
 )
 
-// fakeLimactl logs its arguments to $FAKE_LOG, and list prints the names in $FAKE_LIST.
+// fakeLimactl logs its arguments to $FAKE_LOG. list prints each name in $FAKE_LIST with its
+// status, which start and stop keep in $FAKE_STATE.<name>, and which is Stopped at first.
 // A subcommand named in $FAKE_FAIL prints a path under $HOME, then $FAKE_PAD, and fails.
 const fakeLimactl = `#!/bin/sh
 echo "$@" >> "$FAKE_LOG"
 case " $FAKE_FAIL " in *" $1 "*) printf '%s' "$HOME/.lima/sandbox-bench/ha.stderr.log $FAKE_PAD"; exit 1 ;; esac
-case $1 in list) printf '%s\n' $FAKE_LIST ;; esac
+case $1 in
+list) for n in $FAKE_LIST; do printf '%s %s\n' "$n" "$(cat "$FAKE_STATE.$n" 2>/dev/null || echo Stopped)"; done ;;
+start) echo Running > "$FAKE_STATE.$3" ;;
+stop) echo Stopped > "$FAKE_STATE.$2" ;;
+esac
 `
+
+const listCall = "list --format {{.Name}} {{.Status}}\n"
 
 // fakeLima returns a Lima that drives fakeLimactl, and the fake's log. HOME is the
 // fake's directory, so its path in error text must come out as ~.
@@ -30,6 +37,7 @@ func fakeLima(t *testing.T, list, fail string) (*Lima, string) {
 	t.Setenv("FAKE_LOG", log)
 	t.Setenv("FAKE_LIST", list)
 	t.Setenv("FAKE_FAIL", fail)
+	t.Setenv("FAKE_STATE", filepath.Join(dir, "state"))
 	t.Setenv("HOME", dir)
 	return &Lima{Label: "lima-vz", Bin: bin, Instance: "sandbox-bench"}, log
 }
@@ -55,7 +63,7 @@ func TestLima(t *testing.T) {
 	if err := sb.Stop(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if b := ran(log); b != "list -q\nstart --tty=false sandbox-bench\nshell sandbox-bench true\nstop sandbox-bench\n" {
+	if b := ran(log); b != listCall+"start --tty=false sandbox-bench\nshell sandbox-bench true\nstop sandbox-bench\n" {
 		t.Fatalf("%q", b)
 	}
 	if !strings.Contains(string(tail([]byte("  abc  "), 10)), "abc") {
@@ -73,7 +81,7 @@ func TestLimaRefusesMissingInstance(t *testing.T) {
 		if _, err := l.Start(context.Background(), "x", Workload{Name: "exec"}, &tm); err == nil || !strings.Contains(err.Error(), "hack/vm.sh") {
 			t.Fatalf("instance %q: %v", inst, err)
 		}
-		if b := ran(log); b != "list -q\n" {
+		if b := ran(log); b != listCall {
 			t.Fatalf("instance %q: limactl ran %q", inst, b)
 		}
 	}
@@ -84,8 +92,8 @@ func TestLimaStopsAfterFailedStart(t *testing.T) {
 	// would leave the end of the home path and no ~.
 	t.Setenv("FAKE_PAD", strings.Repeat("x", 400-len("~/.lima/sandbox-bench/ha.stderr.log ")))
 	for fail, want := range map[string]string{
-		"start": "list -q\nstart --tty=false sandbox-bench\nstop sandbox-bench\n",
-		"shell": "list -q\nstart --tty=false sandbox-bench\nshell sandbox-bench true\nstop sandbox-bench\n",
+		"start": listCall + "start --tty=false sandbox-bench\nstop sandbox-bench\n",
+		"shell": listCall + "start --tty=false sandbox-bench\nshell sandbox-bench true\nstop sandbox-bench\n",
 	} {
 		l, log := fakeLima(t, "sandbox-bench", fail)
 		var tm Timer
@@ -99,6 +107,25 @@ func TestLimaStopsAfterFailedStart(t *testing.T) {
 		if msg := err.Error(); strings.Contains(msg, os.Getenv("HOME")) || !strings.Contains(msg, "~/.lima/sandbox-bench/ha.stderr.log") {
 			t.Fatalf("%s failed: home not redacted: %s", fail, msg)
 		}
+	}
+}
+
+// A running VM's start returns at once, so a sample from it would be fast and wrong. A stop
+// that fails after a failed shell leaves the VM running, and the next sample must refuse.
+func TestLimaTimesOnlyAStoppedVM(t *testing.T) {
+	l, log := fakeLima(t, "sandbox-bench", "shell stop")
+	var tm Timer
+	if _, err := l.Start(context.Background(), "x", Workload{Name: "exec"}, &tm); err == nil || !strings.Contains(err.Error(), "; stop: ") {
+		t.Fatalf("a failed shell and stop: %v", err)
+	}
+	t.Setenv("FAKE_FAIL", "")
+	_ = os.Truncate(log, 0)
+	_, err := l.Start(context.Background(), "x", Workload{Name: "exec"}, &tm)
+	if err == nil || !strings.Contains(err.Error(), `"sandbox-bench" is Running, not Stopped`) {
+		t.Fatalf("a running VM: %v", err)
+	}
+	if b := ran(log); b != listCall {
+		t.Fatalf("a running VM: limactl ran %q", b)
 	}
 }
 
