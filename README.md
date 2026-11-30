@@ -6,7 +6,9 @@
 
 A reproducible benchmark of sandbox cold start and density. It covers runc, crun, gVisor, Firecracker boot and snapshot restore, and a full VM, all driven by one harness and judged by one definition of ready.
 
-Every number on this page comes from a command and raw data under [`results/`](results/). The first run is on an Apple M5 Pro inside a nested Lima VM, so **compare ratios, not absolute times** (see [Caveats](#caveats)).
+Every number on this page comes from a command and raw data under [`results/`](results/README.md), which lists every run. The first run is on an Apple M5 Pro inside a nested Lima VM, so **compare ratios, not absolute times** (see [Caveats](#caveats)).
+
+More: the [results index](results/README.md), [status](STATUS.md), [decisions](DECISIONS.md) and the [roadmap](#roadmap).
 
 ## Status
 

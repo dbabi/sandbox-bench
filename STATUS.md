@@ -1,6 +1,6 @@
 # Status
 
-As of 2026-11-30, at 1581c29.
+As of 2026-11-30, at cb2b5cf.
 
 ## Works
 
@@ -12,7 +12,7 @@ As of 2026-11-30, at 1581c29.
   - a full Lima VM
 
   Timeouts count as censored samples. `density -ksm` measures density with KSM page merging.
-- **Runs.** `results/2026-11-29-m5-nested/` is the full matrix on an M5 Pro with nested virtualization. Focused runs from 2026-11-30 add the Firecracker exec rerun, seccomp, userfaultfd, KSM, vsock and off-CPU flame graphs. When the VM dies, `hack/bench-resume.sh` restarts it, and `bench.sh` resumes the run block by block.
+- **Runs.** `results/2026-11-29-m5-nested/` is the full matrix on an M5 Pro with nested virtualization. Focused runs from 2026-11-30 add the Firecracker exec rerun, seccomp, userfaultfd, KSM, vsock and off-CPU flame graphs. When the VM dies, `hack/bench-resume.sh` restarts it, and `bench.sh` resumes the run block by block. [`results/README.md`](results/README.md) lists every run, with its commit and state.
 - **Checks.** `hack/check.sh` passes, and CI runs it on every PR: unit tests on arm64 and amd64, plus lint. `bench.yml` runs the container rows every Monday on a GitHub arm64 runner. The root-only integration test passes in the VM for every runtime.
 - **Process.** Every change goes through an issue and a squash-merged PR. `main` requires the `test` and `lint` checks.
 
