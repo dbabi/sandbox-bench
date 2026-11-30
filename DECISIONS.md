@@ -16,8 +16,8 @@ Each entry: what was decided, and why. Newest last.
 4. **Images are `python:3.12-slim` and `node:22-slim`, pulled with skopeo and unpacked with umoci, with their digests recorded in `env.json`.**
    They are small, common and pinned by digest per run. No Docker daemon is needed in the VM.
 
-5. **Lima VM with `vmType: vz` and `nestedVirtualization: true`, 4 vCPUs, 6 GiB, and only this repo mounted.**
-   This follows the brief's limits. Mounting only the repo keeps everything in the VM away from agentbox and the rest of `$HOME`. The SSH port is pinned to 18110 and all guest port forwards are disabled, so nothing lands on the ports agentbox uses.
+5. **Lima VM with `vmType: vz` and `nestedVirtualization: true`, 4 vCPUs and 6 GiB. Only this repo is mounted: read-only at `/bench`, with `results/` writable at `/bench/results`.**
+   Root in the VM can write run results. It cannot write `.git`, or the scripts and code the Mac runs, or anything else in `$HOME` ([#4](https://github.com/dbabi/sandbox-bench/issues/4)). The SSH port is pinned to 18110. Guest port forwards are ignored for every address and for both TCP and UDP, so the VM never opens a port on the Mac.
 
 6. **Nested KVM works on the M5: Firecracker v1.18 boots inside the Lima VM, and runsc's KVM platform runs.** Both are therefore measured, as `firecracker`, `firecracker-restore` and `runsc-kvm`.
 
@@ -63,3 +63,15 @@ Each entry: what was decided, and why. Newest last.
 ## 2026-11-30
 
 21. **Firecracker's exec mark is a real `fork` and `exec`.** `sb-init` runs `/bin/echo SB_READY`, so the guest pays one process start, as `runc exec /bin/true` does ([#9](https://github.com/dbabi/sandbox-bench/issues/9)). The main 2026-11-29 run used the shell's built-in `echo`. Its Firecracker exec row is replaced by a focused rerun that interleaves runc, crun and Firecracker, so the ratio comes from one session.
+
+22. **The report counts a start that times out as slower than every finished start.** A timeout is a censored sample, not a missing one, so dropping it would make the slowest runtime look faster. Percentiles that fall on a timeout print as `> <timeout>`, and the ratio as `> <timeout / baseline>`. Starts that fail for other reasons stay out of the percentiles and are counted in their own column.
+
+23. **The Lima driver starts only an instance that `limactl list` shows** ([#3](https://github.com/dbabi/sandbox-bench/issues/3)). `limactl start` of a missing name creates a VM from Lima's default template, which mounts the whole home directory. A failed start or shell stops the VM, so the next sample starts from a stopped VM, and error text in records shows the home directory as `~`.
+
+24. **Provisioning pins and verifies everything it measures** ([#8](https://github.com/dbabi/sandbox-bench/issues/8)). That covers:
+    - checksums for every download
+    - images by digest
+    - exact, held runc and crun versions
+    - FlameGraph at a fixed commit
+
+    Each step builds aside and is stamped only once it is done, so an interrupted run is redone, not trusted. unattended-upgrades and the apt-daily timers are masked, because an upgrade during a run would change what is measured. One already did, between the two runs: the VM kernel moved from 6.8.0-147 to 6.8.0-151.

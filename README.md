@@ -41,7 +41,7 @@ From [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/): an Apple 
 | Firecracker 1.18, cold boot | 1,720 (2,031)¹ | 3,648 (5,786) | – | 33.2× |
 | Lima VM (`limactl start`) | 31,658 (35,960) | – | – | – |
 
-¹ From a later focused run, [`2026-11-30-m5-nested-fc-exec`](results/2026-11-30-m5-nested-fc-exec/report.md), with 30 samples each, interleaved. In it the guest init forks `/bin/echo` ([#9](https://github.com/dbabi/sandbox-bench/issues/9)); in the main run it used a shell built-in. runc and crun measured 45.5 and 12.9 ms in that run, the same as in the main run.
+¹ From a later focused run, [`2026-11-30-m5-nested-fc-exec`](results/2026-11-30-m5-nested-fc-exec/report.md), with 30 samples each, interleaved. In it the guest init forks `/bin/echo` ([#9](https://github.com/dbabi/sandbox-bench/issues/9)); in the main run it used a shell built-in. runc and crun measured 45.5 and 12.9 ms in that run, the same as in the main run. The VM kernel had moved from 6.8.0-147 to 6.8.0-151 between the two runs, through an unattended upgrade that provisioning now blocks ([#8](https://github.com/dbabi/sandbox-bench/issues/8)). Both versions are in each run's `env.json`.
 
 - **Snapshot restore beats cold boot by 24×** for a Python REPL: 150 ms against 3,648 ms. That is within 1.4× of a fresh runc container (110 ms).
 - **crun is 3.6× faster than runc to first exec** (12.3 ms against 44.7 ms). runc's `delete --force` takes 107 ms against crun's 13 ms. Most of that is a fixed 100 ms wait in runc's force-kill path.
@@ -98,13 +98,22 @@ Agent sandboxes start constantly and mostly sit idle, so two numbers decide what
 On an Apple silicon Mac with an M3 or later and macOS 15 or later (for nested virtualization), with Lima and Go 1.26 installed. The VM takes 4 vCPUs and 6 GiB.
 
 ```sh
-hack/vm.sh                                                        # create and start the VM, mounting this checkout at /bench
-limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned runc, crun, gVisor, Firecracker, images, guest kernel
+hack/vm.sh                                                        # create and start the VM: this checkout read-only at /bench, results/ writable at /bench/results
+limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned and checksum-verified runc, crun, gVisor, Firecracker, images, guest kernel
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bin/sbbench-linux-arm64 ./cmd/sbbench
-limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-run quick   # smoke run, about 10 minutes
+limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-smoke quick   # smoke run, about 10 minutes
 ```
 
-The full matrix is `bench.sh my-run` (about 2 hours). Then run `flame.sh my-run` in the VM, and `hack/lima-baseline.sh my-run` on the Mac. **`lima-baseline.sh` stops and restarts the bench VM five times.**
+For the full matrix (about 2 hours), start the load logger on the Mac first, then run the matrix under a new name:
+
+```sh
+mkdir -p results/my-run && hack/hostload.sh results/my-run/hostload.txt &     # on the Mac: macOS load every 15 s until the run finishes
+limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-run
+limactl shell sandbox-bench -- sudo /bench/hack/flame.sh my-run
+hack/lima-baseline.sh my-run                                                  # on the Mac
+```
+
+**`lima-baseline.sh` stops and restarts the bench VM five times.** `bench.sh` refuses a run name that already has results, so two runs never merge. `sudo SANDBOX_BENCH_APPEND=1 /bench/hack/bench.sh my-run` adds to an existing run on purpose.
 
 Single experiments, in the VM as root:
 

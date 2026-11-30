@@ -2,22 +2,24 @@
 
 ## Works
 
-- **VM.** The Lima VM (vz, nested virtualization, 4 vCPUs, 6 GiB) comes up with `hack/vm.sh`. `hack/provision.sh` provisions it with pinned runc, crun, gVisor and Firecracker builds and images.
+- **VM.** `hack/vm.sh` creates the Lima VM (vz, nested virtualization, 4 vCPUs, 6 GiB). It mounts the checkout read-only and `results/` writable. `hack/provision.sh` installs pinned, checksum-verified runc, crun, gVisor and Firecracker builds and images.
 - **Harness.** `sbbench` times startup phases and measures density for:
   - runc and crun
   - runsc, on both the systrap and KVM platforms
   - Firecracker cold boot and snapshot restore
   - a full Lima VM
-- **The first full run:** [`results/2026-11-29-m5-nested/`](results/2026-11-29-m5-nested/), an M5 Pro with nested virtualization. It holds the latency matrix, density for six runtimes, flame graphs for five, a KVM-exit trace, nested syscall probes and the Lima baseline.
-- **Checks.** `hack/check.sh` passes: gofmt, go vet, `go test -race`, shellcheck and docs-lint. A root-only integration test passes in the VM for every runtime.
-- **CI.** CI runs unit tests on arm64 and amd64, plus lint.
+
+  Timeouts count as censored samples.
+- **Runs.** `results/2026-11-29-m5-nested/` is the full matrix on an M5 Pro with nested virtualization. `results/2026-11-30-m5-nested-fc-exec/` reruns Firecracker's first exec as a real process.
+- **Checks.** `hack/check.sh` passes, and CI runs it on every PR: unit tests on arm64 and amd64, plus lint. The root-only integration test passes in the VM for every runtime.
+- **Process.** Every change goes through an issue and a squash-merged PR. `main` requires the `test` and `lint` checks.
 
 ## Next
 
-1. Bare-metal x86 runs on a spare PC.
-2. Root-cause the nested syscall cost (see the README's Caveats).
-3. Container benchmark runs in CI.
+1. Bare-metal x86 runs ([#12](https://github.com/dbabi/sandbox-bench/issues/12)).
+2. Root-cause the nested syscall cost ([#13](https://github.com/dbabi/sandbox-bench/issues/13)).
+3. Show `stop_err` and `teardown_overlap` in the report, and fix the density memory views ([#11](https://github.com/dbabi/sandbox-bench/issues/11)).
 
 ## Blocked / needs the owner
 
-- The bare-metal x86 runs need the spare PC set up.
+- The bare-metal x86 runs need the spare PC set up ([#12](https://github.com/dbabi/sandbox-bench/issues/12)).
