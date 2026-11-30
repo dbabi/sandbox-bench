@@ -1,0 +1,6 @@
+# Tests the CI go test may skip: "<package> <test>", where a trailing * matches any rest of the line.
+# ci.yml fails on any other skip, so a test that starts skipping (a tool missing from the runner, say) shows up.
+# Each line says why. The format and the checker, hack/ciskips, come from agentbox.
+
+# need root and a provisioned VM, with SANDBOX_BENCH_INTEGRATION=1: README.md, Development
+github.com/dbabi/sandbox-bench/internal/sandbox TestIntegration*
