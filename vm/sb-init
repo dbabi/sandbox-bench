@@ -1,6 +1,6 @@
 #!/bin/sh
 # Firecracker guest init for sandbox-bench. The kernel command line picks the workload:
-#   sb.workload=exec    print SB_READY from a user process, then idle
+#   sb.workload=exec    run /bin/echo SB_READY (a real fork and exec, like `runc exec`), then idle
 #   sb.workload=python  start a Python REPL on the console (the harness sends a probe line)
 mount -t proc proc /proc
 mount -t sysfs sys /sys
@@ -14,5 +14,5 @@ stty -echo 2>/dev/null
 echo SB_BOOTED
 case $w in
   python) exec python3 -u -i -q ;;
-  *) echo SB_READY; while :; do sleep 3600; done ;;
+  *) /bin/echo SB_READY; while :; do sleep 3600; done ;;
 esac

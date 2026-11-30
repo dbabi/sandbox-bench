@@ -1,0 +1,15 @@
+# sandbox-bench focused run 2026-11-30-m5-nested-fc-exec (issue #9: Firecracker exec now forks /bin/echo), started 2026-11-30T15:16:08Z
+# sha256 84825cbbfd09bf271754be36854fa36a583d81c38564da8841b4c7b40fffaf29  /tmp/sbbench-fcexec
+# sha256 8d387d3a8309b35fda99dbb76ef05f04d3f7f508d1feb1e543567dce4ebbb017  /bench/vm/sb-init
+/tmp/sbbench-fcexec env > /bench/results/2026-11-30-m5-nested-fc-exec/env.json
+/tmp/sbbench-fcexec run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime runc -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime crun -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec run -runtime firecracker -workload exec -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl
+/tmp/sbbench-fcexec report /bench/results/2026-11-30-m5-nested-fc-exec/latency.jsonl > /bench/results/2026-11-30-m5-nested-fc-exec/report.md
+# finished 2026-11-30T15:17:12Z status=0
