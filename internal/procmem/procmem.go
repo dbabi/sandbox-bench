@@ -195,6 +195,22 @@ func CgroupCurrentKiB(dir string) (int64, error) {
 	return v / 1024, nil
 }
 
+// CgroupFaults reads pgfault and pgmajfault from memory.stat of a cgroup v2 directory:
+// the page faults on the memory of the processes in it and its child cgroups since it was
+// made, and how many of those read the page from a file or swap. The kernel folds new
+// counts in lazily, so a read can trail by up to about 128 per CPU (mem_cgroup_flush_stats,
+// Linux 6.8).
+func CgroupFaults(dir string) (pgfault, pgmajfault int64, err error) {
+	stat := filepath.Join(dir, "memory.stat") // "key value" lines, as in meminfo
+	if pgfault, err = meminfoField(stat, "pgfault"); err != nil {
+		return 0, 0, err
+	}
+	if pgmajfault, err = meminfoField(stat, "pgmajfault"); err != nil {
+		return 0, 0, err
+	}
+	return pgfault, pgmajfault, nil
+}
+
 // CgroupPids lists the pids in dir and all its child cgroups.
 func CgroupPids(dir string) ([]int, error) {
 	var pids []int

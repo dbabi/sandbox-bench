@@ -72,6 +72,18 @@ type Record struct {
 	// overlapped this start. A timed-out start is torn down at its deadline, after this
 	// start finished, so it is not counted.
 	TeardownOverlap int `json:"teardown_overlap,omitempty"`
+	// PagesServed, PgFault and PgMajFault are read as soon as a start succeeds, before Stop
+	// removes the sandbox's cgroup. PagesServed counts the guest pages the harness copied in
+	// through userfaultfd (sandbox.PageServer, as in firecracker-restore-uffd).
+	PagesServed int64 `json:"pages_served,omitempty"`
+	// PgFault and PgMajFault are pgfault and pgmajfault of the sandbox's own cgroup
+	// (procmem.CgroupFaults). For a Firecracker restore with the File backend, PgFault
+	// includes KVM's faults on guest memory, and PgMajFault those that missed the page cache.
+	// With Uffd, the kernel does not count those faults, since KVM's retry finds the served
+	// page mapped; PagesServed counts their pages instead. PgFault is not a page count: a
+	// read fault on a file can map the cached pages around it too.
+	PgFault    int64 `json:"pgfault,omitempty"`
+	PgMajFault int64 `json:"pgmajfault,omitempty"`
 }
 
 // RunConfig configures a latency run.
@@ -152,6 +164,12 @@ func Run(ctx context.Context, h Host, cfg RunConfig, out io.Writer) (failed Fail
 					return
 				}
 				sbs[slot] = sb
+				if ps, ok := sb.(sandbox.PageServer); ok {
+					recs[slot].PagesServed = ps.PagesServed()
+				}
+				if dir := sb.CgroupDir(); dir != "" {
+					recs[slot].PgFault, recs[slot].PgMajFault, _ = procmem.CgroupFaults(dir)
+				}
 			})
 		}
 		wg.Wait()
