@@ -3,7 +3,8 @@
 # Prints file:line: rule for each problem.
 # Usage: hack/docs-lint.sh [file ...]
 # With no files it checks the pages STYLE.md covers, plus every tracked file under results/.
-# A file under results/ gets only the private rules, and a .gz file is checked decompressed.
+# A file under results/ gets only the private rules, except the index, results/README.md.
+# A .gz file is checked decompressed.
 # Adapted from agentbox's hack/docs-lint.sh (github.com/dbabi/agentbox, Apache-2.0).
 # These are regression guards: they catch known jargon, private strings and broken links, not bad prose.
 set -u
@@ -81,6 +82,7 @@ links() {
 for f do
 	[ -f "$f" ] || continue
 	case $f in
+	results/README.md | */results/README.md) check "$f" all; links "$f" ;; # the index is a doc
 	results/* | */results/*) check "$f" private ;;
 	*) check "$f" all; links "$f" ;;
 	esac
