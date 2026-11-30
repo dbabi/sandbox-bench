@@ -22,6 +22,10 @@ type Workload struct {
 	// Probe is written to the sandbox's stdin; Marker on stdout means the REPL ran it.
 	Probe  string
 	Marker string
+	// Seccomp names the seccomp profile OCI bundles get: "" for none, "default" for Docker's.
+	// runc and crun install it as a host seccomp filter. runsc enforces it inside its Sentry
+	// instead, and the VM runtimes have no bundle.
+	Seccomp string
 }
 
 // Workloads returns the standard workloads for container runtimes.

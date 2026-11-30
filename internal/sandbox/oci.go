@@ -58,7 +58,7 @@ func (o *OCI) Start(ctx context.Context, id string, w Workload, tm *Timer) (_ Sa
 	bundle := filepath.Join(o.BundleDir, id)
 	if err := oci.WriteBundle(bundle, oci.Options{
 		Rootfs: w.Rootfs, Args: w.Args, Env: w.Env, Hostname: id,
-		CgroupsPath: "/" + o.CgroupName + "/" + id,
+		CgroupsPath: "/" + o.CgroupName + "/" + id, Seccomp: w.Seccomp,
 	}); err != nil {
 		return nil, err
 	}
