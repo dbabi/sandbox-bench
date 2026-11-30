@@ -4,13 +4,14 @@
 # It needs bin/sbbench-linux-arm64, runc, crun and runsc on PATH, and the images where
 # hack/provision.sh puts them. It writes <out-dir>/: raw JSONL, the exact commands, env.json and report.md.
 # runc, crun and runsc take turns in blocks of 10 starts, each after one unrecorded warmup start, as in
-# bench.sh. Two rounds give each runtime 20 recorded starts per workload. Firecracker needs KVM, so it
+# bench.sh. Two rounds give each runtime 20 recorded warm starts per workload (exec, python, node),
+# plus 5 cold starts and one burst of 10 for exec and python. Firecracker needs KVM, so it
 # is not run here; commands.txt records whether the machine has /dev/kvm.
 set -euo pipefail
 dir=${1:?usage: ci-bench.sh <out-dir>}
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 B=$root/bin/sbbench-linux-arm64
-ROUNDS=2 BLOCK=10 D_MAX=20
+ROUNDS=2 BLOCK=10 COLD=5 D_MAX=20
 RUNTIMES=(runc crun runsc)
 
 # -out appends, so a used directory would merge two runs.
@@ -57,10 +58,18 @@ echo "# kvm: $kvm" >> "$CMDS"
 run_to "$OUT/env.json" "$B" env
 
 for ((r = 0; r < ROUNDS; r++)); do
-  for w in exec python; do
+  for w in exec python node; do
     for rt in "${RUNTIMES[@]}"; do
       run "$B" run -runtime "$rt" -workload "$w" -n "$BLOCK" -warmup 1 -timeout 180s -out "$OUT/latency.jsonl"
     done
+  done
+done
+
+# Cold page cache (drop_caches before every start) and bursts of 10, as bench.sh does them.
+for w in exec python; do
+  for rt in "${RUNTIMES[@]}"; do
+    run "$B" run -runtime "$rt" -workload "$w" -n "$COLD" -warmup 0 -cold -timeout 180s -out "$OUT/latency.jsonl"
+    run "$B" run -runtime "$rt" -workload "$w" -n 1 -warmup 0 -parallel 10 -timeout 180s -out "$OUT/latency.jsonl"
   done
 done
 

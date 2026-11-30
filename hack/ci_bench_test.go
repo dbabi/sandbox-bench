@@ -45,14 +45,22 @@ func (c *ciBench) start(t *testing.T, out string, env ...string) *proc {
 }
 
 // ciCalls is the matrix ci-bench.sh runs, as sbbench calls: two rounds in which runc, crun and runsc
-// take turns, 10 starts at a time, so each has 20 recorded starts per workload; then density and the report.
+// take turns, 10 starts at a time, so each has 20 recorded warm starts per workload; then cold starts
+// and one burst of 10 for exec and python; then density and the report.
 func ciCalls(bin, out string) []string {
 	calls := []string{bin + " env"}
 	for range 2 {
-		for _, w := range []string{"exec", "python"} {
+		for _, w := range []string{"exec", "python", "node"} {
 			for _, rt := range []string{"runc", "crun", "runsc"} {
 				calls = append(calls, fmt.Sprintf("%s run -runtime %s -workload %s -n 10 -warmup 1 -timeout 180s -out %s/latency.jsonl", bin, rt, w, out))
 			}
+		}
+	}
+	for _, w := range []string{"exec", "python"} {
+		for _, rt := range []string{"runc", "crun", "runsc"} {
+			calls = append(calls,
+				fmt.Sprintf("%s run -runtime %s -workload %s -n 5 -warmup 0 -cold -timeout 180s -out %s/latency.jsonl", bin, rt, w, out),
+				fmt.Sprintf("%s run -runtime %s -workload %s -n 1 -warmup 0 -parallel 10 -timeout 180s -out %s/latency.jsonl", bin, rt, w, out))
 		}
 	}
 	for _, rt := range []string{"runc", "crun", "runsc"} {
