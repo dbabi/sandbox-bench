@@ -1,18 +1,18 @@
 # Status
 
-As of 2026-12-01, at 14b5249.
+As of 2026-12-01, at 6da7e2a.
 
 ## Works
 
 - **VM.** `hack/vm.sh` creates the Lima VM (vz, nested virtualization, 4 vCPUs, 6 GiB). It mounts the checkout read-only and `results/` writable. One measuring run at a time holds a lock in it, and the Mac-side scripts keep the Mac awake. `hack/provision.sh` installs pinned, checksum-verified runc, crun, gVisor and Firecracker builds and images.
 - **Harness.** `sbbench` times startup phases and measures density for:
-  - runc and crun, optionally with Docker's default seccomp profile, with two syscall-loop workloads that price it per call, and `sbbench filter`, which reads the compiled filter's size
+  - runc and crun, optionally with Docker's default seccomp profile, with two syscall-loop workloads that price it per call, and `sbbench filter`, which reads the compiled filter and finds each call's path through it
   - runsc, on both the systrap and KVM platforms
   - Firecracker cold boot, snapshot restore from a file or through userfaultfd, and a guest over vsock with or without a serial console
   - a full Lima VM
 
   Timeouts count as censored samples. `density -ksm` measures density with KSM page merging.
-- **Runs.** `results/2026-11-29-m5-nested/` is the full matrix on an M5 Pro with nested virtualization. Focused runs from 2026-11-30 add the Firecracker exec rerun, seccomp, userfaultfd, KSM, vsock and off-CPU flame graphs. Three from 2026-12-01 price the seccomp profile per call, with and without the BPF program running. When the VM dies, `hack/bench-resume.sh` restarts it, and `bench.sh` resumes the run block by block. [`results/README.md`](results/README.md) lists every run, with its commit and state.
+- **Runs.** `results/2026-11-29-m5-nested/` is the full matrix on an M5 Pro with nested virtualization. Focused runs from 2026-11-30 add the Firecracker exec rerun, seccomp, userfaultfd, KSM, vsock and off-CPU flame graphs. Four from 2026-12-01 price the seccomp profile per call, with and without the BPF program running, and trace each call's path through the filter. When the VM dies, `hack/bench-resume.sh` restarts it, and `bench.sh` resumes the run block by block. [`results/README.md`](results/README.md) lists every run, with its commit and state.
 - **Checks.** `hack/check.sh` passes, and CI runs it on every PR: unit tests on arm64 and amd64, plus lint, and every Tuesday as well. CI also runs the root-only integration tests on both runners, and `bench.yml` runs the container rows on an arm64 runner every Monday and on code PRs. CI fails on a test skip that `hack/testdata/ci-skips.txt` does not list, and on a PR that changes a committed run. Every committed `report.md` matches its data.
 - **Process.** Every change goes through an issue and a squash-merged PR. `main` requires the `test` and `lint` checks.
 
