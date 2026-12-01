@@ -1,0 +1,64 @@
+limactl shell sandbox-bench -- sudo /bench/hack/provision.sh  > provision.txt 2>&1  # provision, from the macOS host at c1c2277
+limactl shell sandbox-bench -- sudo /bench/results/2026-12-01-m5-nested-seccomp-path/run.sh  > run-output.txt 2>&1  # run, from the macOS host at c1c2277
+# seccomp path run started 2026-12-01T04:26:27Z
+# /tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 86c15cfac3c1254e9dfddae7d2f75c1a8e1cb20194623198522698206889cebe  /tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64
+# sha256 02b8a26437ce4ef3ecef7b5068d200e0eca9d8e7f52c922b4ddc7e46e5e15cd3  /bench/results/2026-12-01-m5-nested-seccomp-path/run.sh
+# sha256 88526089c5f9b4c5b73ec6d26efb9bf0f11d800b21344cb3c4533a8207a5849b  /var/lib/sandbox-bench/images/getppid/rootfs/sb-getppid
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 env > /bench/results/2026-12-01-m5-nested-seccomp-path/env.json
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 filter -runtime runc -out /bench/results/2026-12-01-m5-nested-seccomp-path/filter.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 filter -runtime runc -seccomp default -dump /bench/results/2026-12-01-m5-nested-seccomp-path/runc-filter.txt -out /bench/results/2026-12-01-m5-nested-seccomp-path/filter.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 filter -runtime crun -out /bench/results/2026-12-01-m5-nested-seccomp-path/filter.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 filter -runtime crun -seccomp default -dump /bench/results/2026-12-01-m5-nested-seccomp-path/crun-filter.txt -out /bench/results/2026-12-01-m5-nested-seccomp-path/filter.jsonl
+# round 1
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 2
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 3
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 4
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 5
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 6
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 7
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 8
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 9
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+# round 10
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl
+/tmp/sandbox-bench-sc.S2z7Bi/sbbench-linux-arm64 report /bench/results/2026-12-01-m5-nested-seccomp-path/latency.jsonl > /bench/results/2026-12-01-m5-nested-seccomp-path/report.md
+# finished 2026-12-01T04:40:13Z status=0

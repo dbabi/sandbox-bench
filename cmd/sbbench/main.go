@@ -256,12 +256,13 @@ func cmdGuestExec(ctx context.Context, args []string, stdout, stderr io.Writer) 
 
 // cmdFilter starts one sandbox with the bundle that run would give it, and writes one record
 // with the instruction count of each seccomp filter that the sandbox's init runs under, oldest
-// first. runc and crun compile the profile with libseccomp themselves, so the two can differ.
+// first, and the path that the getppid and personality loops' calls take through them. runc and crun compile the profile with libseccomp themselves, so the two can differ.
 func cmdFilter(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("filter", flag.ExitOnError)
 	var c common
 	c.register(fs)
 	c.seccompFlag(fs)
+	dump := fs.String("dump", "", "also write each filter's program here, one instruction per line")
 	_ = fs.Parse(args)
 	if c.runtime != "runc" && c.runtime != "crun" {
 		return fmt.Errorf("filter reads the host seccomp filters that runc or crun install, not %q's", c.runtime)
@@ -278,31 +279,76 @@ func cmdFilter(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	var sizes []int
+	var progs [][]sockFilter
 	var status map[string]string
 	if pids := sb.Pids(); len(pids) == 0 {
 		err = errors.New("filter: the sandbox has no process")
 	} else {
 		pid := slices.Min(pids) // the init, which every process in it forks from
-		if sizes, err = readFilters(pid); err == nil {
+		if progs, err = readFilters(pid); err == nil {
 			status, err = readStatus(pid)
 		}
 	}
 	if err = errors.Join(err, sb.Stop(context.WithoutCancel(ctx))); err != nil {
 		return err
 	}
-	total := 0
-	for _, n := range sizes {
-		total += n
+	if *dump != "" {
+		if err := dumpFilters(*dump, progs); err != nil {
+			return err
+		}
+	}
+	sizes, total := []int{}, 0
+	for _, p := range progs {
+		sizes = append(sizes, len(p))
+		total += len(p)
+	}
+	calls, err := callPaths(progs, probeCalls())
+	if err != nil {
+		return err
 	}
 	// setup's writer adds "seccomp" when -seccomp is set, as it does to run's records.
 	return json.NewEncoder(out).Encode(map[string]any{"kind": "seccomp_filter", "runtime": rt.Name(),
-		"workload": w.Name, "filters": sizes, "instructions": total, "status": status})
+		"workload": w.Name, "filters": sizes, "instructions": total, "calls": calls, "status": status})
 }
 
-// readFilters is filterSizes, and readStatus is procStatus, as variables so tests can run
+// callPaths runs every filter on each call, as the kernel does when its action cache has no
+// answer, and returns the action that wins and how many instructions ran in all. Like
+// seccomp_run_filters, it starts from the newest filter and keeps a result only when its action
+// value is lower, so on a tie the newest filter's value, errno and all, wins. progs is oldest
+// first, as filterPrograms returns it. With no filter a call is allowed in 0 instructions.
+func callPaths(progs [][]sockFilter, calls map[string]seccompData) (map[string]any, error) {
+	out := map[string]any{}
+	for name, d := range calls {
+		ret, steps := uint32(0x7fff0000), 0
+		for i := len(progs) - 1; i >= 0; i-- {
+			r, n, err := runBPF(progs[i], d)
+			if err != nil {
+				return nil, fmt.Errorf("filter %d on %s: %w", i, name, err)
+			}
+			steps += n
+			if int32(r&0xffff0000) < int32(ret&0xffff0000) {
+				ret = r
+			}
+		}
+		out[name] = map[string]any{"action": seccompAction(ret), "steps": steps}
+	}
+	return out, nil
+}
+
+// dumpFilters writes each filter's program, one instruction per line.
+func dumpFilters(path string, progs [][]sockFilter) error {
+	var b strings.Builder
+	for i, p := range progs {
+		for pc, ins := range p {
+			fmt.Fprintf(&b, "filter %d pc %d: code 0x%04x jt %d jf %d k 0x%08x\n", i, pc, ins.Code, ins.Jt, ins.Jf, ins.K)
+		}
+	}
+	return os.WriteFile(path, []byte(b.String()), 0o644)
+}
+
+// readFilters is filterPrograms, and readStatus is procStatus, as variables so tests can run
 // cmdFilter without ptrace or the sandbox's /proc.
-var readFilters, readStatus = filterSizes, procStatus
+var readFilters, readStatus = filterPrograms, procStatus
 
 // procStatus returns the lines of /proc/<pid>/status that say how seccomp and the kernel's
 // speculation mitigations treat the process. A seccomp filter can turn on the speculative store
