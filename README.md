@@ -174,10 +174,10 @@ limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned and c
 limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-smoke quick   # smoke run, about 10 minutes
 ```
 
-For the full matrix (about 2 hours), start the load logger on the Mac first, then run the matrix under a new name:
+For the full matrix (about 2 hours), keep the Mac on AC power with the lid open. Start the load logger on the Mac first, then run the matrix under a new name. Only one measuring run may use the VM at a time: `bench.sh` and `flame.sh` hold a lock in it, and refuse to start while another run holds it.
 
 ```sh
-mkdir -p results/my-run && hack/hostload.sh results/my-run/hostload.txt &     # on the Mac: macOS load every 15 s until the run finishes
+mkdir -p results/my-run && hack/hostload.sh results/my-run/hostload.txt &     # on the Mac: load, free memory and other VMs every 15 s until the run finishes; keeps the Mac awake
 limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-run
 limactl shell sandbox-bench -- sudo /bench/hack/flame.sh my-run
 hack/lima-baseline.sh my-run                                                  # on the Mac
@@ -265,7 +265,7 @@ The integration test starts every runtime for real. It needs root, in the provis
 
 ```sh
 GOOS=linux GOARCH=arm64 go test -c -o bin/sandbox.test ./internal/sandbox    # on the Mac
-SANDBOX_BENCH_INTEGRATION=1 /bench/bin/sandbox.test -test.run Integration -test.v   # in the VM, as root
+sudo flock -n /run/sandbox-bench.lock env SANDBOX_BENCH_INTEGRATION=1 /bench/bin/sandbox.test -test.run Integration -test.v   # in the VM; refused while a run holds it
 ```
 
 Every change starts with an issue and lands through a pull request. The rules are in [AGENTS.md](AGENTS.md), and docs follow [docs/STYLE.md](docs/STYLE.md). Pip, the mascot, has its own page: [mascot/README.md](mascot/README.md).

@@ -10,8 +10,9 @@ import (
 )
 
 // fakeLimaBaseline is limactl, git, go and sysctl for lima-baseline.sh. limactl's list -q
-// prints $FAKE_VMS, its status is $FAKE_STATUS, and its stop exits $FAKE_STOP_RC. go build
-// writes a bin/sbbench that logs its run and writes one record.
+// prints $FAKE_VMS, its status is $FAKE_STATUS, its stop exits $FAKE_STOP_RC, and its shell,
+// the lock check, exits $FAKE_LOCK_RC. go build writes a bin/sbbench that logs its run and
+// writes one record.
 var fakeLimaBaseline = map[string]string{
 	"limactl": `#!/bin/sh
 echo "limactl $*" >> "$FAKE_STATE/calls"
@@ -19,6 +20,7 @@ case "$1 $2" in
 "list -q") printf '%s\n' $FAKE_VMS ;;
 "list --format") echo "$FAKE_STATUS" ;;
 "stop "*) exit "${FAKE_STOP_RC:-0}" ;;
+"shell "*) exit "${FAKE_LOCK_RC:-0}" ;; # sudo flock -n /run/sandbox-bench.lock true
 esac
 `,
 	"git": "#!/bin/sh\necho abc1234\n",
@@ -33,37 +35,41 @@ chmod +x bin/sbbench
 }
 
 // TestLimaBaseline covers the four VM states that PR #21 tried by hand: missing, Stopped,
-// Running, and Running with a stop that fails.
+// Running, and Running with a stop that fails. A Running VM whose measuring lock is held is
+// left alone.
 func TestLimaBaseline(t *testing.T) {
 	const sbRun = "bin/sbbench run -runtime lima -workload exec -n 5 -warmup 0 -timeout 300s -out results/r/lima.jsonl"
+	const status, shell = "limactl list --format {{.Status}} sandbox-bench", "limactl shell sandbox-bench -- sudo flock -n /run/sandbox-bench.lock true"
+	const build = "go build -ldflags -X main.commit=abc1234 -o bin/sbbench ./cmd/sbbench"
+	sb := "sbbench " + sbRun[len("bin/sbbench "):]
 	for _, c := range []struct {
-		name, vms, status, stopRC string
-		code                      int
-		calls                     []string // after the list calls
+		name, vms, status, stopRC, lockRC string
+		code                              int
+		calls                             []string // after limactl list -q
 	}{
-		{"missing", "other", "", "", 1, nil},
-		{"stopped", "sandbox-bench", "Stopped", "", 0, []string{"sbbench " + sbRun[len("bin/sbbench "):]}},
-		{"running", "sandbox-bench", "Running", "", 0, []string{"limactl stop sandbox-bench", "sbbench " + sbRun[len("bin/sbbench "):]}},
-		{"failing stop", "sandbox-bench", "Running", "1", 1, []string{"limactl stop sandbox-bench"}},
+		{"missing", "other", "", "", "", 1, nil},
+		{"stopped", "sandbox-bench", "Stopped", "", "", 0, []string{status, build, status, sb}},
+		{"running", "sandbox-bench", "Running", "", "", 0, []string{status, shell, build, status, "limactl stop sandbox-bench", sb}},
+		{"failing stop", "sandbox-bench", "Running", "1", "", 1, []string{status, shell, build, status, "limactl stop sandbox-bench"}},
+		{"lock held", "sandbox-bench", "Running", "", "1", 1, []string{status, shell}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			root := checkout(t, "lima-baseline.sh")
 			state := t.TempDir()
 			_, path := fakes(t, fakeLimaBaseline)
-			p, code := run(t, []string{path, "FAKE_STATE=" + state, "FAKE_VMS=" + c.vms, "FAKE_STATUS=" + c.status, "FAKE_STOP_RC=" + c.stopRC},
+			p, code := run(t, []string{path, "FAKE_STATE=" + state, "FAKE_VMS=" + c.vms, "FAKE_STATUS=" + c.status, "FAKE_STOP_RC=" + c.stopRC, "FAKE_LOCK_RC=" + c.lockRC},
 				filepath.Join(root, "hack/lima-baseline.sh"), "r")
 			if code != c.code {
 				t.Fatalf("exit %d, want %d\nstderr:\n%s", code, c.code, &p.stderr)
 			}
-			if c.name == "missing" {
-				if !strings.Contains(p.stderr.String(), "no sandbox-bench instance") || exists(filepath.Join(root, "results/r")) {
-					t.Fatalf("a missing VM: stderr %q, and results/r exists: %v", &p.stderr, exists(filepath.Join(root, "results/r")))
+			calls := lines(t, filepath.Join(state, "calls"))
+			want := append([]string{"limactl list -q"}, c.calls...)
+			if refuse := map[string]string{"missing": "no sandbox-bench instance", "lock held": "another measuring run holds the VM"}[c.name]; refuse != "" {
+				if !strings.Contains(p.stderr.String(), refuse) || exists(filepath.Join(root, "results/r")) || strings.Join(calls, "\n") != strings.Join(want, "\n") {
+					t.Fatalf("stderr %q, results/r made: %v, calls %q", &p.stderr, exists(filepath.Join(root, "results/r")), calls)
 				}
 				return
 			}
-			calls := lines(t, filepath.Join(state, "calls"))
-			want := append([]string{"limactl list -q", "go build -ldflags -X main.commit=abc1234 -o bin/sbbench ./cmd/sbbench",
-				"limactl list --format {{.Status}} sandbox-bench"}, c.calls...)
 			if strings.Join(calls, "\n") != strings.Join(want, "\n") {
 				t.Errorf("calls:\n%s\nwant:\n%s", strings.Join(calls, "\n"), strings.Join(want, "\n"))
 			}

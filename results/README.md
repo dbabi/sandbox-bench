@@ -6,7 +6,7 @@ States:
 
 - **published**: the README quotes it.
 - **superseded by** a later run, which the README quotes instead.
-- **partial (ENV: cause, issue)**: the machine stopped the run, not the code. The finished part stays, and none of the missing samples count.
+- **partial (ENV: cause, issue)**: the machine stopped the run, not the code. The finished part stays, and none of the missing samples count. A `# gap` line in a run's `hostload.txt` means the Mac slept during it: that run is partial (ENV: host sleep).
 - **evidence**: it backs a pull request or an issue, and the README quotes none of it.
 
 "Nested Lima VM" is the Lima VM (vz, nested virtualization, 4 vCPUs, 6 GiB) on an Apple M5 Pro with macOS 26. Commit is what the run's `env.json` or `commands.txt` records. Runs from before [#34](https://github.com/dbabi/sandbox-bench/issues/34) record no commit, so some say "not recorded". A sha from a branch build is cited with the pull request whose branch it was on.

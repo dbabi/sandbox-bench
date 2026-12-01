@@ -29,6 +29,14 @@ if [[ ${SANDBOX_BENCH_APPEND:-} != 1 && -n $(find "$OUT" -mindepth 1 -maxdepth 1
   echo "flame.sh: $OUT already has ${mode:+off-CPU }results; use a new run name, or SANDBOX_BENCH_APPEND=1 to add to them" >&2
   exit 1
 fi
+# One measuring run at a time in the VM: bench.sh, flame.sh and the integration test take this
+# lock, and hold it until they exit. A sandbox that outlives its run keeps it held too.
+lock=${SANDBOX_BENCH_LOCK:-/run/sandbox-bench.lock}  # shortcut: the tests point it at a temp file
+exec 9>"$lock"
+if ! flock -n 9; then
+  echo "flame.sh: another measuring run holds the VM ($lock), or a sandbox it started still runs" >&2
+  exit 1
+fi
 mkdir -p "$OUT"
 # Run copies of the binary and the helpers, so a rebuild or an edit on the Mac during the run cannot
 # change them. The profiler output goes in the same directory, which every exit removes.
