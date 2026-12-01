@@ -25,3 +25,7 @@ limactl stop sandbox-bench
 git clone -q . <tmp> && git -C <tmp> checkout -q --detach fdb204c3706e1b4459d556982d56b77a3b72eea4   # a clean tree at the commit above
 (cd <tmp> && go test -count=1 -v -run '^(TestRunsFinished|TestReportsCurrent)$' ./hack) > tests-3.txt
 # finished 2026-12-01T08:51:27Z status=0
+# safety checks, part 4, started 2026-12-01T09:33:23Z, typed on the Mac: no script
+# commit 8f86206, go version go1.26.11 darwin/arm64, on the macOS host
+go test -count=1 -v -run '^TestLimaBaseline$' ./hack > tests-4.txt   # lima-baseline.sh refuses a missing instance, with a fake limactl
+# finished 2026-12-01T09:33:33Z status=0

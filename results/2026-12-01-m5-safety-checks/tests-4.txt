@@ -1,0 +1,14 @@
+=== RUN   TestLimaBaseline
+=== RUN   TestLimaBaseline/missing
+=== RUN   TestLimaBaseline/stopped
+=== RUN   TestLimaBaseline/running
+=== RUN   TestLimaBaseline/failing_stop
+=== RUN   TestLimaBaseline/lock_held
+--- PASS: TestLimaBaseline (8.81s)
+    --- PASS: TestLimaBaseline/missing (0.65s)
+    --- PASS: TestLimaBaseline/stopped (2.61s)
+    --- PASS: TestLimaBaseline/running (4.10s)
+    --- PASS: TestLimaBaseline/failing_stop (1.10s)
+    --- PASS: TestLimaBaseline/lock_held (0.35s)
+PASS
+ok  	github.com/dbabi/sandbox-bench/hack	9.257s
