@@ -169,7 +169,7 @@ Known limits:
 - On a Linux host, once that mode exists ([#90](https://github.com/dbabi/sandbox-bench/issues/90)), the harness runs as root on the host itself, with no VM around it.
 - Some inputs have no checksum. runc and crun are pinned by apt version, and FlameGraph by commit. The other apt packages, such as skopeo and bpftrace, and the Lima base image are not pinned.
 - A pinned upstream release that was bad when it was pinned passes its checksum.
-- On the Mac, the Lima baseline and the `hack/` scripts that drive the VM run as the user. The VM can write `results/`. So root in it could change a run's script there, such as `run.sh`, before the Mac runs it again. It could also add a Go test file there, which `go test ./...` in `hack/check.sh` builds and runs on the Mac ([#103](https://github.com/dbabi/sandbox-bench/issues/103)).
+- On the Mac, the Lima baseline and the `hack/` scripts that drive the VM run as the user. The VM can write `results/`. So root in it could change a run's script there, such as `run.sh`, before the Mac runs it again. It could also add a Go test file there, which `go test -race ./...` in `hack/check.sh` builds and runs on the Mac ([#103](https://github.com/dbabi/sandbox-bench/issues/103)).
 - `bench-resume.sh` starts the VM without checking that it exists. On a Mac without it, Lima would create one from its default template, which mounts the home directory ([#102](https://github.com/dbabi/sandbox-bench/issues/102)). Run `hack/vm.sh` first.
 - Runs and releases are not signed yet, so a forged run can't be told apart.
 - On the Mac, the VM rests on Apple's Hypervisor.framework, which crashes under nested KVM load ([#32](https://github.com/dbabi/sandbox-bench/issues/32)).

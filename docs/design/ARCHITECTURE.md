@@ -249,7 +249,7 @@ sandbox-bench runs trusted workloads, the pinned images, as root, to measure run
 - The runtimes under test are trusted. A hostile workload is out of scope.
 - Releases and runs are not signed yet (#100).
 - `bench-resume.sh` starts the VM without checking that it exists. On a Mac without it, Lima creates one from its default template (#102).
-- The VM can write `results/`. A script there that the Mac runs, such as a run's `run.sh`, could be changed from the VM. A Go test file added there would run on the Mac in `hack/check.sh`'s `go test ./...` (#103).
+- The VM can write `results/`. A script there that the Mac runs, such as a run's `run.sh`, could be changed from the VM. A Go test file added there would run on the Mac in `hack/check.sh`'s `go test -race ./...` (#103).
 - Some inputs have no pin: the apt packages other than runc and crun, and the Lima base image.
 - On the Mac, isolation rests on Apple's Hypervisor.framework, which crashes under nested KVM load (#32). A crash stops the VM. Nothing here shows it can let a guest out.
 - In the planned host mode (#90), the harness runs as root on the host, with no VM around it.
@@ -264,7 +264,7 @@ sandbox-bench runs trusted workloads, the pinned images, as root, to measure run
 | A teardown fails | `stop_err` in the record, and "stop failed" in the report | The start still counts, and its teardown time is left out. The OCI driver falls back to `delete --force`. A sandbox process that survives can keep the measuring lock held, if it inherited the lock's file descriptor. |
 | Density reaches the memory floor | The summary's `stop_reason` | None: that is the measurement. |
 | The Mac sleeps | A `# gap` line in `hostload.txt` | The run is partial (ENV: host sleep); rerun it. |
-| Another run, or a leftover sandbox, holds the VM | `bench.sh` or `flame.sh` refuses to start | Wait, or stop the other run. In the VM as root, delete a leftover OCI sandbox with `<runtime> --root <rundir>/<runtime>/state delete --force <id>`, and kill a leftover `firecracker` process. |
+| Another run, or a leftover sandbox, holds the VM | `bench.sh` or `flame.sh` refuses to start | Wait, or stop the other run. In the VM as root, run `<bin> --root <rundir>/<runtime>/state delete --force <id>` for a leftover OCI sandbox. `<bin>` is the runtime's binary: `runsc` for runsc-kvm. Kill a leftover `firecracker` process. |
 | A run name already has results | `bench.sh` refuses | Use a new name, or `SANDBOX_BENCH_APPEND=1` on purpose. |
 | Provisioning stops halfway | The step has no stamp | Run `provision.sh` again: it redoes every unstamped step. |
 | A pinned download changes upstream | A checksum mismatch stops provisioning | Check the new upstream file, then change the pin on purpose in a pull request. |
@@ -278,7 +278,7 @@ The effort is for one maintainer working with coding agents, from the code and r
 
 | Milestone | Build | Gate, in short | Effort | State |
 |---|---|---|---|---|
-| 1. Harness and nested-M5 results | Harness, drivers, workloads, the nested runs; left: the full matrix at one commit, `Uffd` bursts and density, Firecracker with KSM, `bench-resume.sh`'s instance check | The full matrix at one commit ends cleanly, and every number in README.md and docs/RESULTS.md comes from it or names its run | About 2 days, after #32 | in progress |
+| 1. Harness and nested-M5 results | Harness, drivers, workloads, the nested runs; left: the full matrix at one commit, `Uffd` bursts and density, Firecracker with KSM, `bench-resume.sh`'s instance check | The full matrix at one commit ends cleanly, and every number in README.md and docs/RESULTS.md comes from it or names its run and commit | About 2 days, after #32 | in progress |
 | 2. Install and run anywhere | amd64 pins and a host mode, `sbbench doctor`, timed quickstarts, release builds, KVM rows in CI, Mac scripts out of `results/` | A clean runner reaches a first report in 5 minutes, and a clean Mac in 15 | About 6 days | next |
 | 3. Bare metal and more runtimes | The bare-metal x86 matrix, Kata, the jailer, the seccomp loops on bare metal | The bare-metal matrix ends cleanly, with Kata and jailer rows and a nested-versus-bare-metal table | About 6 days, after the PC | planned |
 | 4. Results others can compare and trust | Schema and `validate`, `compare` with intervals, a repeatability pair, outside results, the nested cost, the critical path | Two runs at one commit agree on every row with 30 or more samples, at a Bonferroni-corrected confidence | About 7 days | planned |
