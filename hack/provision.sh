@@ -28,6 +28,7 @@ STATE=/var/lib/sandbox-bench
 BIN=/usr/local/bin
 SB_INIT=/bench/vm/sb-init
 SB_AGENT=/bench/bin/sb-agent-linux-arm64 # the guest agent, built on the Mac
+SB_GETPPID=/bench/bin/sb-getppid-linux-arm64 # the getppid workload's init, built on the Mac
 
 # digest <sha256sum|sha512sum> <file>: print the file's checksum.
 digest() { local s; s=$("$1" "$2") && echo "${s%% *}"; }
@@ -166,6 +167,21 @@ fetch_image() { # name ref
   stamp "image-$name" "$ref"
 }
 
+# The getppid workload's rootfs holds only its static init, cmd/sb-getppid, and the empty dirs
+# that the bundle mounts on. It is rebuilt whenever the binary changes.
+install_getppid() {
+  local pin tmp=$STATE/images/.tmp-getppid
+  pin=$(digest sha256sum "$SB_GETPPID")
+  if stamped getppid "$pin" && [[ -x $STATE/images/getppid/rootfs/sb-getppid ]]; then return 0; fi
+  unstamp getppid
+  fresh "$tmp"
+  mkdir -p "$tmp/rootfs/proc" "$tmp/rootfs/dev" "$tmp/rootfs/sys" "$tmp/rootfs/tmp"
+  install -m 0755 "$SB_GETPPID" "$tmp/rootfs/sb-getppid"
+  rm -rf "$STATE/images/getppid"
+  mv "$tmp" "$STATE/images/getppid"
+  stamp getppid "$pin"
+}
+
 # FlameGraph scripts (CDDL-1.0) stay in the VM; we only commit the SVGs they produce.
 # flame.sh runs them as root, so they come from a pinned commit.
 install_flamegraph() {
@@ -182,13 +198,19 @@ install_flamegraph() {
 }
 
 main() {
-  # Check for the agent before the long steps. -trimpath and -buildvcs=false keep the commit
-  # and local paths out of it, so its checksum, which pins the rootfs, moves only with its code.
-  if [[ ! -f $SB_AGENT ]]; then
-    echo "provision: no $SB_AGENT; build it on the Mac:" \
-      "GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/sb-agent-linux-arm64 ./cmd/sb-agent" >&2
-    return 1
-  fi
+  # Check for the agent and the getppid helper before the long steps. -trimpath and
+  # -buildvcs=false keep the commit and local paths out of them, so their checksums, which pin
+  # their rootfs, move only with their code.
+  local f b
+  for f in "$SB_AGENT" "$SB_GETPPID"; do
+    b=${f##*/}
+    b=${b%-linux-arm64}
+    if [[ ! -f $f ]]; then
+      echo "provision: no $f; build it on the Mac:" \
+        "GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/$b-linux-arm64 ./cmd/$b" >&2
+      return 1
+    fi
+  done
   mkdir -p "$STATE"/{dl,images,fc,stamps}
   stop_upgrades
   install_packages
@@ -197,6 +219,7 @@ main() {
   install_fc_guest
   fetch_image python "$PY_IMAGE"
   fetch_image node "$NODE_IMAGE"
+  install_getppid
   install_flamegraph
   echo "provisioned: $(runc --version | head -1); $(crun --version | head -1); $(runsc --version | head -1); $(firecracker --version | head -1)"
 }

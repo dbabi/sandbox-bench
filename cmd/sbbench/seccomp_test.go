@@ -125,3 +125,52 @@ func TestTagSeccomp(t *testing.T) {
 		t.Fatal("half a record was accepted")
 	}
 }
+
+// filter writes one record, with "seccomp" once when -seccomp is set and not at all when it is
+// not. A fake runtime and readFilters stand in for runc and ptrace.
+func TestFilterRecord(t *testing.T) {
+	newRuntimeFor = func(*common) (sandbox.Runtime, error) { return pidRT{}, nil }
+	readFilters = func(pid int) ([]int, error) {
+		if pid != 42 {
+			t.Errorf("read the filters of pid %d, not the init's", pid)
+		}
+		return []int{872, 4}, nil
+	}
+	t.Cleanup(func() { newRuntimeFor, readFilters = newRuntime, filterSizes })
+	cases := map[string][]string{"no profile": nil}
+	if runtime.GOOS == "linux" { // Docker's profile is resolved against the running Linux kernel
+		cases["default profile"] = []string{"-seccomp", "default"}
+	}
+	for name, extra := range cases {
+		out := filepath.Join(t.TempDir(), "f.jsonl")
+		args := append([]string{"-runtime", "crun", "-state", t.TempDir(), "-rundir", t.TempDir(), "-out", out}, extra...)
+		if err := cmdFilter(context.Background(), args); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		b, err := os.ReadFile(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := 0
+		if extra != nil {
+			want = 1
+		}
+		if n := bytes.Count(b, []byte(`"seccomp":`)); n != want || !bytes.Contains(b, []byte(`"filters":[872,4],"instructions":876`)) {
+			t.Errorf("%s: %d seccomp keys, want %d: %s", name, n, want, b)
+		}
+	}
+	if err := cmdFilter(context.Background(), []string{"-runtime", "runsc"}); err == nil {
+		t.Error("filter took runsc, whose filters are its own and not the profile")
+	}
+}
+
+type pidRT struct{ instantRT }
+
+func (pidRT) Start(ctx context.Context, id string, w sandbox.Workload, tm *sandbox.Timer) (sandbox.Sandbox, error) {
+	_, err := instantRT{}.Start(ctx, id, w, tm)
+	return pidSB{}, err
+}
+
+type pidSB struct{ instantSB }
+
+func (pidSB) Pids() []int { return []int{57, 42, 99} }

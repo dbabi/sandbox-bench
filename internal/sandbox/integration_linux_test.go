@@ -22,7 +22,7 @@ func TestIntegration(t *testing.T) {
 	if err := EnsureCgroupParent("/sys/fs/cgroup", "sandbox-bench-test"); err != nil {
 		t.Fatal(err)
 	}
-	ws := Workloads(state+"/images/python/rootfs", state+"/images/node/rootfs")
+	ws := Workloads(state+"/images/python/rootfs", state+"/images/node/rootfs", state+"/images/getppid/rootfs")
 	oci := func(label, bin string, args ...string) Runtime {
 		d := filepath.Join(run, label)
 		return &OCI{Label: label, Bin: bin, GlobalArgs: args, StateDir: d + "/state", BundleDir: d + "/b",
@@ -34,9 +34,9 @@ func TestIntegration(t *testing.T) {
 		rt Runtime
 		ws []string
 	}{
-		{oci("runc", "runc"), []string{"exec", "python", "node"}},
-		{oci("crun", "crun"), []string{"exec", "python", "node"}},
-		{oci("runsc", "runsc", "--network=none"), []string{"exec", "python", "node"}},
+		{oci("runc", "runc"), []string{"exec", "python", "node", "getppid"}},
+		{oci("crun", "crun"), []string{"exec", "python", "node", "getppid"}},
+		{oci("runsc", "runsc", "--network=none"), []string{"exec", "python", "node", "getppid"}},
 		{fc, []string{"exec", "python"}},
 	}
 	for _, c := range cases {

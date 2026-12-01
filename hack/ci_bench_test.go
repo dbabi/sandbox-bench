@@ -308,6 +308,26 @@ func installStep(t *testing.T, p *provision, name string) ([]byte, error) {
 // TestBenchWorkflowInstalls runs the bench job's install steps with provision.sh's fakes. They must
 // install runsc, and unpack both images where sbbench looks for them, at provision.sh's own pins.
 // A failed pull must fail its step and leave no stamp.
+// The runner builds the getppid rootfs the way provision.sh does, from the helper it built.
+func TestBenchWorkflowInstallsGetppid(t *testing.T) {
+	t.Parallel()
+	p := newProvision(t)
+	root := t.TempDir()
+	write(t, filepath.Join(root, "bin/sb-getppid-linux-arm64"), "getppid built on the runner\n")
+	run := workflowSteps(t, "../.github/workflows/bench.yml")["install the getppid rootfs"]["run"]
+	write(t, filepath.Join(root, "hack/provision.sh"), read(t, "provision.sh")+"STATE='"+p.path("state")+"'\n")
+	p.write(t, "fakebin/sudo", "#!/bin/sh\nexec \"$@\"\n")
+	cmd := exec.Command("bash", "-e", "-c", run)
+	cmd.Dir = root
+	cmd.Env = append(os.Environ(), "PATH="+p.path("fakebin")+":"+os.Getenv("PATH"), "LOG="+p.path("log"))
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("step %q: %v\n%s", run, err, out)
+	}
+	if got := p.read(t, "state/images/getppid/rootfs/sb-getppid"); got != "getppid built on the runner" {
+		t.Errorf("sb-getppid = %q", got)
+	}
+}
+
 func TestBenchWorkflowInstalls(t *testing.T) {
 	t.Parallel()
 	p := newProvision(t)

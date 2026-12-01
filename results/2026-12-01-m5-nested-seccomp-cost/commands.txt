@@ -1,0 +1,30 @@
+limactl shell sandbox-bench -- sudo /bench/hack/provision.sh  > provision.txt 2>&1  # provision, from the macOS host at 341411e
+limactl shell sandbox-bench -- sudo flock -n /run/sandbox-bench.lock env SANDBOX_BENCH_INTEGRATION=1 /bench/bin/sandbox.test -test.v -test.run ^TestIntegration$/^(runc|crun|runsc)$  > integration.txt 2>&1  # integration, from the macOS host at 341411e
+limactl shell sandbox-bench -- sudo /bench/results/2026-12-01-m5-nested-seccomp-cost/run.sh  > run-output.txt 2>&1  # run, from the macOS host at 341411e
+# seccomp cost run started 2026-12-01T02:22:02Z
+# /tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 0572f6f099cabec1e7b852831bc66fd0a661b7c22290c1b7f00ac90f4135dd45  /tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64
+# sha256 e6e2c9e4677b11750de69409745c44f80c37b97f8196fe284d8fdf898f44634d  /bench/results/2026-12-01-m5-nested-seccomp-cost/run.sh
+# sha256 6d82164e91e55d826ab251f89256f5c6c0f38c7267cdc9ef04a49b8f9342ea7f  /var/lib/sandbox-bench/images/getppid/rootfs/sb-getppid
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 env > /bench/results/2026-12-01-m5-nested-seccomp-cost/env.json
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 filter -runtime runc -out /bench/results/2026-12-01-m5-nested-seccomp-cost/filter.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 filter -runtime runc -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/filter.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 filter -runtime crun -out /bench/results/2026-12-01-m5-nested-seccomp-cost/filter.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 filter -runtime crun -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/filter.jsonl
+# round 1
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+# round 2
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+# round 3
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl
+/tmp/sandbox-bench-sc.XTIrPh/sbbench-linux-arm64 report /bench/results/2026-12-01-m5-nested-seccomp-cost/latency.jsonl > /bench/results/2026-12-01-m5-nested-seccomp-cost/report.md
+# finished 2026-12-01T02:26:12Z status=0

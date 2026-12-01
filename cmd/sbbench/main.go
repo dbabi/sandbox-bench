@@ -6,6 +6,7 @@
 //	sbbench report   [-baseline runc] f.jsonl...
 //	sbbench env                           # versions and host facts as JSON
 //	sbbench guest-exec -runtime firecracker-vsock-noserial -- cmd args...   # one command in a fresh guest
+//	sbbench filter   -runtime runc [-seccomp default] [-out f.jsonl]          # the seccomp filters' sizes
 package main
 
 import (
@@ -19,6 +20,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -50,6 +52,8 @@ func main() {
 		err = cmdReport(os.Args[2:])
 	case "env":
 		err = cmdEnv(os.Args[2:], os.Stdout)
+	case "filter":
+		err = cmdFilter(ctx, os.Args[2:])
 	case "guest-exec":
 		var code int
 		if code, err = cmdGuestExec(ctx, os.Args[2:], os.Stdout, os.Stderr); err == nil && code != 0 {
@@ -65,7 +69,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: sbbench run|density|snapshot|report|env|guest-exec [flags]")
+	fmt.Fprintln(os.Stderr, "usage: sbbench run|density|snapshot|report|env|guest-exec|filter [flags]")
 	os.Exit(2)
 }
 
@@ -106,7 +110,7 @@ type common struct {
 func (c *common) register(fs *flag.FlagSet) {
 	fs.StringVar(&c.runtime, "runtime", "runc",
 		"runc|crun|runsc|runsc-kvm|firecracker|firecracker-restore|firecracker-restore-uffd|firecracker-vsock|firecracker-vsock-noserial|lima")
-	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node|syscalls")
+	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node|syscalls|getppid")
 	fs.StringVar(&c.state, "state", "/var/lib/sandbox-bench", "provisioned images and guest files")
 	fs.StringVar(&c.run, "rundir", "/run/sandbox-bench", "runtime state, bundles and sockets")
 	fs.StringVar(&c.out, "out", "", "append JSONL here (default stdout)")
@@ -120,7 +124,7 @@ func (c *common) register(fs *flag.FlagSet) {
 var newRuntimeFor = newRuntime
 
 func (c *common) setup() (sandbox.Runtime, sandbox.Workload, io.WriteCloser, error) {
-	ws := sandbox.Workloads(c.state+"/images/python/rootfs", c.state+"/images/node/rootfs")
+	ws := sandbox.Workloads(c.state+"/images/python/rootfs", c.state+"/images/node/rootfs", c.state+"/images/getppid/rootfs")
 	w, ok := ws[c.workload]
 	if !ok {
 		return nil, w, nil, fmt.Errorf("unknown workload %q", c.workload)
@@ -250,6 +254,51 @@ func cmdGuestExec(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	return code, errors.Join(err, sb.Stop(context.WithoutCancel(ctx)))
 }
 
+// cmdFilter starts one sandbox with the bundle that run would give it, and writes one record
+// with the instruction count of each seccomp filter that the sandbox's init runs under, oldest
+// first. runc and crun compile the profile with libseccomp themselves, so the two can differ.
+func cmdFilter(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("filter", flag.ExitOnError)
+	var c common
+	c.register(fs)
+	c.seccompFlag(fs)
+	_ = fs.Parse(args)
+	if c.runtime != "runc" && c.runtime != "crun" {
+		return fmt.Errorf("filter reads the host seccomp filters that runc or crun install, not %q's", c.runtime)
+	}
+	rt, w, out, err := c.setup()
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	var tm sandbox.Timer
+	sb, err := rt.Start(ctx, idPrefix("sandbox-bench-f-"+rt.Name(), os.Getpid()), w, &tm)
+	if err != nil {
+		return err
+	}
+	var sizes []int
+	if pids := sb.Pids(); len(pids) == 0 {
+		err = errors.New("filter: the sandbox has no process")
+	} else {
+		sizes, err = readFilters(slices.Min(pids)) // the init, which every process in it forks from
+	}
+	if err = errors.Join(err, sb.Stop(context.WithoutCancel(ctx))); err != nil {
+		return err
+	}
+	total := 0
+	for _, n := range sizes {
+		total += n
+	}
+	// setup's writer adds "seccomp" when -seccomp is set, as it does to run's records.
+	return json.NewEncoder(out).Encode(map[string]any{"kind": "seccomp_filter", "runtime": rt.Name(),
+		"workload": w.Name, "filters": sizes, "instructions": total})
+}
+
+// readFilters is filterSizes, as a variable so tests can run cmdFilter without ptrace.
+var readFilters = filterSizes
+
 func cmdReport(args []string) error {
 	fs := flag.NewFlagSet("report", flag.ExitOnError)
 	baseline := fs.String("baseline", "runc", "runtime the ratios compare against")
@@ -275,6 +324,7 @@ func cmdEnv(args []string, w io.Writer) error {
 		"runsc": {"runsc", "--version"}, "firecracker": {"firecracker", "--version"}, "limactl": {"limactl", "--version"},
 		"cpu": {"lscpu"}, "meminfo": {"head", "-3", "/proc/meminfo"}, "kvm": {"ls", "-l", "/dev/kvm"},
 		"python_digest": {"cat", *state + "/images/python.digest"}, "node_digest": {"cat", *state + "/images/node.digest"},
+		"getppid_sha256": {"cat", *state + "/stamps/getppid"}, // the getppid workload's whole rootfs
 	} {
 		if b, err := exec.Command(cmd[0], cmd[1:]...).CombinedOutput(); err == nil {
 			env[k] = strings.TrimSpace(string(b))

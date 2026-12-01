@@ -24,3 +24,5 @@ func newRuntime(c *common) (sandbox.Runtime, error) {
 }
 
 func cmdSnapshot(context.Context, []string) error { return errors.New("snapshot needs Linux") }
+
+func filterSizes(int) ([]int, error) { return nil, errors.New("filter needs Linux") }

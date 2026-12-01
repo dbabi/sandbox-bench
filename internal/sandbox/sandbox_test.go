@@ -60,7 +60,7 @@ func TestTimer(t *testing.T) {
 }
 
 func TestWorkloads(t *testing.T) {
-	ws := Workloads("/py", "/node")
+	ws := Workloads("/py", "/node", "/getppid")
 	if !ws["exec"].Exec || ws["exec"].Rootfs != "/py" || ws["node"].Rootfs != "/node" {
 		t.Fatalf("%+v", ws)
 	}
@@ -68,7 +68,10 @@ func TestWorkloads(t *testing.T) {
 	if w := ws["syscalls"]; w.Rootfs != "/py" || !strings.Contains(w.Probe, "range(1000000): _ = os.getppid()") || !strings.HasSuffix(w.Probe, "\n") {
 		t.Fatalf("syscalls workload %+v", w)
 	}
-	for _, n := range []string{"python", "node", "syscalls"} {
+	if w := ws["getppid"]; w.Rootfs != "/getppid" || strings.Join(w.Args, " ") != "/sb-getppid 10000000" || w.Probe != "go\n" || w.Marker != "SB_OK" {
+		t.Fatalf("getppid workload %+v", w)
+	}
+	for _, n := range []string{"python", "node", "syscalls", "getppid"} {
 		w := ws[n]
 		// The marker must not appear in the probe itself, or a terminal echo would match.
 		if strings.Contains(w.Probe, w.Marker) {

@@ -69,7 +69,8 @@ func newProvision(t *testing.T) *provision {
 		p.write(t, "fakebin/"+name, "#!/bin/sh\necho \""+name+" $*\" >> \"$LOG\"\n"+body+"\n")
 	}
 	p.write(t, "sb-init", "#!/bin/sh\necho init v1\n")
-	p.write(t, "sb-agent", "agent v1\n")
+	p.write(t, "sb-agent-linux-arm64", "agent v1\n") // the names in the VM, which the build hint is made from
+	p.write(t, "sb-getppid-linux-arm64", "getppid v1\n")
 	p.write(t, "build/runsc", "#!/bin/sh\necho 'runsc version release-"+gvisorRelease+"'\necho 'spec: 1.2.1'\n")
 	p.write(t, "build/gvisor-bin/gvisor_sentry", "#!/bin/sh\n")
 	fc := "release-" + fcVersion + "-aarch64"
@@ -77,7 +78,7 @@ func newProvision(t *testing.T) *provision {
 	p.tar(t, "srv/gvisor.tar.bz2", "-cjf", "runsc", "gvisor-bin")
 	p.tar(t, "srv/firecracker-"+fcVersion+"-aarch64.tgz", "-czf", fc)
 	p.vars = map[string]string{
-		"STATE": p.path("state"), "BIN": p.path("bin"), "SB_INIT": p.path("sb-init"), "SB_AGENT": p.path("sb-agent"),
+		"STATE": p.path("state"), "BIN": p.path("bin"), "SB_INIT": p.path("sb-init"), "SB_AGENT": p.path("sb-agent-linux-arm64"), "SB_GETPPID": p.path("sb-getppid-linux-arm64"),
 		"GVISOR_RELEASE": gvisorRelease, "FC_VERSION": fcVersion, "FC_KERNEL": fcKernel,
 		"GVISOR_SHA512":      p.sum(t, sha512.New, "srv/gvisor.tar.bz2"),
 		"FC_SHA256":          p.sum(t, sha256.New, "srv/firecracker-"+fcVersion+"-aarch64.tgz"),
@@ -251,14 +252,15 @@ func TestProvisionInstallsPinsThenSkips(t *testing.T) {
 	p.run(t)
 	_, pyDigest, _ := strings.Cut(pin["PY_IMAGE"], "@")
 	for rel, want := range map[string]string{
-		"bin/runsc":                      "#!/bin/sh\necho 'runsc version release-" + gvisorRelease + "'\necho 'spec: 1.2.1'",
-		"bin/firecracker":                "#!/bin/sh\necho 'Firecracker " + fcVersion + "'",
-		"state/fc/vmlinux":               "kernel",
-		"state/fc/rootfs.ext4":           "#!/bin/sh\necho init v1\nagent v1",
-		"state/images/python/rootfs/ref": "docker://" + pin["PY_IMAGE"],
-		"state/images/node/rootfs/ref":   "docker://" + pin["NODE_IMAGE"],
-		"state/images/python.digest":     pyDigest,
-		"state/FlameGraph/commit":        pin["FLAMEGRAPH_COMMIT"],
+		"bin/runsc":                              "#!/bin/sh\necho 'runsc version release-" + gvisorRelease + "'\necho 'spec: 1.2.1'",
+		"bin/firecracker":                        "#!/bin/sh\necho 'Firecracker " + fcVersion + "'",
+		"state/fc/vmlinux":                       "kernel",
+		"state/fc/rootfs.ext4":                   "#!/bin/sh\necho init v1\nagent v1",
+		"state/images/python/rootfs/ref":         "docker://" + pin["PY_IMAGE"],
+		"state/images/node/rootfs/ref":           "docker://" + pin["NODE_IMAGE"],
+		"state/images/python.digest":             pyDigest,
+		"state/FlameGraph/commit":                pin["FLAMEGRAPH_COMMIT"],
+		"state/images/getppid/rootfs/sb-getppid": "getppid v1",
 	} {
 		if got := p.read(t, rel); got != want {
 			t.Errorf("%s = %q, want %q", rel, got, want)
@@ -428,7 +430,7 @@ func TestProvisionRebuildsRootfsForNewAgent(t *testing.T) {
 	t.Parallel()
 	p := newProvision(t)
 	p.run(t)
-	p.write(t, "sb-agent", "agent v2\n")
+	p.write(t, "sb-agent-linux-arm64", "agent v2\n")
 	log := p.run(t)
 	for _, c := range []struct {
 		prefix string
@@ -443,18 +445,46 @@ func TestProvisionRebuildsRootfsForNewAgent(t *testing.T) {
 	}
 }
 
-// Without the agent, provisioning stops before it runs anything, and names the build command.
-func TestProvisionNeedsAgent(t *testing.T) {
+// A new getppid helper rebuilds only its rootfs, and the rootfs holds the helper, executable,
+// and the bundle's mount points.
+func TestProvisionRebuildsGetppidRootfs(t *testing.T) {
 	t.Parallel()
 	p := newProvision(t)
-	if err := os.Remove(p.path("sb-agent")); err != nil {
-		t.Fatal(err)
+	p.run(t)
+	p.write(t, "sb-getppid-linux-arm64", "getppid v2\n")
+	log := p.run(t)
+	if n := count(log, "unsquashfs ", ""); n != 0 {
+		t.Errorf("a new helper rebuilt the Firecracker rootfs:\n%s", strings.Join(log, "\n"))
 	}
-	log, out, err := p.try(t)
-	if err == nil || !strings.Contains(out, "go build -trimpath -buildvcs=false -o bin/sb-agent-linux-arm64 ./cmd/sb-agent") {
-		t.Fatalf("err %v, output:\n%s", err, out)
+	if got := p.read(t, "state/images/getppid/rootfs/sb-getppid"); got != "getppid v2" {
+		t.Errorf("sb-getppid = %q", got)
 	}
-	if ran := strings.Join(log, "\n"); ran != "" {
-		t.Errorf("commands ran before the check:\n%s", ran)
+	fi, err := os.Stat(p.path("state/images/getppid/rootfs/sb-getppid"))
+	if err != nil || fi.Mode().Perm() != 0o755 {
+		t.Errorf("sb-getppid mode %v, %v", fi, err)
+	}
+	for _, d := range []string{"proc", "dev", "sys", "tmp"} {
+		if !p.exists("state/images/getppid/rootfs/" + d) {
+			t.Errorf("no mount point /%s", d)
+		}
+	}
+}
+
+// Without the agent or the getppid helper, provisioning stops before it runs anything, and
+// names the build command.
+func TestProvisionNeedsAgent(t *testing.T) {
+	t.Parallel()
+	for _, b := range []string{"sb-agent", "sb-getppid"} {
+		p := newProvision(t)
+		if err := os.Remove(p.path(b + "-linux-arm64")); err != nil {
+			t.Fatal(err)
+		}
+		log, out, err := p.try(t)
+		if err == nil || !strings.Contains(out, "go build -trimpath -buildvcs=false -o bin/"+b+"-linux-arm64 ./cmd/"+b) {
+			t.Fatalf("no %s: err %v, output:\n%s", b, err, out)
+		}
+		if ran := strings.Join(log, "\n"); ran != "" {
+			t.Errorf("no %s: commands ran before the check:\n%s", b, ran)
+		}
 	}
 }

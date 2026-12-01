@@ -102,7 +102,8 @@ runc and crun, with and without `-seccomp default`, 30 interleaved starts each, 
 | crun +seccomp | 12.7 | 103 | 309 |
 
 - **runc pays about 9 ms more to first exec** with the profile, and most of that is in `create` (+5 ms), where it compiles the filter. crun pays 0.4 ms.
-- **The filter costs about 19 ns per syscall under runc and 6 ns under crun**, from (`syscalls` − `python`) with and without it. These are small differences between p50s, so take them as an order of magnitude.
+- **The filter costs about 42 ns per syscall under runc and 23 ns under crun**, measured without Python ([`2026-12-01-m5-nested-seccomp-cost`](results/2026-12-01-m5-nested-seccomp-cost/report.md), 30 interleaved starts each). There a static binary makes 10,000,000 `getppid` calls. With the profile its ready p50 went from 1520 to 1955 ms under runc, 19 ms of that before the loop began, and from 1607 to 1834 ms under crun. The estimate from the Python loop above, 19 and 6 ns, rested on differences of about 20 ms between p50s.
+- **The compiled filter is 872 BPF instructions under runc and 705 under crun**, read from each sandbox's init with `sbbench filter` in the same run. Without `-seccomp`, neither installs a filter. The two numbers above do not come from those lengths: `getppid` is allowed whatever its arguments, so the kernel answers it from the filter's action cache without running the program ([DECISIONS 32](DECISIONS.md)). A call that the profile allows only for some arguments runs the whole filter, and is not measured yet ([#81](https://github.com/dbabi/sandbox-bench/issues/81)).
 
 ### Cold page cache, and 10 starts at once
 
@@ -170,6 +171,7 @@ On an Apple silicon Mac with an M3 or later and macOS 15 or later (for nested vi
 hack/vm.sh                                                        # create and start the VM: this checkout read-only at /bench, results/ writable at /bench/results
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags "-X main.commit=$(git describe --always --dirty)" -o bin/sbbench-linux-arm64 ./cmd/sbbench   # env.json records the commit
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o bin/sb-agent-linux-arm64 ./cmd/sb-agent   # the Firecracker guest agent; provision.sh puts it in the guest rootfs
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/sb-getppid-linux-arm64 ./cmd/sb-getppid   # the getppid workload's init; provision.sh gives it a rootfs of its own
 limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned and checksum-verified runc, crun, gVisor, Firecracker, images, guest kernel
 limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-smoke quick   # smoke run, about 10 minutes
 ```
@@ -207,7 +209,7 @@ The harness is `sbbench`, a Go program with no third-party dependencies. It writ
 
 - **No daemon.** There is no containerd, shim or Docker in the path, so the container numbers are the runtimes' own.
 - **Ready means the REPL answered.** In `python` and `node` the init is the REPL. The harness writes `print('SB'+'_OK')` to its stdin, and ready is when `SB_OK` comes back. Firecracker uses the same probe over its serial console, so restore and boot finish at the same point. In `exec` the init is `sleep infinity`, and the harness times one `exec /bin/true` after `start`. For Firecracker, the exec mark is the guest init forking `/bin/echo SB_READY`, one real fork and exec, as with `runc exec`.
-- **Same sandbox shape for every container.** That is one shared read-only rootfs (`python:3.12-slim` or `node:22-slim`, pinned by digest in `env.json`), a tmpfs `/tmp`, an empty network namespace, the `runc spec` capabilities, and its own cgroup. Firecracker guests get 1 vCPU, 256 MiB and a read-only ext4 root.
+- **Same sandbox shape for every container.** That is one shared read-only rootfs (`python:3.12-slim` or `node:22-slim`, pinned by digest in `env.json`; the `getppid` workload's rootfs holds only its static binary, whose sha256 `env.json` records), a tmpfs `/tmp`, an empty network namespace, the `runc spec` capabilities, and its own cgroup. Firecracker guests get 1 vCPU, 256 MiB and a read-only ext4 root.
 - **Interleaved runs.** Runtimes take turns in blocks of 10 starts (6 when cold), and the blocks repeat in rounds. Warm blocks begin with one unrecorded warmup start; cold and burst blocks record every start. Cold means `sync; echo 3 > /proc/sys/vm/drop_caches` in the VM before each start.
 - **Exact percentiles.** p50, p95 and p99 use the nearest-rank method, so every value is a real sample. With 100 samples, p99 is the second-slowest. A start that runs past its timeout counts as slower than every finished one, so timeouts can't make a runtime look faster.
 - **Four memory views.** These are the drop in MemAvailable and in MemFree, PSS and RSS summed over the sandbox's processes, and cgroup `memory.current`. The processes are found through the cgroup plus a before-and-after diff of `/proc`, so runsc's helper processes are counted wherever they live. The fit estimate divides the free memory above a 20% reserve by the larger of the MemAvailable drop and the mean PSS. [DECISIONS.md](DECISIONS.md) says why one view is not enough.
@@ -272,8 +274,9 @@ Every change starts with an issue and lands through a pull request. The rules ar
 
 | path | what |
 |---|---|
-| `cmd/sbbench/` | CLI: `run`, `density`, `snapshot`, `report`, `env`, `guest-exec` |
+| `cmd/sbbench/` | CLI: `run`, `density`, `snapshot`, `report`, `env`, `guest-exec`, `filter` |
 | `cmd/sb-agent/` | the Firecracker guest agent: commands and a REPL over vsock |
+| `cmd/sb-getppid/` | the `getppid` workload's static init: a tight `getppid` loop, for the cost of a syscall |
 | `internal/sandbox/` | runtime drivers: OCI CLI, Firecracker API, Lima |
 | `internal/bench/` | latency and density loops, JSONL records |
 | `internal/procmem/` | `smaps_rollup`, meminfo and cgroup readers |
