@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -31,9 +32,13 @@ type Workload struct {
 // SyscallLoop is how many getppid calls the syscalls workload makes before it answers.
 const SyscallLoop = 1000000
 
+// GetppidLoop is how many getppid calls the getppid workload's static helper makes.
+const GetppidLoop = 10000000
+
 // Workloads returns the standard workloads for container runtimes.
-// exec uses the python image's rootfs; any image with coreutils would do.
-func Workloads(pythonRootfs, nodeRootfs string) map[string]Workload {
+// exec uses the python image's rootfs; any image with coreutils would do. getppidRootfs holds
+// only the static cmd/sb-getppid, which provision.sh puts there.
+func Workloads(pythonRootfs, nodeRootfs, getppidRootfs string) map[string]Workload {
 	env := []string{
 		"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
 		"HOME=/tmp", "TERM=dumb", "PYTHONDONTWRITEBYTECODE=1", "NODE_REPL_HISTORY=",
@@ -47,6 +52,10 @@ func Workloads(pythonRootfs, nodeRootfs string) map[string]Workload {
 		// The result is assigned: the REPL prints every bare expression, even inside a loop.
 		"syscalls": {Name: "syscalls", Args: []string{"python3", "-u", "-i", "-q"}, Env: env, Rootfs: pythonRootfs,
 			Probe: fmt.Sprintf("import os\nfor _ in range(%d): _ = os.getppid()\n\nprint('SB'+'_OK')\n", SyscallLoop), Marker: "SB_OK"},
+		// getppid makes GetppidLoop calls from a static binary when the probe line arrives, so its
+		// ready time minus its start time is the cost of those calls, without Python's loop.
+		"getppid": {Name: "getppid", Args: []string{"/sb-getppid", strconv.Itoa(GetppidLoop)}, Env: env, Rootfs: getppidRootfs,
+			Probe: "go\n", Marker: "SB_OK"},
 	}
 }
 

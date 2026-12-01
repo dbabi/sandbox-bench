@@ -24,7 +24,7 @@ func TestIntegrationSeccomp(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Remove("/sys/fs/cgroup/" + cg) })
-	ws := Workloads(state+"/images/python/rootfs", state+"/images/node/rootfs")
+	ws := Workloads(state+"/images/python/rootfs", state+"/images/node/rootfs", state+"/images/getppid/rootfs")
 	for _, bin := range []string{"runc", "crun"} {
 		d := filepath.Join(run, bin)
 		o := &OCI{Label: bin, Bin: bin, StateDir: d + "/state", BundleDir: d + "/b", CgroupRoot: "/sys/fs/cgroup", CgroupName: cg}

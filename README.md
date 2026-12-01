@@ -170,6 +170,7 @@ On an Apple silicon Mac with an M3 or later and macOS 15 or later (for nested vi
 hack/vm.sh                                                        # create and start the VM: this checkout read-only at /bench, results/ writable at /bench/results
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags "-X main.commit=$(git describe --always --dirty)" -o bin/sbbench-linux-arm64 ./cmd/sbbench   # env.json records the commit
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o bin/sb-agent-linux-arm64 ./cmd/sb-agent   # the Firecracker guest agent; provision.sh puts it in the guest rootfs
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/sb-getppid-linux-arm64 ./cmd/sb-getppid   # the getppid workload's init; provision.sh gives it a rootfs of its own
 limactl shell sandbox-bench -- sudo /bench/hack/provision.sh      # pinned and checksum-verified runc, crun, gVisor, Firecracker, images, guest kernel
 limactl shell sandbox-bench -- sudo /bench/hack/bench.sh my-smoke quick   # smoke run, about 10 minutes
 ```
@@ -272,8 +273,9 @@ Every change starts with an issue and lands through a pull request. The rules ar
 
 | path | what |
 |---|---|
-| `cmd/sbbench/` | CLI: `run`, `density`, `snapshot`, `report`, `env`, `guest-exec` |
+| `cmd/sbbench/` | CLI: `run`, `density`, `snapshot`, `report`, `env`, `guest-exec`, `filter` |
 | `cmd/sb-agent/` | the Firecracker guest agent: commands and a REPL over vsock |
+| `cmd/sb-getppid/` | the `getppid` workload's static init: a tight `getppid` loop, for the cost of a syscall |
 | `internal/sandbox/` | runtime drivers: OCI CLI, Firecracker API, Lima |
 | `internal/bench/` | latency and density loops, JSONL records |
 | `internal/procmem/` | `smaps_rollup`, meminfo and cgroup readers |

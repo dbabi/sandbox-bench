@@ -22,7 +22,7 @@ func TestIntegrationVsock(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = os.Remove(root + "/" + parent) })
 	dir := t.TempDir()
-	ws := Workloads("", "")
+	ws := Workloads("", "", "")
 	for _, noSerial := range []bool{false, true} {
 		f := &Firecracker{Label: "firecracker-vsock", Bin: "firecracker", Kernel: state + "/fc/vmlinux",
 			Rootfs: state + "/fc/rootfs.ext4", StateDir: dir, CgroupRoot: root, CgroupName: parent,

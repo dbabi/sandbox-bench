@@ -76,7 +76,7 @@ func cmdSnapshot(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	w := sandbox.Workloads("", "")["python"]
+	w := sandbox.Workloads("", "", "")["python"]
 	// -timeout bounds the whole snapshot, so a dead VMM or a stuck guest cannot hang bench.sh.
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()

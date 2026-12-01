@@ -462,7 +462,7 @@ func TestIntegrationUffd(t *testing.T) {
 		StateDir: t.TempDir(), CgroupRoot: root, CgroupName: parent, VCPUs: 1, MemMiB: 256}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	w := Workloads("", "")["python"]
+	w := Workloads("", "", "")["python"]
 	dir := t.TempDir()
 	if _, err := MakeSnapshot(ctx, fc, w, dir); err != nil {
 		t.Fatal(err)
