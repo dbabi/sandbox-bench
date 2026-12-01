@@ -69,8 +69,8 @@ func newProvision(t *testing.T) *provision {
 		p.write(t, "fakebin/"+name, "#!/bin/sh\necho \""+name+" $*\" >> \"$LOG\"\n"+body+"\n")
 	}
 	p.write(t, "sb-init", "#!/bin/sh\necho init v1\n")
-	p.write(t, "sb-agent", "agent v1\n")
-	p.write(t, "sb-getppid", "getppid v1\n")
+	p.write(t, "sb-agent-linux-arm64", "agent v1\n") // the names in the VM, which the build hint is made from
+	p.write(t, "sb-getppid-linux-arm64", "getppid v1\n")
 	p.write(t, "build/runsc", "#!/bin/sh\necho 'runsc version release-"+gvisorRelease+"'\necho 'spec: 1.2.1'\n")
 	p.write(t, "build/gvisor-bin/gvisor_sentry", "#!/bin/sh\n")
 	fc := "release-" + fcVersion + "-aarch64"
@@ -78,7 +78,7 @@ func newProvision(t *testing.T) *provision {
 	p.tar(t, "srv/gvisor.tar.bz2", "-cjf", "runsc", "gvisor-bin")
 	p.tar(t, "srv/firecracker-"+fcVersion+"-aarch64.tgz", "-czf", fc)
 	p.vars = map[string]string{
-		"STATE": p.path("state"), "BIN": p.path("bin"), "SB_INIT": p.path("sb-init"), "SB_AGENT": p.path("sb-agent"), "SB_GETPPID": p.path("sb-getppid"),
+		"STATE": p.path("state"), "BIN": p.path("bin"), "SB_INIT": p.path("sb-init"), "SB_AGENT": p.path("sb-agent-linux-arm64"), "SB_GETPPID": p.path("sb-getppid-linux-arm64"),
 		"GVISOR_RELEASE": gvisorRelease, "FC_VERSION": fcVersion, "FC_KERNEL": fcKernel,
 		"GVISOR_SHA512":      p.sum(t, sha512.New, "srv/gvisor.tar.bz2"),
 		"FC_SHA256":          p.sum(t, sha256.New, "srv/firecracker-"+fcVersion+"-aarch64.tgz"),
@@ -430,7 +430,7 @@ func TestProvisionRebuildsRootfsForNewAgent(t *testing.T) {
 	t.Parallel()
 	p := newProvision(t)
 	p.run(t)
-	p.write(t, "sb-agent", "agent v2\n")
+	p.write(t, "sb-agent-linux-arm64", "agent v2\n")
 	log := p.run(t)
 	for _, c := range []struct {
 		prefix string
@@ -451,7 +451,7 @@ func TestProvisionRebuildsGetppidRootfs(t *testing.T) {
 	t.Parallel()
 	p := newProvision(t)
 	p.run(t)
-	p.write(t, "sb-getppid", "getppid v2\n")
+	p.write(t, "sb-getppid-linux-arm64", "getppid v2\n")
 	log := p.run(t)
 	if n := count(log, "unsquashfs ", ""); n != 0 {
 		t.Errorf("a new helper rebuilt the Firecracker rootfs:\n%s", strings.Join(log, "\n"))
@@ -476,7 +476,7 @@ func TestProvisionNeedsAgent(t *testing.T) {
 	t.Parallel()
 	for _, b := range []string{"sb-agent", "sb-getppid"} {
 		p := newProvision(t)
-		if err := os.Remove(p.path(b)); err != nil {
+		if err := os.Remove(p.path(b + "-linux-arm64")); err != nil {
 			t.Fatal(err)
 		}
 		log, out, err := p.try(t)

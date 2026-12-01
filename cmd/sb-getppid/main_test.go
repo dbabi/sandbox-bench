@@ -2,24 +2,60 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 )
 
-// serve makes its calls only after the probe line, then answers once and drains its input.
+// syncBuffer is a bytes.Buffer that serve can write while the test reads it.
+type syncBuffer struct {
+	mu sync.Mutex
+	b  bytes.Buffer
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+func (s *syncBuffer) String() string { s.mu.Lock(); defer s.mu.Unlock(); return s.b.String() }
+
+// serve makes its calls only after the probe line, answers once, and then stays up, as a REPL
+// does, until its stdin closes.
 func TestServe(t *testing.T) {
-	var out bytes.Buffer
+	in, w := io.Pipe()
+	var out syncBuffer
 	calls := 0
-	if err := serve(strings.NewReader("go\nmore input\n"), &out, 5, func() {
-		if out.Len() != 0 {
-			t.Error("a call after the answer")
-		}
-		calls++
-	}); err != nil {
+	done := make(chan error, 1)
+	go func() {
+		done <- serve(in, &out, 5, func() {
+			if out.String() != "" {
+				t.Error("a call after the answer")
+			}
+			calls++
+		})
+	}()
+	if _, err := io.WriteString(w, "go\n"); err != nil {
 		t.Fatal(err)
 	}
-	if calls != 5 || out.String() != "SB_OK\n" {
-		t.Fatalf("%d calls, output %q", calls, out.String())
+	for end := time.Now().Add(10 * time.Second); out.String() == "" && time.Now().Before(end); time.Sleep(time.Millisecond) {
+	}
+	if got := out.String(); got != "SB_OK\n" {
+		t.Fatalf("output %q", got)
+	}
+	select {
+	case err := <-done:
+		t.Fatalf("serve returned after its answer, with stdin still open: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+	if _, err := io.WriteString(w, "more input\n"); err != nil { // read and dropped
+		t.Fatal(err)
+	}
+	w.Close()
+	if err := <-done; err != nil || calls != 5 {
+		t.Fatalf("serve returned %v after %d calls", err, calls)
 	}
 	if err := serve(strings.NewReader("no newline"), &out, 5, func() { t.Error("a call before the probe line") }); err == nil {
 		t.Fatal("no probe line, no error")
