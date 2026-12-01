@@ -72,17 +72,24 @@ func TestResultsIndex(t *testing.T) {
 	}
 }
 
-var finishedLine = regexp.MustCompile(`(?m)^# finished \S+ status=0$`)
+var finishedLine = regexp.MustCompile(`(?m)^# finished \S+ status=(\d+)$`)
 
 // finishedCleanly reports whether a commands.txt's last block, from its last "# sandbox-bench "
-// header on, has a "# finished <UTC> status=0" line. Lines after that line are fine, because
-// hostload.sh and lima-baseline.sh append there by design. A run that bench-resume.sh resumed
-// has one header per try, and only the last try has to finish.
+// header on, has a "# finished <UTC> status=<rc>" line, and every such line in it says status=0.
+// hostload.sh and lima-baseline.sh append after bench.sh's line by design, and lima-baseline.sh
+// writes a finished line of its own. A run that bench-resume.sh resumed has one header per try,
+// and only the last try has to finish.
 func finishedCleanly(log []byte) bool {
 	if i := bytes.LastIndex(log, []byte("\n# sandbox-bench ")); i >= 0 {
 		log = log[i:]
 	}
-	return finishedLine.Match(log)
+	m := finishedLine.FindAllSubmatch(log, -1)
+	for _, f := range m {
+		if string(f[1]) != "0" {
+			return false
+		}
+	}
+	return len(m) > 0
 }
 
 // unfinishedRuns lists each commands.txt under root that does not finish cleanly and is not
@@ -211,6 +218,10 @@ func TestResultsChecksCatchTampering(t *testing.T) {
 		t.Fatalf("a clean run fails: %q", bad)
 	}
 
+	write("commands.txt", []byte(log+"# lima-baseline.sh run 5 started 2026-11-30T15:15:00Z\n# finished 2026-11-30T15:16:00Z status=1\n"))
+	if bad := unfinishedRuns(root, files, nil); len(bad) != 1 {
+		t.Errorf("a failed lima-baseline.sh after a clean bench.sh passes: %q", bad)
+	}
 	write("commands.txt", []byte(log+"# sandbox-bench run run (quick), resumed 2026-11-30T15:20:00Z\n"))
 	if bad := unfinishedRuns(root, files, nil); len(bad) != 1 {
 		t.Errorf("a resumed try that never finished passes: %q", bad)

@@ -634,25 +634,50 @@ func TestFlame(t *testing.T) {
 	if code == 0 {
 		t.Fatalf("exit 0 without FlameGraph\nstderr:\n%s", &p.stderr)
 	}
-	cmds := read(t, filepath.Join(root, "results/r/flame/commands.txt"))
+	out := filepath.Join(root, "results/r/flame")
+	cmds := read(t, filepath.Join(out, "commands.txt"))
+	copied := flameCopy(t, cmds, bin)
 	for _, want := range []string{
-		"# sha256 " + sum(t, bin) + "  " + bin + "\n",
-		"# after each perf record: post, with rt its runtime, data=/tmp/sandbox-bench-perf.",
+		"# sha256 " + sum(t, bin) + "  " + copied + "\n",
+		"# sha256 " + sum(t, filepath.Join(root, "hack/flame.sh")) + "  " + root + "/hack/flame.sh\n",
+		copied + " env > " + out + "/env.json\n",
+		"# after each perf record: post, with rt its runtime, data=" + filepath.Dir(copied) + "/perf.data,",
 		"/stackcollapse-perf.pl", "/flamegraph.pl", "| sort -rn | head -12 >", "gzip -f ",
-		"perf record -q -F 997 -a -g -o /tmp/sandbox-bench-perf.",
+		"perf record -q -F 997 -a -g -o " + filepath.Dir(copied) + "/perf.data -- " + copied + " run -runtime runc ",
 	} {
 		if !strings.Contains(cmds, want) {
 			t.Errorf("flame/commands.txt lacks %q:\n%s", want, cmds)
 		}
 	}
-	m := regexp.MustCompile(` -o (\S+) -- `).FindStringSubmatch(cmds)
-	if m == nil {
-		t.Fatalf("no perf record line:\n%s", cmds)
+	if !strings.HasPrefix(cmds, "# flame.sh r started ") {
+		t.Errorf("flame/commands.txt does not start with its started line:\n%s", cmds)
 	}
-	for _, f := range []string{m[1], m[1] + ".old"} {
-		if exists(f) {
-			t.Errorf("left %s", f)
-		}
+	flameFinished(t, cmds, code)
+	if !exists(filepath.Join(out, "env.json")) {
+		t.Error("no flame/env.json")
+	}
+	if exists(filepath.Dir(copied)) {
+		t.Errorf("left %s, with the copy and the perf data", filepath.Dir(copied))
+	}
+}
+
+// flameCopy returns the copy of bin that flame/commands.txt says the run used, and checks that it
+// is in a temp dir of its own.
+func flameCopy(t *testing.T, cmds, bin string) string {
+	t.Helper()
+	m := regexp.MustCompile(`(?m)^# (/tmp/sandbox-bench-flame\.\w+/sbbench-linux-arm64) is a copy of ` + regexp.QuoteMeta(bin) + `$`).FindStringSubmatch(cmds)
+	if m == nil {
+		t.Fatalf("flame/commands.txt names no copy of %s:\n%s", bin, cmds)
+	}
+	return m[1]
+}
+
+// flameFinished checks that flame/commands.txt ends with a finished line with the status.
+func flameFinished(t *testing.T, cmds string, status int) {
+	t.Helper()
+	l := strings.Split(strings.TrimSuffix(cmds, "\n"), "\n")
+	if last := l[len(l)-1]; !regexp.MustCompile(fmt.Sprintf(`^# finished \S+ status=%d$`, status)).MatchString(last) {
+		t.Errorf("flame/commands.txt ends with %q, not a finished line with status=%d", last, status)
 	}
 }
 
