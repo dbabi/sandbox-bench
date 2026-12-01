@@ -1,0 +1,12 @@
+limactl shell sandbox-bench -- sudo /bench/results/2026-12-01-m5-nested-seccomp-ssb/run.sh  > run-output.txt 2>&1  # from the macOS host at 2386ed1
+# seccomp ssb run started 2026-12-01T03:36:55Z
+# /tmp/sandbox-bench-ssb.y5KHCA/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 f6433c596653a38d953042db6d4b62db1242da6777c0d039f0ac8e0e2204b98c  /tmp/sandbox-bench-ssb.y5KHCA/sbbench-linux-arm64
+# sha256 7d8df7c613540394290f72cd60faf6d4972efcd5c390417e8a6276128f30a070  /bench/results/2026-12-01-m5-nested-seccomp-ssb/run.sh
+/tmp/sandbox-bench-ssb.y5KHCA/sbbench-linux-arm64 env > /bench/results/2026-12-01-m5-nested-seccomp-ssb/env.json
+grep -r . /sys/devices/system/cpu/vulnerabilities/ > /bench/results/2026-12-01-m5-nested-seccomp-ssb/vulnerabilities.txt
+/tmp/sandbox-bench-ssb.y5KHCA/sbbench-linux-arm64 filter -runtime runc -out /bench/results/2026-12-01-m5-nested-seccomp-ssb/filter.jsonl
+/tmp/sandbox-bench-ssb.y5KHCA/sbbench-linux-arm64 filter -runtime runc -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-ssb/filter.jsonl
+/tmp/sandbox-bench-ssb.y5KHCA/sbbench-linux-arm64 filter -runtime crun -out /bench/results/2026-12-01-m5-nested-seccomp-ssb/filter.jsonl
+/tmp/sandbox-bench-ssb.y5KHCA/sbbench-linux-arm64 filter -runtime crun -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-ssb/filter.jsonl
+# finished 2026-12-01T03:37:00Z status=0

@@ -1,0 +1,33 @@
+=== RUN   TestIntegration
+=== RUN   TestIntegration/runc/exec
+    integration_linux_test.go:58: marks [{Name:create MS:23.392} {Name:start MS:26.707} {Name:exec MS:44.24}]
+=== RUN   TestIntegration/runc/python
+    integration_linux_test.go:58: marks [{Name:create MS:23.258} {Name:start MS:25.7} {Name:ready MS:119.152}]
+=== RUN   TestIntegration/runc/node
+    integration_linux_test.go:58: marks [{Name:create MS:18.794} {Name:start MS:21.126} {Name:ready MS:147.391}]
+=== RUN   TestIntegration/runc/getppid
+    integration_linux_test.go:58: marks [{Name:create MS:17.73} {Name:start MS:19.961} {Name:ready MS:1247.043}]
+=== RUN   TestIntegration/runc/personality
+    integration_linux_test.go:58: marks [{Name:create MS:16.532} {Name:start MS:20.206} {Name:ready MS:1279.705}]
+=== RUN   TestIntegration/crun/exec
+    integration_linux_test.go:58: marks [{Name:create MS:16.289} {Name:start MS:18.595} {Name:exec MS:23.023}]
+=== RUN   TestIntegration/crun/python
+    integration_linux_test.go:58: marks [{Name:create MS:6.34} {Name:start MS:11.475} {Name:ready MS:113.907}]
+=== RUN   TestIntegration/crun/node
+    integration_linux_test.go:58: marks [{Name:create MS:10.384} {Name:start MS:18.166} {Name:ready MS:59.539}]
+=== RUN   TestIntegration/crun/getppid
+    integration_linux_test.go:58: marks [{Name:create MS:5.949} {Name:start MS:7.969} {Name:ready MS:1424.681}]
+=== RUN   TestIntegration/crun/personality
+    integration_linux_test.go:58: marks [{Name:create MS:4.563} {Name:start MS:6.552} {Name:ready MS:1422.306}]
+--- PASS: TestIntegration (5.99s)
+    --- PASS: TestIntegration/runc/exec (0.05s)
+    --- PASS: TestIntegration/runc/python (0.13s)
+    --- PASS: TestIntegration/runc/node (0.16s)
+    --- PASS: TestIntegration/runc/getppid (1.26s)
+    --- PASS: TestIntegration/runc/personality (1.30s)
+    --- PASS: TestIntegration/crun/exec (0.04s)
+    --- PASS: TestIntegration/crun/python (0.13s)
+    --- PASS: TestIntegration/crun/node (0.07s)
+    --- PASS: TestIntegration/crun/getppid (1.43s)
+    --- PASS: TestIntegration/crun/personality (1.43s)
+PASS
