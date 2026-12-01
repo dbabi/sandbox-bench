@@ -130,11 +130,11 @@ func TestTagSeccomp(t *testing.T) {
 // not. A fake runtime and readFilters stand in for runc and ptrace.
 func TestFilterRecord(t *testing.T) {
 	newRuntimeFor = func(*common) (sandbox.Runtime, error) { return pidRT{}, nil }
-	readFilters = func(pid int) ([]int, error) {
+	readFilters = func(pid int) ([][]sockFilter, error) {
 		if pid != 42 {
 			t.Errorf("read the filters of pid %d, not the init's", pid)
 		}
-		return []int{872, 4}, nil
+		return [][]sockFilter{testFilter, {{bpfRET | bpfK, 0, 0, 0x7fff0000}}}, nil
 	}
 	readStatus = func(pid int) (map[string]string, error) {
 		if pid != 42 {
@@ -142,14 +142,14 @@ func TestFilterRecord(t *testing.T) {
 		}
 		return map[string]string{"Speculation_Store_Bypass": "thread force mitigated"}, nil
 	}
-	t.Cleanup(func() { newRuntimeFor, readFilters, readStatus = newRuntime, filterSizes, procStatus })
+	t.Cleanup(func() { newRuntimeFor, readFilters, readStatus = newRuntime, filterPrograms, procStatus })
 	cases := map[string][]string{"no profile": nil}
 	if runtime.GOOS == "linux" { // Docker's profile is resolved against the running Linux kernel
 		cases["default profile"] = []string{"-seccomp", "default"}
 	}
 	for name, extra := range cases {
-		out := filepath.Join(t.TempDir(), "f.jsonl")
-		args := append([]string{"-runtime", "crun", "-state", t.TempDir(), "-rundir", t.TempDir(), "-out", out}, extra...)
+		out, dump := filepath.Join(t.TempDir(), "f.jsonl"), filepath.Join(t.TempDir(), "filters.txt")
+		args := append([]string{"-runtime", "crun", "-state", t.TempDir(), "-rundir", t.TempDir(), "-out", out, "-dump", dump}, extra...)
 		if err := cmdFilter(context.Background(), args); err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -161,9 +161,18 @@ func TestFilterRecord(t *testing.T) {
 		if extra != nil {
 			want = 1
 		}
-		if n := bytes.Count(b, []byte(`"seccomp":`)); n != want || !bytes.Contains(b, []byte(`"filters":[872,4],"instructions":876`)) ||
+		if n := bytes.Count(b, []byte(`"seccomp":`)); n != want || !bytes.Contains(b, []byte(`"filters":[10,1],"instructions":11`)) ||
 			!bytes.Contains(b, []byte(`"status":{"Speculation_Store_Bypass":"thread force mitigated"}`)) {
 			t.Errorf("%s: %d seccomp keys, want %d: %s", name, n, want, b)
+		}
+		// testFilter checks for aarch64, so the paths are known on linux/arm64 only.
+		if runtime.GOOS == "linux" && runtime.GOARCH == "arm64" &&
+			!bytes.Contains(b, []byte(`"calls":{"getppid":{"action":"allow","steps":6},"personality":{"action":"allow","steps":9}}`)) {
+			t.Errorf("%s: paths: %s", name, b)
+		}
+		d, err := os.ReadFile(dump)
+		if err != nil || bytes.Count(d, []byte("\n")) != 11 || !bytes.HasPrefix(d, []byte("filter 0 pc 0: code 0x0020 jt 0 jf 0 k 0x00000004\n")) {
+			t.Errorf("%s: dump %v:\n%s", name, err, d)
 		}
 	}
 	if err := cmdFilter(context.Background(), []string{"-runtime", "runsc"}); err == nil {
