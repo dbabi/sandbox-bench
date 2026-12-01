@@ -35,6 +35,11 @@ jobs:
         run: sudo bash -ec 'source hack/provision.sh; mkdir -p "$STATE/stamps"; install_gvisor'
       - name: pull and unpack the images
         run: sudo bash -ec 'source hack/provision.sh; mkdir -p "$STATE/stamps"; fetch_image python "$PY_IMAGE"; fetch_image node "$NODE_IMAGE"'
+      # the getppid workload's rootfs, which the integration test starts, as provision.sh builds it
+      - name: build sb-getppid
+        run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/sb-getppid-linux-arm64 ./cmd/sb-getppid
+      - name: install the getppid rootfs
+        run: sudo bash -ec 'source hack/provision.sh; mkdir -p "$STATE/stamps"; SB_GETPPID=$PWD/bin/sb-getppid-linux-arm64; install_getppid'
       # the driver tests for the runtimes this job measures, as root, so a broken driver fails
       # here and not as a bench with every start failed
       - name: integration test
