@@ -62,7 +62,8 @@ func TestRunBPFRegisters(t *testing.T) {
 	}
 }
 
-// The kernel runs every filter and keeps the most restrictive result: kill over errno over allow.
+// The kernel runs every filter and keeps the most restrictive result: kill over errno over allow,
+// and on a tie the newest filter's.
 func TestCallPaths(t *testing.T) {
 	allow := []sockFilter{{bpfRET | bpfK, 0, 0, 0x7fff0000}}
 	errno := []sockFilter{{bpfRET | bpfK, 0, 0, 0x00050001}}
@@ -76,6 +77,8 @@ func TestCallPaths(t *testing.T) {
 		{nil, "allow", 0},
 		{[][]sockFilter{allow, errno}, "errno 1", 2},
 		{[][]sockFilter{errno, kill, allow}, "kill_process", 4},
+		// a tie between two errnos: the newest filter, the last in the list, wins
+		{[][]sockFilter{errno, {{bpfRET | bpfK, 0, 0, 0x00050026}}}, "errno 38", 2},
 	} {
 		got, err := callPaths(c.progs, calls)
 		if err != nil {

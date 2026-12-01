@@ -312,15 +312,16 @@ func cmdFilter(ctx context.Context, args []string) error {
 }
 
 // callPaths runs every filter on each call, as the kernel does when its action cache has no
-// answer, and returns the action that wins and how many instructions ran in all. The kernel
-// keeps the result with the lowest action value (seccomp_run_filters). With no filter a call
-// is allowed in 0 instructions.
+// answer, and returns the action that wins and how many instructions ran in all. Like
+// seccomp_run_filters, it starts from the newest filter and keeps a result only when its action
+// value is lower, so on a tie the newest filter's value, errno and all, wins. progs is oldest
+// first, as filterPrograms returns it. With no filter a call is allowed in 0 instructions.
 func callPaths(progs [][]sockFilter, calls map[string]seccompData) (map[string]any, error) {
 	out := map[string]any{}
 	for name, d := range calls {
 		ret, steps := uint32(0x7fff0000), 0
-		for i, p := range progs {
-			r, n, err := runBPF(p, d)
+		for i := len(progs) - 1; i >= 0; i-- {
+			r, n, err := runBPF(progs[i], d)
 			if err != nil {
 				return nil, fmt.Errorf("filter %d on %s: %w", i, name, err)
 			}

@@ -46,9 +46,11 @@ func (d seccompData) word(off uint32) (uint32, bool) {
 	return binary.LittleEndian.Uint32(b[off:]), true
 }
 
-// runBPF runs a seccomp filter on d as the kernel's classic BPF interpreter would, and returns
-// the filter's return value and how many instructions ran. It knows the instructions that
-// seccomp_check_filter in kernel/seccomp.c lets a filter use.
+// runBPF runs a seccomp filter on d with classic BPF semantics, and returns the filter's return
+// value and how many classic instructions ran on the way. It knows the instructions that
+// seccomp_check_filter in kernel/seccomp.c lets a filter use. The kernel itself converts the
+// filter to eBPF first (bpf_prepare_filter in net/core/filter.c) and JIT-compiles it where it
+// can, so it runs the same path in a few more, different instructions.
 func runBPF(prog []sockFilter, d seccompData) (ret uint32, steps int, err error) {
 	var a, x uint32
 	var mem [16]uint32
