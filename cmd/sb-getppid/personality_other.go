@@ -2,4 +2,8 @@
 
 package main
 
-const sysPersonality = 0 // the helper runs in Linux sandboxes; elsewhere it only builds
+import "errors"
+
+// personality has no syscall to make: the helper runs in Linux sandboxes, and elsewhere it only
+// builds.
+func personality() (func(), error) { return nil, errors.New("personality needs Linux") }

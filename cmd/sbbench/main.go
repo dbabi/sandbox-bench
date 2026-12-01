@@ -305,9 +305,9 @@ func cmdFilter(ctx context.Context, args []string) error {
 var readFilters, readStatus = filterSizes, procStatus
 
 // procStatus returns the lines of /proc/<pid>/status that say how seccomp and the kernel's
-// speculation mitigations treat the process. A seccomp filter turns on the speculative store
-// bypass mitigation unless the runtime asks it not to, and that mitigation costs time on every
-// syscall, whatever the filter answers.
+// speculation mitigations treat the process. A seccomp filter can turn on the speculative store
+// bypass mitigation, for example on x86 booted with spec_store_bypass_disable=seccomp, and that
+// would change how the sandbox runs, whatever the filter answers.
 func procStatus(pid int) (map[string]string, error) {
 	b, err := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
 	if err != nil {

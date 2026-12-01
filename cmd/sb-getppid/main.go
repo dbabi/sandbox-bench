@@ -49,11 +49,7 @@ func callFor(name string) (func(), error) {
 	case "getppid":
 		return func() { syscall.Getppid() }, nil
 	case "personality":
-		if sysPersonality == 0 {
-			return nil, fmt.Errorf("personality needs Linux")
-		}
-		// 0xffffffff asks for the current persona and sets nothing.
-		return func() { _, _, _ = syscall.RawSyscall(sysPersonality, 0xffffffff, 0, 0) }, nil
+		return personality()
 	}
 	return nil, fmt.Errorf("unknown call %q, want getppid or personality", name)
 }

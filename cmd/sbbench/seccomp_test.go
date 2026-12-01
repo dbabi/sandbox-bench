@@ -137,6 +137,9 @@ func TestFilterRecord(t *testing.T) {
 		return []int{872, 4}, nil
 	}
 	readStatus = func(pid int) (map[string]string, error) {
+		if pid != 42 {
+			t.Errorf("read the status of pid %d, not the init's", pid)
+		}
 		return map[string]string{"Speculation_Store_Bypass": "thread force mitigated"}, nil
 	}
 	t.Cleanup(func() { newRuntimeFor, readFilters, readStatus = newRuntime, filterSizes, procStatus })
@@ -188,8 +191,13 @@ func TestProcStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := m["Seccomp"]; !ok || m["Name"] != "" {
-		t.Fatalf("status %v", m)
+	for _, k := range []string{"Seccomp", "Seccomp_filters", "NoNewPrivs", "Speculation_Store_Bypass"} {
+		if m[k] == "" {
+			t.Errorf("no %s in %v", k, m)
+		}
+	}
+	if m["Name"] != "" {
+		t.Fatalf("kept Name: %v", m)
 	}
 	for k := range m {
 		if k != "Seccomp" && k != "Seccomp_filters" && k != "NoNewPrivs" && !strings.HasPrefix(k, "Speculation") {
