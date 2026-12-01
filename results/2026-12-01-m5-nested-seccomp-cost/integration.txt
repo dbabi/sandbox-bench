@@ -1,0 +1,39 @@
+=== RUN   TestIntegration
+=== RUN   TestIntegration/runc/exec
+    integration_linux_test.go:58: marks [{Name:create MS:22.692} {Name:start MS:24.963} {Name:exec MS:41.598}]
+=== RUN   TestIntegration/runc/python
+    integration_linux_test.go:58: marks [{Name:create MS:16.501} {Name:start MS:19.131} {Name:ready MS:164.187}]
+=== RUN   TestIntegration/runc/node
+    integration_linux_test.go:58: marks [{Name:create MS:29.165} {Name:start MS:34.828} {Name:ready MS:217.024}]
+=== RUN   TestIntegration/runc/getppid
+    integration_linux_test.go:58: marks [{Name:create MS:13.378} {Name:start MS:16.126} {Name:ready MS:1391.579}]
+=== RUN   TestIntegration/crun/exec
+    integration_linux_test.go:58: marks [{Name:create MS:5.744} {Name:start MS:7.76} {Name:exec MS:10.583}]
+=== RUN   TestIntegration/crun/python
+    integration_linux_test.go:58: marks [{Name:create MS:4.179} {Name:start MS:6.568} {Name:ready MS:84.151}]
+=== RUN   TestIntegration/crun/node
+    integration_linux_test.go:58: marks [{Name:create MS:3.033} {Name:start MS:4.268} {Name:ready MS:24.808}]
+=== RUN   TestIntegration/crun/getppid
+    integration_linux_test.go:58: marks [{Name:create MS:3.283} {Name:start MS:4.551} {Name:ready MS:1373.611}]
+=== RUN   TestIntegration/runsc/exec
+    integration_linux_test.go:58: marks [{Name:create MS:17.309} {Name:start MS:116.967} {Name:exec MS:127.387}]
+=== RUN   TestIntegration/runsc/python
+    integration_linux_test.go:58: marks [{Name:create MS:8.74} {Name:start MS:34.86} {Name:ready MS:185.383}]
+=== RUN   TestIntegration/runsc/node
+    integration_linux_test.go:58: marks [{Name:create MS:5.652} {Name:start MS:18.754} {Name:ready MS:49.892}]
+=== RUN   TestIntegration/runsc/getppid
+    integration_linux_test.go:58: marks [{Name:create MS:4.325} {Name:start MS:19.405} {Name:ready MS:32937.309}]
+--- PASS: TestIntegration (36.79s)
+    --- PASS: TestIntegration/runc/exec (0.05s)
+    --- PASS: TestIntegration/runc/python (0.19s)
+    --- PASS: TestIntegration/runc/node (0.23s)
+    --- PASS: TestIntegration/runc/getppid (1.41s)
+    --- PASS: TestIntegration/crun/exec (0.02s)
+    --- PASS: TestIntegration/crun/python (0.09s)
+    --- PASS: TestIntegration/crun/node (0.03s)
+    --- PASS: TestIntegration/crun/getppid (1.38s)
+    --- PASS: TestIntegration/runsc/exec (0.14s)
+    --- PASS: TestIntegration/runsc/python (0.20s)
+    --- PASS: TestIntegration/runsc/node (0.06s)
+    --- PASS: TestIntegration/runsc/getppid (33.00s)
+PASS

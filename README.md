@@ -102,7 +102,8 @@ runc and crun, with and without `-seccomp default`, 30 interleaved starts each, 
 | crun +seccomp | 12.7 | 103 | 309 |
 
 - **runc pays about 9 ms more to first exec** with the profile, and most of that is in `create` (+5 ms), where it compiles the filter. crun pays 0.4 ms.
-- **The filter costs about 19 ns per syscall under runc and 6 ns under crun**, from (`syscalls` − `python`) with and without it. These are small differences between p50s, so take them as an order of magnitude.
+- **The filter costs about 42 ns per syscall under runc and 23 ns under crun**, measured without Python ([`2026-12-01-m5-nested-seccomp-cost`](results/2026-12-01-m5-nested-seccomp-cost/report.md), 30 interleaved starts each). There a static binary makes 10,000,000 `getppid` calls. With the profile its ready p50 went from 1520 to 1955 ms under runc, 19 ms of that before the loop began, and from 1607 to 1834 ms under crun. The estimate from the Python loop above, 19 and 6 ns, rested on differences of about 20 ms between p50s.
+- **The compiled filter is 872 BPF instructions under runc and 705 under crun**, read from each sandbox's init with `sbbench filter` in the same run. Without `-seccomp`, neither installs a filter.
 
 ### Cold page cache, and 10 starts at once
 
