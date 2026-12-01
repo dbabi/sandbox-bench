@@ -282,7 +282,7 @@ func cmdFilter(ctx context.Context, args []string) error {
 	if pids := sb.Pids(); len(pids) == 0 {
 		err = errors.New("filter: the sandbox has no process")
 	} else {
-		sizes, err = filterSizes(slices.Min(pids)) // the init, which every process in it forks from
+		sizes, err = readFilters(slices.Min(pids)) // the init, which every process in it forks from
 	}
 	if err = errors.Join(err, sb.Stop(context.WithoutCancel(ctx))); err != nil {
 		return err
@@ -291,9 +291,13 @@ func cmdFilter(ctx context.Context, args []string) error {
 	for _, n := range sizes {
 		total += n
 	}
+	// setup's writer adds "seccomp" when -seccomp is set, as it does to run's records.
 	return json.NewEncoder(out).Encode(map[string]any{"kind": "seccomp_filter", "runtime": rt.Name(),
-		"workload": w.Name, "seccomp": w.Seccomp, "filters": sizes, "instructions": total})
+		"workload": w.Name, "filters": sizes, "instructions": total})
 }
+
+// readFilters is filterSizes, as a variable so tests can run cmdFilter without ptrace.
+var readFilters = filterSizes
 
 func cmdReport(args []string) error {
 	fs := flag.NewFlagSet("report", flag.ExitOnError)
