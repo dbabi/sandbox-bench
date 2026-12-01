@@ -2,5 +2,5 @@
 # ci.yml fails on any other skip, so a test that starts skipping (a tool missing from the runner, say) shows up.
 # Each line says why. The format and the checker, hack/ciskips, come from agentbox.
 
-# need root and a provisioned VM, with SANDBOX_BENCH_INTEGRATION=1: README.md, Development
+# need root and a provisioned VM, with SANDBOX_BENCH_INTEGRATION=1: README.md, Contributing
 github.com/dbabi/sandbox-bench/internal/sandbox TestIntegration*
