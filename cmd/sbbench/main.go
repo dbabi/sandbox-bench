@@ -110,7 +110,7 @@ type common struct {
 func (c *common) register(fs *flag.FlagSet) {
 	fs.StringVar(&c.runtime, "runtime", "runc",
 		"runc|crun|runsc|runsc-kvm|firecracker|firecracker-restore|firecracker-restore-uffd|firecracker-vsock|firecracker-vsock-noserial|lima")
-	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node|syscalls|getppid")
+	fs.StringVar(&c.workload, "workload", "exec", "exec|python|node|syscalls|getppid|personality")
 	fs.StringVar(&c.state, "state", "/var/lib/sandbox-bench", "provisioned images and guest files")
 	fs.StringVar(&c.run, "rundir", "/run/sandbox-bench", "runtime state, bundles and sockets")
 	fs.StringVar(&c.out, "out", "", "append JSONL here (default stdout)")
