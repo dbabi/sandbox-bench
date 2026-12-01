@@ -19,7 +19,7 @@ sandbox-bench measures what a sandbox costs before it does any work:
 - **Memory per idle sandbox,** four ways, because any one view misleads.
 - **Snapshot restore against cold boot** for Firecracker, and the cost of Docker's default seccomp profile per syscall.
 
-It drives each runtime through its own CLI or API, with no Docker, containerd or shim in the path. Every run keeps its raw data, its exact commands and the commit that made it.
+It drives each runtime through its own CLI or API, with no Docker, containerd or shim in the path. Every run keeps its raw data and its exact commands, and since [#34](https://github.com/dbabi/sandbox-bench/issues/34) the commit that made it.
 
 From [`2026-11-29-m5-nested`](results/2026-11-29-m5-nested/report.md), p50 in ms and MiB:
 
@@ -31,7 +31,7 @@ From [`2026-11-29-m5-nested`](results/2026-11-29-m5-nested/report.md), p50 in ms
 | Firecracker 1.18, snapshot restore | 150 | 1.36× | 1.8 |
 | Firecracker 1.18, cold boot | 3,648 | 33.2× | 48.1 |
 
-The memory column is the drop in MemAvailable per sandbox. Every table, with p95, p99 and every phase, is in [docs/RESULTS.md](docs/RESULTS.md).
+The memory column is the drop in MemAvailable per sandbox. [docs/RESULTS.md](docs/RESULTS.md) has every table with p99, and each run's `report.md` adds p95 and every phase.
 
 ## Status
 
@@ -39,8 +39,8 @@ The memory column is the drop in MemAvailable per sandbox. Every table, with p95
 
 - `sbbench` times each startup phase for runc, crun, runsc on both platforms, Firecracker boot, restore and vsock, and a full VM, and reports p50, p95 and p99.
 - It measures memory per idle sandbox four ways, with and without KSM, and the cost per syscall of Docker's seccomp profile.
-- Provisioning pins and checks every download, and each run records its commands, its commit and its host ([safety checks](results/2026-12-01-m5-safety-checks/)).
-- A run survives a dead VM: it restarts the VM and resumes block by block, and nothing is counted twice.
+- Provisioning checks each file it downloads against a pinned checksum, and each image against its digest ([safety checks](results/2026-12-01-m5-safety-checks/)). Each run records its commands and its host, and its commit since [#34](https://github.com/dbabi/sandbox-bench/issues/34).
+- A run survives a dead VM: it restarts the VM and resumes block by block, and nothing is counted twice. That was shown once, in [`resume-quick`](results/2026-11-30-m5-nested-resume-quick/), which was stopped by hand after 3 VM deaths in 75 s.
 - CI runs the unit and root-only integration tests on amd64 and arm64, and a weekly container benchmark.
 
 **Not yet:**
@@ -78,11 +78,11 @@ The goal is a first report in 5 minutes on a clean machine. That path is milesto
 
    ```sh
    GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags "-X main.commit=$(git describe --always --dirty)" -o bin/sbbench-linux-arm64 ./cmd/sbbench
-   GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o bin/sb-agent-linux-arm64 ./cmd/sb-agent
+   GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/sb-agent-linux-arm64 ./cmd/sb-agent
    GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -o bin/sb-getppid-linux-arm64 ./cmd/sb-getppid
    ```
 
-3. Provision the VM. It installs pinned, checksum-checked runc, crun, gVisor, Firecracker, the guest kernel and both images.
+3. Provision the VM. It installs gVisor, Firecracker, the guest kernel and rootfs at pinned checksums. It pulls both images by digest, and holds runc and crun at pinned apt versions.
 
    ```sh
    limactl shell sandbox-bench -- sudo /bench/hack/provision.sh
@@ -119,8 +119,8 @@ hack/lima-baseline.sh my-run                                                  # 
 | vsock guests | A guest agent over vsock, and guests with no serial console | [`vsock`](results/2026-11-30-m5-nested-vsock/report.md) |
 | Seccomp cost | `-seccomp default` with Docker's profile; `getppid` and `personality` loops for the cost per call; `sbbench filter` for each filter's size and path | [`seccomp-path`](results/2026-12-01-m5-nested-seccomp-path/report.md) |
 | Flame graphs | On-CPU from perf and off-CPU from bpftrace, 20 Python starts per runtime | [`flame/`](results/2026-11-29-m5-nested/flame/), [`offcpu`](results/2026-11-30-m5-nested-offcpu/flame/) |
-| Pinned provisioning | Every download checked against a pinned checksum, images by digest, each step redone until stamped | [safety checks](results/2026-12-01-m5-safety-checks/tests.txt) |
-| Run provenance | Each run keeps its commands, sha256 lines, commit and host. CI refuses edits to committed runs, and checks each run's finished line and report. | [`results/README.md`](results/README.md) |
+| Pinned provisioning | Downloads checked against pinned checksums, images by digest, runc and crun at pinned apt versions, each step redone until stamped | [safety checks](results/2026-12-01-m5-safety-checks/tests.txt) |
+| Run provenance | Each run keeps its commands, sha256 lines and host, and its commit since [#34](https://github.com/dbabi/sandbox-bench/issues/34). CI refuses edits to committed runs, and checks each run's finished line and report. | [`results/README.md`](results/README.md), [tests-3.txt](results/2026-12-01-m5-safety-checks/tests-3.txt) |
 | Resume after a VM death | `bench-resume.sh` restarts the VM, and `bench.sh` skips the blocks that finished | [`resume-quick`](results/2026-11-30-m5-nested-resume-quick/) |
 | One run at a time | A lock in the VM, and a Mac kept awake with its load logged | [safety checks](results/2026-12-01-m5-safety-checks/lock-bench.sh.txt) |
 
@@ -156,20 +156,23 @@ sandbox-bench runs trusted, pinned workloads as root, to measure runtimes. It pr
 
 | Rule | Status | Evidence |
 |---|---|---|
-| Every download matches a pinned checksum, or provisioning stops before it installs anything. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt) |
-| On the Mac, everything runs in the VM, with the checkout read-only and no port forwarded. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt) |
-| Sandboxes have no network: an empty network namespace, or no network device in a guest. | Built and tested | [tests-2.txt](results/2026-12-01-m5-safety-checks/tests-2.txt), [guest-netdev.txt](results/2026-12-01-m5-safety-checks/guest-netdev.txt) |
-| Published results hold no hostname, home directory or private string that the lint knows. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt) |
-| Committed runs only grow, and each report matches its data. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt) |
+| Each file that provisioning downloads matches a pinned checksum, and each image its digest. A mismatch stops provisioning before it installs that file. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt) |
+| On the Mac, every sandbox and every root step runs in the VM, with the checkout read-only. No guest port is forwarded: only Lima's SSH listens, on 127.0.0.1:18110. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt), [vm-start.txt](results/2026-12-01-m5-safety-checks/vm-start.txt) |
+| Container and Firecracker sandboxes have no network: an empty network namespace, or no network device. The full-VM baseline has Lima's user-mode network. | Built and tested | [tests-2.txt](results/2026-12-01-m5-safety-checks/tests-2.txt), [guest-netdev.txt](results/2026-12-01-m5-safety-checks/guest-netdev.txt) |
+| Published results hold no host machine's hostname, and no home directory or private string that the lint knows. Older runs name only the VM. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt) |
+| Committed runs only grow, and each report matches its data. | Built and tested | [tests.txt](results/2026-12-01-m5-safety-checks/tests.txt), [tests-3.txt](results/2026-12-01-m5-safety-checks/tests-3.txt) |
 | One measuring run at a time. | Built and tested | [lock-bench.sh.txt](results/2026-12-01-m5-safety-checks/lock-bench.sh.txt) |
 | Releases are signed. | Designed ([#100](https://github.com/dbabi/sandbox-bench/issues/100)) | – |
 
 Known limits:
 
-- On a Linux host, once that mode exists (#90), the harness runs as root on the host itself, with no VM around it.
+- On a Linux host, once that mode exists ([#90](https://github.com/dbabi/sandbox-bench/issues/90)), the harness runs as root on the host itself, with no VM around it.
+- Some inputs have no checksum. runc and crun are pinned by apt version, and FlameGraph by commit. The other apt packages, such as skopeo and bpftrace, and the Lima base image are not pinned.
 - A pinned upstream release that was bad when it was pinned passes its checksum.
+- On the Mac, the Lima baseline and the `hack/` scripts that drive the VM run as the user. The VM can write `results/`. So root in it could change a run's script there, such as `run.sh`, before the Mac runs it again ([#103](https://github.com/dbabi/sandbox-bench/issues/103)).
+- `bench-resume.sh` starts the VM without checking that it exists. On a Mac without it, Lima would create one from its default template, which mounts the home directory ([#102](https://github.com/dbabi/sandbox-bench/issues/102)). Run `hack/vm.sh` first.
 - Runs and releases are not signed yet, so a forged run can't be told apart.
-- On the Mac, the VM rests on Apple's Hypervisor.framework, which crashes under nested KVM load (#32).
+- On the Mac, the VM rests on Apple's Hypervisor.framework, which crashes under nested KVM load ([#32](https://github.com/dbabi/sandbox-bench/issues/32)).
 
 [ARCHITECTURE.md, section 13](docs/design/ARCHITECTURE.md#13-security-model) has the threats in full. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -177,11 +180,11 @@ Known limits:
 
 sandbox-bench is built in milestones, in this order. Each one ends with a gate that must pass before the next one starts. The gates are on the [GitHub milestones](https://github.com/dbabi/sandbox-bench/milestones) and in [PLAN.md](docs/design/PLAN.md#milestones-each-gate-must-pass-before-the-next-milestone-starts).
 
-1. **Harness and nested-M5 results: in progress.** The harness, the drivers and the nested runs are built. Left: the full matrix at one commit, blocked by the VM crash (#40, #32), and the userfaultfd and KSM rows that depend on it (#17, #18).
-2. **Install and run anywhere: next.** Linux hosts on amd64 and arm64, `sbbench doctor`, a quickstart timed at 5 minutes on a clean runner, and release builds (#90–#94, #64).
-3. **Bare metal and more runtimes: planned.** The full matrix on a bare-metal x86 PC, with Kata and the Firecracker jailer (#12, #15, #30, #41, #83).
-4. **Results others can compare and trust: planned.** A results schema, `sbbench compare` with intervals, a repeatability check, outside runs, and the open questions about nested costs and the critical path (#95–#98, #13, #50).
-5. **Benchmark and first release: planned.** The release runs on both machines, an outside review, and the signed first release (#99, #100, #47).
+1. **Harness and nested-M5 results: in progress.** The harness, the drivers and the nested runs are built. Left: the full matrix at one commit, blocked by the VM crash ([#40](https://github.com/dbabi/sandbox-bench/issues/40), [#32](https://github.com/dbabi/sandbox-bench/issues/32)), and the userfaultfd and KSM rows that depend on it ([#17](https://github.com/dbabi/sandbox-bench/issues/17), [#18](https://github.com/dbabi/sandbox-bench/issues/18)). Also `bench-resume.sh`'s instance check ([#102](https://github.com/dbabi/sandbox-bench/issues/102)).
+2. **Install and run anywhere: next.** Linux hosts on amd64 and arm64, `sbbench doctor`, a quickstart timed at 5 minutes on a clean runner, release builds, and Mac scripts out of `results/` ([#90](https://github.com/dbabi/sandbox-bench/issues/90)–[#94](https://github.com/dbabi/sandbox-bench/issues/94), [#64](https://github.com/dbabi/sandbox-bench/issues/64), [#103](https://github.com/dbabi/sandbox-bench/issues/103)).
+3. **Bare metal and more runtimes: planned.** The full matrix on a bare-metal x86 PC, with Kata and the Firecracker jailer ([#12](https://github.com/dbabi/sandbox-bench/issues/12), [#15](https://github.com/dbabi/sandbox-bench/issues/15), [#30](https://github.com/dbabi/sandbox-bench/issues/30), [#41](https://github.com/dbabi/sandbox-bench/issues/41), [#83](https://github.com/dbabi/sandbox-bench/issues/83)).
+4. **Results others can compare and trust: planned.** A results schema, `sbbench compare` with intervals, a repeatability check, outside runs, and the open questions about nested costs and the critical path ([#95](https://github.com/dbabi/sandbox-bench/issues/95)–[#98](https://github.com/dbabi/sandbox-bench/issues/98), [#13](https://github.com/dbabi/sandbox-bench/issues/13), [#50](https://github.com/dbabi/sandbox-bench/issues/50)).
+5. **Benchmark and first release: planned.** The release runs on both machines, an outside review, and the signed first release ([#104](https://github.com/dbabi/sandbox-bench/issues/104), [#99](https://github.com/dbabi/sandbox-bench/issues/99), [#100](https://github.com/dbabi/sandbox-bench/issues/100), [#47](https://github.com/dbabi/sandbox-bench/issues/47)).
 
 ## Contributing
 
