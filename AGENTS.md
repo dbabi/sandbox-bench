@@ -38,7 +38,7 @@ The times are from real runs on the M5 Pro, at the time of writing (2026-11-30).
 | `internal/sandbox/` except `lima.go`, `internal/oci/`, `vm/sb-init`, `cmd/sbbench/runtimes_linux.go` | the VM integration test (README.md, Contributing) | 21 s of tests ([`integration.txt`](results/2026-11-30-m5-nested-vsock/integration.txt)), plus a VM start, which is not measured |
 | `internal/sandbox/lima.go`, `hack/lima-baseline.sh` | `hack/lima-baseline.sh <new-run>` on the Mac. It restarts the VM five times, and the integration test never starts Lima | 171 s for 5 samples ([`lima.jsonl`](results/2026-11-29-m5-nested/lima.jsonl)) |
 | `hack/provision.sh`, `vm/lima.yaml`, `hack/vm.sh` | provision again, then the VM integration test | not measured |
-| `internal/bench/`, `internal/procmem/`, `internal/stats/` | a quick `bench.sh` run into a new run dir, plus the docs/RESULTS.md rows it changes | 8 min, from one local quick run |
+| `internal/bench/`, `internal/procmem/`, `internal/stats/` | a quick `bench.sh` run into a new run dir, plus the README.md and docs/RESULTS.md rows it changes | 8 min, from one local quick run |
 | `internal/report/` | regenerate every committed `report.md` with the command in its `commands.txt`, and show the diff | under 1 s for all of them |
 | `hack/bench.sh`, `hack/flame.sh`, `hack/hostload.sh` | `go test ./hack/`, then a quick run of the changed script in the VM | 57 s for `go test ./hack/`. A full `bench.sh` took 56 min ([`commands.txt`](results/2026-11-29-m5-nested/commands.txt), lines 1 and 234) |
 | `hack/ci-bench.sh`, `.github/workflows/` | `go test ./hack/`, plus the pull request's `bench.yml` or `ci.yml` run ID | about 3 min for `bench.yml` (run 46528472828), about 1 min for `ci.yml` |

@@ -6,11 +6,11 @@
 
 ## 0. Principles
 
-1. **Measured, not claimed.** Every number in a doc links to a run under `results/`. That run's `commands.txt` holds the command that made it, and its `env.json` the commit (D20, D29).
+1. **Measured, not claimed.** Every number in a doc links to a run under `results/`. That run's `commands.txt` holds the command that made it, and its `env.json` or `commands.txt` the commit, where one was recorded (D20, D29).
 2. **The runtime's own cost.** Each runtime runs through its own CLI or API. No containerd, shim or Docker sits in the path (D1).
 3. **One sandbox shape, one definition of ready.** Every sandbox gets the same rootfs, mounts, network and limits. It is ready when a REPL has answered a probe, or when one `exec` has run (D2, D3, D8).
 4. **Fair comparisons.** Runtimes take turns in interleaved blocks. A ratio takes both its numbers from one run. A start that times out counts as slower than every finished one (D9, D12, D22).
-5. **Pinned inputs.** Each file that provisioning downloads is checked against a pinned checksum, and images are pulled by digest. runc and crun are held at pinned apt versions. `go.mod` requires Go 1.26.11 or later, CI builds with 1.26.11, and `env.json` records the version. Since #34, each run records the commit its binary came from (D24, D29).
+5. **Pinned inputs.** The gVisor, Firecracker and guest files that provisioning downloads are checked against pinned checksums, and images are pulled by digest. runc and crun are held at pinned apt versions. `go.mod` requires Go 1.26.11 or later, CI builds with 1.26.11, and `env.json` records the version. Since #34, each run records the commit its binary came from (D24, D29).
 6. **Runs are evidence.** A run counts only if its log ends with a clean finished line. Committed runs only grow, and each `report.md` must match its raw data (#39).
 7. **Nothing private leaves the host.** Records leave out the hostname and the home directory. Every committed result file is checked for private strings (#33, D23).
 8. **Caveats once, beside the numbers.** Nested virtualization, a shared host and a missing measurement are stated where they change a number's meaning.
@@ -131,7 +131,7 @@ The `start`, `density_step` and `density` records are Go structs with comments, 
 - p50, p95 and p99 use the nearest-rank method, so each one is a real sample (D12).
 - A start past its timeout counts as slower than every finished one. `bench.sh` and `flame.sh` pass 180 s, and `sbbench`'s own default is 60 s. A percentile that falls on a timeout prints as `> T` (D16, D22).
 
-**Evidence.** The matrix is [`2026-11-29-m5-nested`](../../results/2026-11-29-m5-nested/report.md). Block-to-block noise is large. A block of 10 starts can be off by 20 ns per call or more. So two 3-block runs gave 42 and 18 ns under runc, where 100 starts in [`2026-12-01-m5-nested-seccomp-path`](../../results/2026-12-01-m5-nested-seccomp-path/report.md) gave 18 ([RESULTS.md](../RESULTS.md#dockers-default-seccomp-profile)). That is why ratios come from one run, and why compare has intervals in milestone 4 (#96).
+**Evidence.** The matrix is [`2026-11-29-m5-nested`](../../results/2026-11-29-m5-nested/report.md). Block-to-block noise is large. A block of 10 starts can be off by 20 ns per call or more. So two 3-block runs, [`seccomp-cost`](../../results/2026-12-01-m5-nested-seccomp-cost/report.md) and [`seccomp-filter`](../../results/2026-12-01-m5-nested-seccomp-filter/report.md), gave 42 and 18 ns under runc, where 100 starts in [`2026-12-01-m5-nested-seccomp-path`](../../results/2026-12-01-m5-nested-seccomp-path/report.md) gave 18 ([RESULTS.md](../RESULTS.md#dockers-default-seccomp-profile)). That is why ratios come from one run, and why compare has intervals in milestone 4 (#96).
 
 ## 4. Runtime drivers
 
@@ -202,7 +202,7 @@ The probe spells the marker in two halves, so a terminal echo of the probe can n
 
 - **One Lima VM**, vz with nested virtualization, 4 vCPUs and 6 GiB. The checkout is mounted read-only, and only `results/` is writable (D5). Nested KVM works on the M5, so Firecracker and runsc's KVM platform run (D6).
 - **Cold means cold in the guest**: `drop_caches` before each start. macOS still caches the VM's disk (D10).
-- **Provisioning pins everything it measures**: checksums for downloaded files, digests for images, and exact apt versions for runc and crun. Each step builds aside and is stamped only when done, and unattended upgrades are masked (D24).
+- **Provisioning pins everything it measures**: checksums for the gVisor, Firecracker and guest files, digests for images, and exact apt versions for runc and crun. Each step builds aside and is stamped only when done, and unattended upgrades are masked (D24).
 - **One measuring run at a time**, held by a lock in the VM, and the Mac kept awake while a run goes (D31).
 - **A run survives a dead VM**: `bench-resume.sh` restarts it, and `bench.sh` resumes block by block (#60).
 
@@ -234,14 +234,14 @@ sandbox-bench runs trusted workloads, the pinned images, as root, to measure run
 
 | Threat | Control | Evidence | Holds? |
 |---|---|---|---|
-| A changed download: runtime, kernel, rootfs or image | A pinned sha256 or sha512 for each file that provisioning downloads, images by digest, runc and crun at held apt versions. A mismatch stops provisioning before it installs that file. | `TestProvisionPinsAreExact`, `TestProvisionRejectsWrongDownload` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)) | Yes, for what was pinned. Not for the other apt packages or the Lima base image, which have no pin. Not if a release was bad when it was pinned. |
-| A harness bug or a workload changes the host | On the Mac, every sandbox and every root step runs in the Lima VM. The checkout is read-only there, and only `results/` is writable. The Lima baseline and the scripts in `hack/` that drive the VM run on the Mac as the user. | `TestLimaTemplate` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)) | Yes on the Mac, except for scripts under `results/` that the Mac runs: the VM can write them (#103). No in the planned host mode (#90), where it runs as root on the host. |
-| A sandbox reaches the network | Containers get an empty network namespace, runsc runs with `--network=none`, and Firecracker guests get no network device | `TestSpecShape` ([tests-2.txt](../../results/2026-12-01-m5-safety-checks/tests-2.txt)); a live Firecracker guest lists only `lo` ([guest-netdev.txt](../../results/2026-12-01-m5-safety-checks/guest-netdev.txt)) | Yes. |
+| A changed download: runtime, kernel, rootfs or image | A pinned sha256 or sha512 for each gVisor, Firecracker and guest file that provisioning downloads, images by digest, runc and crun at held apt versions. A mismatch stops provisioning before it installs that file. | `TestProvisionPinsAreExact`, `TestProvisionRejectsWrongDownload` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)) | Yes, for what was pinned. Not for the other apt packages or the Lima base image, which have no pin. Not if a release was bad when it was pinned. |
+| A harness bug or a workload changes the host | On the Mac, every sandbox and every root step runs in the Lima VM. The checkout is read-only there, and only `results/` is writable. The Lima baseline and the scripts in `hack/` that drive the VM run on the Mac as the user. | `TestLimaTemplate` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)) | Yes on the Mac, except for code under `results/` that the Mac runs. The VM can write it: a run's script, or a Go test file (#103). No in the planned host mode (#90), where it runs as root on the host. |
+| A sandbox reaches the network | Containers get an empty network namespace, runsc runs with `--network=none`, and Firecracker guests get no network device | `TestSpecShape` ([tests-2.txt](../../results/2026-12-01-m5-safety-checks/tests-2.txt)); a live Firecracker guest lists only `lo` ([guest-netdev.txt](../../results/2026-12-01-m5-safety-checks/guest-netdev.txt)) | Yes, for containers and Firecracker guests. The full-VM baseline is the bench VM, with Lima's user-mode network. |
 | A listener open to other machines | Nothing listens beyond 127.0.0.1. Firecracker's API, vsock and userfaultfd use Unix sockets. Lima's SSH binds 127.0.0.1:18110, and guest port forwards are off. | `TestLimaTemplate` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)); Lima's own log ([vm-start.txt](../../results/2026-12-01-m5-safety-checks/vm-start.txt), lines 7 and 14) | Yes. |
 | Private data in published results | `env.json` leaves out the hostname, and the one older run that has it names only the VM. Errors show the home directory as `~`. docs-lint checks every committed result file. | `TestEnvLeavesOutHostname`, `TestUnhome`, `TestDocsLintResults` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)) | For the patterns the lint knows. A new kind of private string can pass. |
 | Edited or forged results | `results-diff` refuses edits to committed runs; each log must end cleanly; each `report.md` must match its data | `TestResultsDiff` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)); `TestRunsFinished` and `TestReportsCurrent` ([tests-3.txt](../../results/2026-12-01-m5-safety-checks/tests-3.txt)), and in CI | Against edits in a pull request. Not against a forged run: runs and releases are not signed yet (#100). |
 | Two runs measure each other | The measuring lock in the VM | `TestMeasuringLock`, and live in the VM ([lock-bench.sh.txt](../../results/2026-12-01-m5-safety-checks/lock-bench.sh.txt)) | For `bench.sh`, `flame.sh` and the integration test. Not for `sbbench` run by hand. |
-| A Lima command creates or reuses the wrong VM | The `sbbench` Lima driver and `lima-baseline.sh` start only an instance that exists. The driver times only one that is `Stopped`. | `TestLimaRefusesMissingInstance`, `TestLimaTimesOnlyAStoppedVM` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)) | For the driver and `lima-baseline.sh`. Not for `bench-resume.sh`, which starts the VM unchecked (#102). |
+| A Lima command creates or reuses the wrong VM | The `sbbench` Lima driver and `lima-baseline.sh` start only an instance that exists. The driver times only one that is `Stopped`. | `TestLimaRefusesMissingInstance`, `TestLimaTimesOnlyAStoppedVM` ([safety checks](../../results/2026-12-01-m5-safety-checks/tests.txt)); `TestLimaBaseline` for `lima-baseline.sh` ([tests-4.txt](../../results/2026-12-01-m5-safety-checks/tests-4.txt)) | For the driver and `lima-baseline.sh`. Not for `bench-resume.sh`, which starts the VM unchecked (#102). |
 | A run exhausts the host | VM limits of 4 vCPUs and 6 GiB, a 20% memory floor for density, and a per-start timeout | the density run stopped Firecracker boots at 57 when the 58th timed out ([`2026-11-29-m5-nested`](../../results/2026-11-29-m5-nested/report.md)) | Inside the VM. The planned host mode has only the floor and the timeout. |
 
 **What does not hold:**
@@ -249,7 +249,7 @@ sandbox-bench runs trusted workloads, the pinned images, as root, to measure run
 - The runtimes under test are trusted. A hostile workload is out of scope.
 - Releases and runs are not signed yet (#100).
 - `bench-resume.sh` starts the VM without checking that it exists. On a Mac without it, Lima creates one from its default template (#102).
-- The VM can write `results/`. A script there that the Mac runs, such as a run's `run.sh`, could be changed from the VM (#103).
+- The VM can write `results/`. A script there that the Mac runs, such as a run's `run.sh`, could be changed from the VM. A Go test file added there would run on the Mac in `hack/check.sh`'s `go test ./...` (#103).
 - Some inputs have no pin: the apt packages other than runc and crun, and the Lima base image.
 - On the Mac, isolation rests on Apple's Hypervisor.framework, which crashes under nested KVM load (#32). A crash stops the VM. Nothing here shows it can let a guest out.
 - In the planned host mode (#90), the harness runs as root on the host, with no VM around it.
@@ -258,13 +258,13 @@ sandbox-bench runs trusted workloads, the pinned images, as root, to measure run
 
 | Failure | What users see | Recovery |
 |---|---|---|
-| The VM dies (#32) | The run stops with no finished line; Lima's `ha.stderr.log` says `VirtualMachineStateError` | `hack/bench-resume.sh` restarts the VM and resumes. Partial lines move to `*.crashed.jsonl`. The run is complete if its last block ends with status=0, and partial (ENV) only if `bench-resume.sh` gives up. |
+| The VM dies (#32) | The run stops with no finished line; Lima's `ha.stderr.log` says `VirtualMachineStateError` | `hack/bench-resume.sh` restarts the VM and resumes. Partial lines move to `*.crashed.jsonl`. The run is complete if its last block ends with status=0. It is partial (ENV) if `bench-resume.sh` gives up, or if it is stopped by hand, as `resume-quick` was. |
 | A start times out | The record has `timeout: true`; percentiles that fall on it print `> T` | None needed: it counts as a censored sample. |
 | A start fails | The record has `err`, and the report counts it under "failed" | Read the error; rerun into a new run dir. Finished starts of the same burst count as "overlapped", because its teardown ran during them. |
-| A teardown fails | `stop_err` in the record, and "stop failed" in the report | The start still counts, and its teardown time is left out. The OCI driver falls back to `delete --force`. A sandbox that survives holds the measuring lock. |
+| A teardown fails | `stop_err` in the record, and "stop failed" in the report | The start still counts, and its teardown time is left out. The OCI driver falls back to `delete --force`. A sandbox process that survives can keep the measuring lock held, if it inherited the lock's file descriptor. |
 | Density reaches the memory floor | The summary's `stop_reason` | None: that is the measurement. |
 | The Mac sleeps | A `# gap` line in `hostload.txt` | The run is partial (ENV: host sleep); rerun it. |
-| Another run, or a leftover sandbox, holds the VM | `bench.sh` or `flame.sh` refuses to start | Wait, or stop the other run. Delete a leftover sandbox with its runtime's `delete --force`, using the state root under `<rundir>/<runtime>/state`. |
+| Another run, or a leftover sandbox, holds the VM | `bench.sh` or `flame.sh` refuses to start | Wait, or stop the other run. In the VM as root, delete a leftover OCI sandbox with `<runtime> --root <rundir>/<runtime>/state delete --force <id>`, and kill a leftover `firecracker` process. |
 | A run name already has results | `bench.sh` refuses | Use a new name, or `SANDBOX_BENCH_APPEND=1` on purpose. |
 | Provisioning stops halfway | The step has no stamp | Run `provision.sh` again: it redoes every unstamped step. |
 | A pinned download changes upstream | A checksum mismatch stops provisioning | Check the new upstream file, then change the pin on purpose in a pull request. |
@@ -278,7 +278,7 @@ The effort is for one maintainer working with coding agents, from the code and r
 
 | Milestone | Build | Gate, in short | Effort | State |
 |---|---|---|---|---|
-| 1. Harness and nested-M5 results | Harness, drivers, workloads, the nested runs; left: the full matrix at one commit, `Uffd` bursts and density, Firecracker with KSM, `bench-resume.sh`'s instance check | The full matrix at one commit ends cleanly, and every README number comes from it | About 2 days, after #32 | in progress |
+| 1. Harness and nested-M5 results | Harness, drivers, workloads, the nested runs; left: the full matrix at one commit, `Uffd` bursts and density, Firecracker with KSM, `bench-resume.sh`'s instance check | The full matrix at one commit ends cleanly, and every number in README.md and docs/RESULTS.md comes from it or names its run | About 2 days, after #32 | in progress |
 | 2. Install and run anywhere | amd64 pins and a host mode, `sbbench doctor`, timed quickstarts, release builds, KVM rows in CI, Mac scripts out of `results/` | A clean runner reaches a first report in 5 minutes, and a clean Mac in 15 | About 6 days | next |
 | 3. Bare metal and more runtimes | The bare-metal x86 matrix, Kata, the jailer, the seccomp loops on bare metal | The bare-metal matrix ends cleanly, with Kata and jailer rows and a nested-versus-bare-metal table | About 6 days, after the PC | planned |
 | 4. Results others can compare and trust | Schema and `validate`, `compare` with intervals, a repeatability pair, outside results, the nested cost, the critical path | Two runs at one commit agree on every row with 30 or more samples, at a Bonferroni-corrected confidence | About 7 days | planned |
