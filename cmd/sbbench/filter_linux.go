@@ -24,6 +24,7 @@ func filterSizes(pid int) (sizes []int, err error) {
 	if _, err := syscall.Wait4(pid, &ws, syscall.WALL, nil); err != nil {
 		return nil, fmt.Errorf("wait for %d to stop: %w", pid, err)
 	}
+	sizes = []int{} // so a sandbox with no filter records [], not null
 	for i := 0; ; i++ {
 		n, _, errno := syscall.Syscall6(syscall.SYS_PTRACE, ptraceSeccompGetFilter, uintptr(pid), uintptr(i), 0, 0, 0)
 		switch {
