@@ -279,10 +279,14 @@ func cmdFilter(ctx context.Context, args []string) error {
 		return err
 	}
 	var sizes []int
+	var status map[string]string
 	if pids := sb.Pids(); len(pids) == 0 {
 		err = errors.New("filter: the sandbox has no process")
 	} else {
-		sizes, err = readFilters(slices.Min(pids)) // the init, which every process in it forks from
+		pid := slices.Min(pids) // the init, which every process in it forks from
+		if sizes, err = readFilters(pid); err == nil {
+			status, err = readStatus(pid)
+		}
 	}
 	if err = errors.Join(err, sb.Stop(context.WithoutCancel(ctx))); err != nil {
 		return err
@@ -293,11 +297,31 @@ func cmdFilter(ctx context.Context, args []string) error {
 	}
 	// setup's writer adds "seccomp" when -seccomp is set, as it does to run's records.
 	return json.NewEncoder(out).Encode(map[string]any{"kind": "seccomp_filter", "runtime": rt.Name(),
-		"workload": w.Name, "filters": sizes, "instructions": total})
+		"workload": w.Name, "filters": sizes, "instructions": total, "status": status})
 }
 
-// readFilters is filterSizes, as a variable so tests can run cmdFilter without ptrace.
-var readFilters = filterSizes
+// readFilters is filterSizes, and readStatus is procStatus, as variables so tests can run
+// cmdFilter without ptrace or the sandbox's /proc.
+var readFilters, readStatus = filterSizes, procStatus
+
+// procStatus returns the lines of /proc/<pid>/status that say how seccomp and the kernel's
+// speculation mitigations treat the process. A seccomp filter turns on the speculative store
+// bypass mitigation unless the runtime asks it not to, and that mitigation costs time on every
+// syscall, whatever the filter answers.
+func procStatus(pid int) (map[string]string, error) {
+	b, err := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
+	if err != nil {
+		return nil, err
+	}
+	m := map[string]string{}
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, ok := strings.Cut(l, ":")
+		if ok && (k == "Seccomp" || k == "Seccomp_filters" || k == "NoNewPrivs" || strings.HasPrefix(k, "Speculation")) {
+			m[k] = strings.TrimSpace(v)
+		}
+	}
+	return m, nil
+}
 
 func cmdReport(args []string) error {
 	fs := flag.NewFlagSet("report", flag.ExitOnError)

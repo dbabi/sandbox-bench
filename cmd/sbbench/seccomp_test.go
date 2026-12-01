@@ -136,7 +136,10 @@ func TestFilterRecord(t *testing.T) {
 		}
 		return []int{872, 4}, nil
 	}
-	t.Cleanup(func() { newRuntimeFor, readFilters = newRuntime, filterSizes })
+	readStatus = func(pid int) (map[string]string, error) {
+		return map[string]string{"Speculation_Store_Bypass": "thread force mitigated"}, nil
+	}
+	t.Cleanup(func() { newRuntimeFor, readFilters, readStatus = newRuntime, filterSizes, procStatus })
 	cases := map[string][]string{"no profile": nil}
 	if runtime.GOOS == "linux" { // Docker's profile is resolved against the running Linux kernel
 		cases["default profile"] = []string{"-seccomp", "default"}
@@ -155,7 +158,8 @@ func TestFilterRecord(t *testing.T) {
 		if extra != nil {
 			want = 1
 		}
-		if n := bytes.Count(b, []byte(`"seccomp":`)); n != want || !bytes.Contains(b, []byte(`"filters":[872,4],"instructions":876`)) {
+		if n := bytes.Count(b, []byte(`"seccomp":`)); n != want || !bytes.Contains(b, []byte(`"filters":[872,4],"instructions":876`)) ||
+			!bytes.Contains(b, []byte(`"status":{"Speculation_Store_Bypass":"thread force mitigated"}`)) {
 			t.Errorf("%s: %d seccomp keys, want %d: %s", name, n, want, b)
 		}
 	}
@@ -174,3 +178,22 @@ func (pidRT) Start(ctx context.Context, id string, w sandbox.Workload, tm *sandb
 type pidSB struct{ instantSB }
 
 func (pidSB) Pids() []int { return []int{57, 42, 99} }
+
+// procStatus keeps only the seccomp and speculation lines of a process's status.
+func TestProcStatus(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("reads /proc")
+	}
+	m, err := procStatus(os.Getpid())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := m["Seccomp"]; !ok || m["Name"] != "" {
+		t.Fatalf("status %v", m)
+	}
+	for k := range m {
+		if k != "Seccomp" && k != "Seccomp_filters" && k != "NoNewPrivs" && !strings.HasPrefix(k, "Speculation") {
+			t.Errorf("kept %q", k)
+		}
+	}
+}
