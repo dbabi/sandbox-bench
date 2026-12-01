@@ -1,0 +1,31 @@
+# safety checks started 2026-12-01T07:54:26Z
+# commit 02fd292, go version go1.26.11 darwin/arm64, on the macOS host
+# sha256 01e881d4ba83d8bd55487c0fdc6333f94cca85a272e9cfe0ae491883c338778c  results/2026-12-01-m5-safety-checks/run.sh
+go test -count=1 -v -run TestLimaTemplate|TestProvisionPinsAreExact|TestProvisionRejectsWrongDownload|TestProvisionRedoesInterruptedSteps|TestMeasuringLock|TestBenchRunName|TestDocsLintRules|TestDocsLintResults|TestResultsDiff|TestEnvLeavesOutHostname|TestLimaRefusesMissingInstance|TestLimaTimesOnlyAStoppedVM|TestUnhome ./hack ./cmd/sbbench ./internal/sandbox > tests.txt
+limactl start sandbox-bench > vm-start.txt
+limactl shell sandbox-bench -- sudo sh -c 'setsid flock -n /run/sandbox-bench.lock sleep 20 &'   # hold the lock for 20 s
+limactl shell sandbox-bench -- sudo /bench/hack/bench.sh safety-lock-bench.sh > lock-bench.sh.txt 2>&1   # must exit 1
+limactl shell sandbox-bench -- sudo /bench/hack/flame.sh safety-lock-flame.sh > lock-flame.sh.txt 2>&1   # must exit 1
+limactl shell sandbox-bench -- sudo flock -n /run/sandbox-bench.lock true   # free again: must exit 0
+limactl stop sandbox-bench > vm-stop.txt
+# finished 2026-12-01T07:56:09Z status=0
+# vm-start.txt and vm-stop.txt were redacted after the run: the checkout shown as <checkout>, the home directory as ~
+# safety checks, part 2, started 2026-12-01T08:00:55Z
+# commit 02fd292, go version go1.26.11 darwin/arm64, on the macOS host
+# sha256 4bb2c9dd4652c004b322449771292cb43a066eb442d36581023c76010b61e7ca  results/2026-12-01-m5-safety-checks/run-2.sh
+# sha256 8201da83c11d9de2584359ba40e5ef47115935cbc77c6936f3c7082e05c8dea9  bin/sbbench-linux-arm64
+go test -count=1 -v -run TestSpecShape ./internal/oci > tests-2.txt
+limactl start sandbox-bench
+limactl shell sandbox-bench -- sudo /bench/bin/sbbench-linux-arm64 guest-exec -runtime firecracker-vsock -timeout 120s -- cat /proc/net/dev > guest-netdev.txt
+limactl stop sandbox-bench
+# finished 2026-12-01T08:01:34Z status=0
+# safety checks, part 3, started 2026-12-01T08:51:25Z
+# commit fdb204c, go version go1.26.11 darwin/arm64, on the macOS host
+# sha256 6cda606d68fd74644413651e39e945dd88bb0c9bc3ced31e9cdcb8cda16c98f4  results/2026-12-01-m5-safety-checks/run-3.sh
+git clone -q . <tmp> && git -C <tmp> checkout -q --detach fdb204c3706e1b4459d556982d56b77a3b72eea4   # a clean tree at the commit above
+(cd <tmp> && go test -count=1 -v -run '^(TestRunsFinished|TestReportsCurrent)$' ./hack) > tests-3.txt
+# finished 2026-12-01T08:51:27Z status=0
+# safety checks, part 4, started 2026-12-01T09:33:23Z, typed on the Mac: no script
+# commit 8f86206, go version go1.26.11 darwin/arm64, on the macOS host
+go test -count=1 -v -run '^TestLimaBaseline$' ./hack > tests-4.txt   # lima-baseline.sh refuses a missing instance, with a fake limactl
+# finished 2026-12-01T09:33:33Z status=0

@@ -1,6 +1,6 @@
 # Status
 
-As of 2026-12-01, at 6da7e2a.
+As of 2026-12-01, at 02fd292.
 
 ## Works
 
@@ -18,11 +18,13 @@ As of 2026-12-01, at 6da7e2a.
 
 ## Next
 
-Each item is a milestone, and every open issue belongs to one.
+Each item is a milestone, and every open issue belongs to one. The gates are in [docs/design/PLAN.md](docs/design/PLAN.md).
 
-1. [Experiments on the nested M5](https://github.com/dbabi/sandbox-bench/milestone/1): rerun the whole matrix at one commit ([#40](https://github.com/dbabi/sandbox-bench/issues/40)), once the VM stops dying during nested KVM bursts ([#32](https://github.com/dbabi/sandbox-bench/issues/32)).
-2. [Bare-metal x86](https://github.com/dbabi/sandbox-bench/milestone/2): absolute numbers without nesting ([#12](https://github.com/dbabi/sandbox-bench/issues/12)).
-3. [The nested cost](https://github.com/dbabi/sandbox-bench/milestone/3): find why a process on a Firecracker guest's serial console pays about 1 ms per syscall, and why Python's start in a nested guest takes 1 s ([#13](https://github.com/dbabi/sandbox-bench/issues/13)). Syscalls themselves are native speed over vsock.
+1. [Harness and nested-M5 results](https://github.com/dbabi/sandbox-bench/milestone/1): rerun the whole matrix at one commit ([#40](https://github.com/dbabi/sandbox-bench/issues/40)), once the VM stops dying during nested KVM bursts ([#32](https://github.com/dbabi/sandbox-bench/issues/32)).
+2. [Install and run anywhere](https://github.com/dbabi/sandbox-bench/milestone/2): Linux hosts, `sbbench doctor` and a quickstart timed at 5 minutes ([#90](https://github.com/dbabi/sandbox-bench/issues/90) to [#94](https://github.com/dbabi/sandbox-bench/issues/94)).
+3. [Bare metal and more runtimes](https://github.com/dbabi/sandbox-bench/milestone/3): the bare-metal x86 matrix, with Kata and the jailer ([#12](https://github.com/dbabi/sandbox-bench/issues/12)).
+4. [Results others can compare and trust](https://github.com/dbabi/sandbox-bench/milestone/4): a schema, `sbbench compare`, and the nested-cost question ([#95](https://github.com/dbabi/sandbox-bench/issues/95), [#13](https://github.com/dbabi/sandbox-bench/issues/13)).
+5. [Benchmark and first release](https://github.com/dbabi/sandbox-bench/milestone/5): the outside review and the signed release ([#99](https://github.com/dbabi/sandbox-bench/issues/99), [#100](https://github.com/dbabi/sandbox-bench/issues/100)).
 
 ## Blocked / needs the owner
 

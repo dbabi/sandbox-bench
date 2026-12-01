@@ -4,7 +4,8 @@ These rules apply to Codex, Claude and every other agent working in this reposit
 
 ## Docs
 
-- Every change to `README.md`, `SECURITY.md` or `docs/*.md` follows [docs/STYLE.md](docs/STYLE.md).
+- Every change to `README.md`, `SECURITY.md`, `docs/*.md` or `docs/design/*.md` follows [docs/STYLE.md](docs/STYLE.md).
+- A change to a component, an interface, a decision or a gate updates [docs/design/ARCHITECTURE.md](docs/design/ARCHITECTURE.md) or [docs/design/PLAN.md](docs/design/PLAN.md) in the same pull request. A change to a milestone's gate updates its GitHub milestone too.
 - Run `hack/docs-lint.sh` before you push a docs change or a `results/` run. It must pass. CI runs it in the `lint` job.
 - To review a docs change, follow [.claude/skills/docs-review/SKILL.md](.claude/skills/docs-review/SKILL.md).
 
@@ -34,10 +35,10 @@ The times are from real runs on the M5 Pro, at the time of writing (2026-11-30).
 |---|---|---|
 | any | `hack/check.sh` | 71 s with a cold test cache, 7 s with a warm one |
 | docs only | `hack/docs-lint.sh`, a review against [docs/STYLE.md](docs/STYLE.md), and each command the change adds | 2 s for docs-lint |
-| `internal/sandbox/` except `lima.go`, `internal/oci/`, `vm/sb-init`, `cmd/sbbench/runtimes_linux.go` | the VM integration test (README.md, Development) | 21 s of tests ([`integration.txt`](results/2026-11-30-m5-nested-vsock/integration.txt)), plus a VM start, which is not measured |
+| `internal/sandbox/` except `lima.go`, `internal/oci/`, `vm/sb-init`, `cmd/sbbench/runtimes_linux.go` | the VM integration test (README.md, Contributing) | 21 s of tests ([`integration.txt`](results/2026-11-30-m5-nested-vsock/integration.txt)), plus a VM start, which is not measured |
 | `internal/sandbox/lima.go`, `hack/lima-baseline.sh` | `hack/lima-baseline.sh <new-run>` on the Mac. It restarts the VM five times, and the integration test never starts Lima | 171 s for 5 samples ([`lima.jsonl`](results/2026-11-29-m5-nested/lima.jsonl)) |
 | `hack/provision.sh`, `vm/lima.yaml`, `hack/vm.sh` | provision again, then the VM integration test | not measured |
-| `internal/bench/`, `internal/procmem/`, `internal/stats/` | a quick `bench.sh` run into a new run dir, plus the README rows it changes | 8 min, from one local quick run |
+| `internal/bench/`, `internal/procmem/`, `internal/stats/` | a quick `bench.sh` run into a new run dir, plus the README.md and docs/RESULTS.md rows it changes | 8 min, from one local quick run |
 | `internal/report/` | regenerate every committed `report.md` with the command in its `commands.txt`, and show the diff | under 1 s for all of them |
 | `hack/bench.sh`, `hack/flame.sh`, `hack/hostload.sh` | `go test ./hack/`, then a quick run of the changed script in the VM | 57 s for `go test ./hack/`. A full `bench.sh` took 56 min ([`commands.txt`](results/2026-11-29-m5-nested/commands.txt), lines 1 and 234) |
 | `hack/ci-bench.sh`, `.github/workflows/` | `go test ./hack/`, plus the pull request's `bench.yml` or `ci.yml` run ID | about 3 min for `bench.yml` (run 46528472828), about 1 min for `ci.yml` |

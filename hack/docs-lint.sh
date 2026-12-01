@@ -13,7 +13,7 @@ if [ $# -eq 0 ]; then
 	cd "$(dirname "$0")/.." || exit 2
 	# shortcut: the file list splits on whitespace; no name under results/ has any
 	# shellcheck disable=SC2046
-	set -- README.md SECURITY.md DECISIONS.md STATUS.md AGENTS.md mascot/README.md docs/*.md $(git ls-files results)
+	set -- README.md SECURITY.md DECISIONS.md STATUS.md AGENTS.md mascot/README.md docs/*.md docs/design/*.md $(git ls-files results)
 fi
 
 # name, grep flags (i = ignore case, - = exact case), scope (all = docs only, private = docs and results), POSIX ERE.

@@ -1,6 +1,6 @@
 # Docs standard
 
-This standard covers every page a reader sees: `README.md`, `SECURITY.md`, `DECISIONS.md`, `STATUS.md` and `docs/*.md`.
+This standard covers every page a reader sees: `README.md`, `SECURITY.md`, `DECISIONS.md`, `STATUS.md`, `docs/*.md` and `docs/design/*.md`.
 It is adapted from the agentbox docs standard (github.com/dbabi/agentbox, `docs/STYLE.md`, Apache-2.0).
 
 ## Who the reader is
@@ -32,7 +32,9 @@ They want to know, in this order: what it measures, what the numbers are, whethe
 
 ## README shape
 
-Keep this order: one-line pitch, Status (Works today, Not yet), Results, Why, Quickstart, Method, Caveats, Closest projects, Roadmap, Development, License.
+Keep this order: What is sandbox-bench, Status (Works today, Not yet), Why, Quickstart (first success in 5 minutes), Features (Built, then Designed, not built), Architecture, Security model, Roadmap (the milestones), Contributing, License.
+The result tables and the caveats live in `docs/RESULTS.md`; the README keeps one headline table that links to them.
+The architecture, the plan, the gates and the "Needs you" list live in `docs/design/ARCHITECTURE.md` and `docs/design/PLAN.md`.
 
 The roadmap is an ordered list. Each item has one status: done, in progress, next or planned. No dates.
 

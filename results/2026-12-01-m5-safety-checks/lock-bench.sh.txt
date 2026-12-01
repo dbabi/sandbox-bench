@@ -1,0 +1,2 @@
+bench.sh: another measuring run holds the VM (/run/sandbox-bench.lock), or a sandbox it started still runs
+exit 1; run dir made: no

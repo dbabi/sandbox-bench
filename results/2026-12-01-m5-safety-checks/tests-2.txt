@@ -1,0 +1,4 @@
+=== RUN   TestSpecShape
+--- PASS: TestSpecShape (0.00s)
+PASS
+ok  	github.com/dbabi/sandbox-bench/internal/oci	1.226s
