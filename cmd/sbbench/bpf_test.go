@@ -43,12 +43,12 @@ func TestRunBPFRegisters(t *testing.T) {
 	prog := []sockFilter{
 		{bpfLD | bpfIMM, 0, 0, 7},
 		{bpfST, 0, 0, 3},
-		{bpfLDX | bpfMEM, 0, 0, 3},      // X = 7
-		{bpfLD | bpfIMM, 0, 0, 5},       // A = 5
-		{bpfALU | 0x00 | bpfX, 0, 0, 0}, // A += X: 12
-		{bpfALU | 0x50, 0, 0, 8},        // A &= 8: 8
-		{bpfJMP | bpfJSET, 0, 1, 8},     // bit 3 set: next
-		{bpfRET | bpfA, 0, 0, 0},        // return A
+		{bpfLDX | bpfMEM, 0, 0, 3},  // X = 7
+		{bpfLD | bpfIMM, 0, 0, 5},   // A = 5
+		{bpfALU | bpfX, 0, 0, 0},    // A += X: 12 (BPF_ADD is 0)
+		{bpfALU | 0x50, 0, 0, 8},    // A &= 8: 8
+		{bpfJMP | bpfJSET, 0, 1, 8}, // bit 3 set: next
+		{bpfRET | bpfA, 0, 0, 0},    // return A
 		{bpfRET | bpfK, 0, 0, 0},
 	}
 	if ret, steps, err := runBPF(prog, seccompData{}); err != nil || ret != 8 || steps != 8 {
