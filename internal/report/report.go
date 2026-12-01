@@ -307,6 +307,7 @@ func Markdown(w io.Writer, d Data, baseline string) {
 		fmt.Fprintf(w, "| %s | %s | %d | %s | %s | %s |\n", g.Workload, g.Cache, g.Parallel, g.Runtime,
 			strings.Join(ps, " → "), teardown)
 	}
+	loopCost(w, d.Starts)
 	if len(d.Density) == 0 {
 		return
 	}
