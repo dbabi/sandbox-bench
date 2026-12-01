@@ -4,7 +4,8 @@ These rules apply to Codex, Claude and every other agent working in this reposit
 
 ## Docs
 
-- Every change to `README.md`, `SECURITY.md` or `docs/*.md` follows [docs/STYLE.md](docs/STYLE.md).
+- Every change to `README.md`, `SECURITY.md`, `docs/*.md` or `docs/design/*.md` follows [docs/STYLE.md](docs/STYLE.md).
+- A change to a component, an interface, a decision or a gate updates [docs/design/ARCHITECTURE.md](docs/design/ARCHITECTURE.md) or [docs/design/PLAN.md](docs/design/PLAN.md) in the same pull request. A change to a milestone's gate updates its GitHub milestone too.
 - Run `hack/docs-lint.sh` before you push a docs change or a `results/` run. It must pass. CI runs it in the `lint` job.
 - To review a docs change, follow [.claude/skills/docs-review/SKILL.md](.claude/skills/docs-review/SKILL.md).
 
