@@ -255,7 +255,7 @@ func cmdGuestExec(ctx context.Context, args []string, stdout, stderr io.Writer) 
 }
 
 // cmdFilter starts one sandbox with the bundle that run would give it, and writes one record
-// with the instruction count of each seccomp filter that the sandbox's init runs under, newest
+// with the instruction count of each seccomp filter that the sandbox's init runs under, oldest
 // first. runc and crun compile the profile with libseccomp themselves, so the two can differ.
 func cmdFilter(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("filter", flag.ExitOnError)
@@ -324,6 +324,7 @@ func cmdEnv(args []string, w io.Writer) error {
 		"runsc": {"runsc", "--version"}, "firecracker": {"firecracker", "--version"}, "limactl": {"limactl", "--version"},
 		"cpu": {"lscpu"}, "meminfo": {"head", "-3", "/proc/meminfo"}, "kvm": {"ls", "-l", "/dev/kvm"},
 		"python_digest": {"cat", *state + "/images/python.digest"}, "node_digest": {"cat", *state + "/images/node.digest"},
+		"getppid_sha256": {"cat", *state + "/stamps/getppid"}, // the getppid workload's whole rootfs
 	} {
 		if b, err := exec.Command(cmd[0], cmd[1:]...).CombinedOutput(); err == nil {
 			env[k] = strings.TrimSpace(string(b))

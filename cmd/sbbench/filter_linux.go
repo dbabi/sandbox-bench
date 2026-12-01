@@ -11,8 +11,10 @@ import (
 const ptraceSeccompGetFilter = 0x420c
 
 // filterSizes stops pid with PTRACE_ATTACH, reads the instruction count of each seccomp filter
-// it runs under, index 0 (the newest) first, and detaches. It needs CAP_SYS_ADMIN. The kernel
-// answers EINVAL at index 0 when there is no filter, and ENOENT past the last one.
+// it runs under, and detaches. It needs CAP_SYS_ADMIN. Index 0 is the oldest filter, the first
+// installed: get_nth_filter in kernel/seccomp.c walks back from the newest. ptrace(2) says the
+// opposite, but the kernel's selftest get_metadata agrees with the code. The kernel answers
+// EINVAL at index 0 when there is no filter, and ENOENT past the last one.
 func filterSizes(pid int) (sizes []int, err error) {
 	runtime.LockOSThread() // every ptrace request must come from the thread that attached
 	defer runtime.UnlockOSThread()
