@@ -1,0 +1,6 @@
+=== RUN   TestRunsFinished
+--- PASS: TestRunsFinished (0.02s)
+=== RUN   TestReportsCurrent
+--- PASS: TestReportsCurrent (0.04s)
+PASS
+ok  	github.com/dbabi/sandbox-bench/hack	0.543s
