@@ -21,3 +21,14 @@ Teardown has its own zero and leaves out failed stops. Its kill phase ends once 
 | getppid | warm | 1 | crun +seccomp default | create 7.7 → start 10.8 → ready 1834 | kill 4.0 → delete 7.8 |
 | getppid | warm | 1 | runc | create 25.5 → start 30.6 → ready 1520 | kill 5.4 → delete 10.6 |
 | getppid | warm | 1 | runc +seccomp default | create 43.1 → start 49.4 → ready 1955 | kill 8.2 → delete 15.1 |
+
+### Syscall loops (p50 ms of ready − start, 10000000 calls per start)
+
+ns/call is the p50 difference from the same runtime and workload with no profile, divided by the calls.
+
+| workload | runtime | n | ready − start p50 | ns/call over no profile |
+|---|---|---|---|---|
+| getppid | crun | 30 | 1593.0 | - |
+| getppid | crun +seccomp default | 30 | 1823.1 | 23.0 |
+| getppid | runc | 30 | 1483.5 | - |
+| getppid | runc +seccomp default | 30 | 1905.1 | 42.2 |

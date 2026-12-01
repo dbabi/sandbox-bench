@@ -56,6 +56,10 @@ func Workloads(pythonRootfs, nodeRootfs, getppidRootfs string) map[string]Worklo
 		// ready time minus its start time is the cost of those calls, without Python's loop.
 		"getppid": {Name: "getppid", Args: []string{"/sb-getppid", strconv.Itoa(GetppidLoop)}, Env: env, Rootfs: getppidRootfs,
 			Probe: "go\n", Marker: "SB_OK"},
+		// personality is the same loop with personality(0xffffffff), which Docker's profile allows
+		// only for some argument values, so the kernel runs the filter for every call (#81).
+		"personality": {Name: "personality", Args: []string{"/sb-getppid", strconv.Itoa(GetppidLoop), "personality"}, Env: env,
+			Rootfs: getppidRootfs, Probe: "go\n", Marker: "SB_OK"},
 	}
 }
 

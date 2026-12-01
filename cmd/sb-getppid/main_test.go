@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"io"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -59,5 +60,23 @@ func TestServe(t *testing.T) {
 	}
 	if err := serve(strings.NewReader("no newline"), &out, 5, func() { t.Error("a call before the probe line") }); err == nil {
 		t.Fatal("no probe line, no error")
+	}
+}
+
+func TestCallFor(t *testing.T) {
+	for _, name := range []string{"getppid", "personality"} {
+		call, err := callFor(name)
+		if name == "personality" && runtime.GOOS != "linux" {
+			if err == nil {
+				t.Error("personality off Linux, no error")
+			}
+			continue
+		}
+		if err != nil || call == nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, err := callFor("getpid"); err == nil {
+		t.Error("an unknown call was accepted")
 	}
 }

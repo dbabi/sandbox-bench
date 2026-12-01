@@ -1,0 +1,42 @@
+limactl shell sandbox-bench -- sudo /bench/hack/provision.sh  > provision.txt 2>&1  # provision, from the macOS host at e26cc4a
+limactl shell sandbox-bench -- sudo flock -n /run/sandbox-bench.lock env SANDBOX_BENCH_INTEGRATION=1 /bench/bin/sandbox.test -test.v -test.run ^TestIntegration$/^(runc|crun)$  > integration.txt 2>&1  # integration, from the macOS host at e26cc4a
+limactl shell sandbox-bench -- sudo /bench/results/2026-12-01-m5-nested-seccomp-filter/run.sh  > run-output.txt 2>&1  # run, from the macOS host at e26cc4a
+# seccomp filter run started 2026-12-01T03:26:17Z
+# /tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 is a copy of /bench/bin/sbbench-linux-arm64
+# sha256 7f6258ce2823d29ba14497c7355c219ec2afa9ddb4f0f91419322fec69e84213  /tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64
+# sha256 1265278edb5b944ed626102950e867eef40f00a11ef25f2817ff3dbeada836af  /bench/results/2026-12-01-m5-nested-seccomp-filter/run.sh
+# sha256 1666bf91d935cb4ca6ab711d0ed30fa8bc692464ed737f0ea2bc2474e23a8709  /var/lib/sandbox-bench/images/getppid/rootfs/sb-getppid
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 env > /bench/results/2026-12-01-m5-nested-seccomp-filter/env.json
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 filter -runtime runc -out /bench/results/2026-12-01-m5-nested-seccomp-filter/filter.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 filter -runtime runc -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/filter.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 filter -runtime crun -out /bench/results/2026-12-01-m5-nested-seccomp-filter/filter.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 filter -runtime crun -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/filter.jsonl
+# round 1
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload personality -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload personality -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload personality -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload personality -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+# round 2
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload personality -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload personality -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload personality -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload personality -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+# round 3
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload getppid -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload personality -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime runc -workload personality -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload personality -n 10 -warmup 1 -timeout 180s -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 run -runtime crun -workload personality -n 10 -warmup 1 -timeout 180s -seccomp default -out /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl
+/tmp/sandbox-bench-sc.L2oja1/sbbench-linux-arm64 report /bench/results/2026-12-01-m5-nested-seccomp-filter/latency.jsonl > /bench/results/2026-12-01-m5-nested-seccomp-filter/report.md
+# finished 2026-12-01T03:34:01Z status=0

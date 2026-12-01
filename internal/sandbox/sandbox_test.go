@@ -71,7 +71,10 @@ func TestWorkloads(t *testing.T) {
 	if w := ws["getppid"]; w.Rootfs != "/getppid" || strings.Join(w.Args, " ") != "/sb-getppid 10000000" || w.Probe != "go\n" || w.Marker != "SB_OK" {
 		t.Fatalf("getppid workload %+v", w)
 	}
-	for _, n := range []string{"python", "node", "syscalls", "getppid"} {
+	if w := ws["personality"]; w.Rootfs != "/getppid" || strings.Join(w.Args, " ") != "/sb-getppid 10000000 personality" || w.Probe != "go\n" {
+		t.Fatalf("personality workload %+v", w)
+	}
+	for _, n := range []string{"python", "node", "syscalls", "getppid", "personality"} {
 		w := ws[n]
 		// The marker must not appear in the probe itself, or a terminal echo would match.
 		if strings.Contains(w.Probe, w.Marker) {

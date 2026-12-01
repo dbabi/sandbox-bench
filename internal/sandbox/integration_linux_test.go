@@ -34,8 +34,8 @@ func TestIntegration(t *testing.T) {
 		rt Runtime
 		ws []string
 	}{
-		{oci("runc", "runc"), []string{"exec", "python", "node", "getppid"}},
-		{oci("crun", "crun"), []string{"exec", "python", "node", "getppid"}},
+		{oci("runc", "runc"), []string{"exec", "python", "node", "getppid", "personality"}},
+		{oci("crun", "crun"), []string{"exec", "python", "node", "getppid", "personality"}},
 		{oci("runsc", "runsc", "--network=none"), []string{"exec", "python", "node", "getppid"}},
 		{fc, []string{"exec", "python"}},
 	}

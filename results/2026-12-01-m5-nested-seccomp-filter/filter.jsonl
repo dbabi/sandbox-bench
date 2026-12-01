@@ -1,0 +1,4 @@
+{"filters":[],"instructions":0,"kind":"seccomp_filter","runtime":"runc","workload":"exec"}
+{"filters":[872],"instructions":872,"kind":"seccomp_filter","runtime":"runc","workload":"exec","seccomp":"default"}
+{"filters":[],"instructions":0,"kind":"seccomp_filter","runtime":"crun","workload":"exec"}
+{"filters":[705],"instructions":705,"kind":"seccomp_filter","runtime":"crun","workload":"exec","seccomp":"default"}
