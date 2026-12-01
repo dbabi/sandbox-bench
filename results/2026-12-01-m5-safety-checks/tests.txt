@@ -1,0 +1,50 @@
+=== RUN   TestDocsLintRules
+--- PASS: TestDocsLintRules (0.77s)
+=== RUN   TestDocsLintResults
+--- PASS: TestDocsLintResults (0.83s)
+=== RUN   TestProvisionPinsAreExact
+=== PAUSE TestProvisionPinsAreExact
+=== RUN   TestProvisionRejectsWrongDownload
+=== PAUSE TestProvisionRejectsWrongDownload
+=== RUN   TestProvisionRedoesInterruptedSteps
+=== PAUSE TestProvisionRedoesInterruptedSteps
+=== RUN   TestResultsDiff
+--- PASS: TestResultsDiff (8.68s)
+=== RUN   TestBenchRunName
+=== RUN   TestBenchRunName/used
+=== RUN   TestBenchRunName/used_by_flame.sh
+=== RUN   TestBenchRunName/only_1_appends
+=== RUN   TestBenchRunName/append
+--- PASS: TestBenchRunName (11.30s)
+    --- PASS: TestBenchRunName/used (0.55s)
+    --- PASS: TestBenchRunName/used_by_flame.sh (0.41s)
+    --- PASS: TestBenchRunName/only_1_appends (0.31s)
+    --- PASS: TestBenchRunName/append (10.02s)
+=== RUN   TestMeasuringLock
+=== RUN   TestMeasuringLock/bench.sh
+=== RUN   TestMeasuringLock/flame.sh
+--- PASS: TestMeasuringLock (1.75s)
+    --- PASS: TestMeasuringLock/bench.sh (1.04s)
+    --- PASS: TestMeasuringLock/flame.sh (0.71s)
+=== RUN   TestLimaTemplate
+--- PASS: TestLimaTemplate (0.00s)
+=== CONT  TestProvisionPinsAreExact
+=== CONT  TestProvisionRedoesInterruptedSteps
+=== CONT  TestProvisionRejectsWrongDownload
+--- PASS: TestProvisionPinsAreExact (0.16s)
+--- PASS: TestProvisionRejectsWrongDownload (2.57s)
+--- PASS: TestProvisionRedoesInterruptedSteps (13.67s)
+PASS
+ok  	github.com/dbabi/sandbox-bench/hack	37.744s
+=== RUN   TestEnvLeavesOutHostname
+--- PASS: TestEnvLeavesOutHostname (0.05s)
+PASS
+ok  	github.com/dbabi/sandbox-bench/cmd/sbbench	0.720s
+=== RUN   TestLimaRefusesMissingInstance
+--- PASS: TestLimaRefusesMissingInstance (3.09s)
+=== RUN   TestLimaTimesOnlyAStoppedVM
+--- PASS: TestLimaTimesOnlyAStoppedVM (2.82s)
+=== RUN   TestUnhome
+--- PASS: TestUnhome (0.00s)
+PASS
+ok  	github.com/dbabi/sandbox-bench/internal/sandbox	6.845s
